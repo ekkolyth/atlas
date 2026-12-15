@@ -794,11 +794,12 @@ function startServer() {
             state_dir: STATE_DIR,
             idle_timeout_ms: IDLE_TIMEOUT_MS,
         })
-        console.log(info)
-        // server-info embeds the key — keep it owner-only.
+        // server-info embeds the key — keep it owner-only. Written before the
+        // stdout announcement so anyone acting on that line finds the file.
         fs.writeFileSync(path.join(STATE_DIR, 'server-info'), `${info}\n`, {
             mode: 0o600,
         })
+        console.log(info)
     }
 
     server.on('error', (err) => {
