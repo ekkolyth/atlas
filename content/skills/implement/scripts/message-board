@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Resolve and ensure the cross-run message board: short, one-way notices that
+# outlive a single /implement run, so a later run learns what an earlier one
+# built, needed, changed, or tripped over. Prints the directory's absolute path.
+#
+# Location: <repo-root>/.agents/logs/implement/message-board/
+# Sits beside the run folders rather than inside one, because the whole
+# point is that a run other than the poster's reads it.
+#
+# One file per post — never one shared file that posters append to. Parallel
+# subagents appending to the same file interleave and lose writes; separate
+# files cannot collide, and readers glob the directory.
+#
+# The post's filename is derived from the poster's identity, which is what
+# enforces the one-post-per-task budget: the second write has nowhere to go
+# that isn't the first post.
+#
+# Usage: message-board            → print the board directory
+#        message-board RUN POSTER  → print the path a post must be written to
+#                                    POSTER is task-<N>, review-<group>, or run
+set -euo pipefail
+
+root=$(git rev-parse --show-toplevel)
+dir="$root/.agents/logs/implement/message-board"
+mkdir -p "$dir"
+
+if [ $# -eq 0 ]; then
+  cd "$dir" && pwd
+  exit 0
+fi
+
+if [ $# -ne 2 ] || [ -z "${1:-}" ] || [ -z "${2:-}" ]; then
+  echo "usage: message-board [RUN POSTER]" >&2
+  echo "  no args    → print the board directory" >&2
+  echo "  RUN POSTER → print the path this poster's single post must occupy" >&2
+  exit 2
+fi
+
+ws="$(cd "$(dirname "$0")" && pwd)/../../atlas-log/scripts/workspace"
+"$ws" implement "$1" >/dev/null
+echo "$dir/$1--$2.md"

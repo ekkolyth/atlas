@@ -1,0 +1,152 @@
+---
+name: pr-merge
+description: "[atlas] use when several open PRs should be merged onto one staging branch, checked and reviewed together, and opened as one release PR"
+disable-model-invocation: true
+---
+
+Collect the open pull requests, merge them onto one **staging branch**, check and review the combined result, repair what the checks and the review find, and open one **release PR** that carries them all. Merging that one PR lands every **child PR** and runs the pipelines once.
+
+**This skill is the permission**, and it is narrow. Pushing is otherwise forbidden (`git-workflow.md`). Invoking `pr-merge` authorizes one plain `git push` of the staging branch, in step 7, to open or update its release PR. The default branch stays the user's: this skill never pushes to it and never merges the release PR.
+
+Never model-invoke this. It runs because the user typed it.
+
+**Track this run on the task surface.** Seed it with this skill's steps before the first one and keep exactly one in progress, per `general-behavior.md` → Put the plan on the task surface.
+
+## 1. Collect the child PRs
+
+```sh
+gh repo view --json defaultBranchRef --jq .defaultBranchRef.name
+gh pr list --state open --limit 100 \
+    --json number,title,headRefName,baseRefName,isDraft,mergeable,statusCheckRollup,body
+git fetch origin <base> '+refs/pull/*/head:refs/remotes/pr/*'
+```
+
+The **base** is the default branch unless the user named another. A **child PR** is an open, non-draft PR whose base is that branch, minus any the user excluded. Drafts and PRs against another base are skipped; name them in the report.
+
+Record each child PR's head SHA and which of its own checks are failing. Step 4 uses the failing checks to tell a failure a child PR brought with it from one the combination caused.
+
+**Done when** the base is named with how it was chosen, every child PR is listed with its head SHA, and every skipped PR is listed with the reason.
+
+## 2. Settle the staging branch
+
+- **On a branch other than the base** → that branch is the staging branch. Uncommitted work of yours → `/commit` first.
+- **On the base** → stop and ask which branch to use. Offer the name the repo's history already uses for this (`git log --merges --oneline -30` shows earlier staging merges), per the repo's branch-naming rule. Naming and creating a branch is the user's call (`general-behavior.md` → Naming Decisions Are Not Yours).
+
+The staging branch must contain the fetched base: `git merge-base --is-ancestor origin/<base> HEAD`. Behind it → `git merge origin/<base>` before step 3.
+
+**Done when** you are on the staging branch, it contains `origin/<base>`, and the tree is clean.
+
+## 3. Merge each child PR
+
+One merge commit per child PR, lowest number first:
+
+```sh
+git merge --no-ff --no-edit -m "merge PR #<n> into <staging>" pr/<n>
+```
+
+`--no-ff` is the point of the whole skill: the child PR's own commits stay in history, so the host marks it merged when the release PR lands. Never squash or rebase a child PR onto the staging branch.
+
+A conflict → load `resolve-conflicts`, read both PRs' changes to the file, and keep what each intended. Record the file and what you kept; step 5 hands every resolved conflict to the review. A conflict where the two PRs want different behaviour is a decision: stop and ask, with the options.
+
+**Done when** `git merge-base --is-ancestor pr/<n> HEAD` succeeds for every child PR, and each resolved conflict is recorded with its file and resolution.
+
+## 4. Run the checks
+
+Read how this repo tests and builds from the atlas `tools/testing.md` entry and the local rules; ask once if neither says. Run every test surface, the typecheck, and the build on the staging branch. `general-behavior.md` → FORBIDDEN Commands still binds: a surface that needs a container or a running server is reported as not run, never started.
+
+Sort each failure before touching it:
+
+- **From the base** — the same check fails on `origin/<base>` with no child PR involved.
+- **From one child PR** — that PR's own checks fail the same way (step 1), or the failing code is only in its diff.
+- **From the combination** — it passes on every child PR alone and fails here.
+- **From the environment** — a missing tool, secret, or service on this machine. Not a defect; report it.
+
+A test that fails in the full suite and passes alone is still a failure. Capture the output of a failing full run before reasoning about it.
+
+**Done when** every surface is recorded as passed, failed with its source, or not run with the exact reason.
+
+## 5. Review once
+
+Invoke `pr-review` on the staging branch against the base. Give it the conflict resolutions from step 3 and the known failures from step 4, so its hunters check the first and skip the second. One review for the whole branch; its report directory is where step 6 reads from.
+
+**Done when** the review's report exists with a verdict on every Critical and Important finding.
+
+## 6. Repair
+
+Work through the step-4 failures and the review's confirmed findings, most severe first:
+
+- **Cause already stated** — a review fix prompt, or a failure whose mechanism step 4 named → `repair`.
+- **Symptom only** → `diagnose` first, then `repair` with its plan.
+- **Needs a decision** — a finding the review marked as a design or naming choice, or a fix that would change what a child PR set out to do → ask the user, one question at a time. Carry on with the repairs that do not depend on the answer.
+
+Each repair is its own commit on the staging branch through `/commit`. Rerun the surfaces a repair touches, then every surface once at the end.
+
+**Done when** every surface from step 4 passes or is reported as not run, and every confirmed Critical and Important finding is fixed, or left open by the user's decision and listed for the release PR body.
+
+## 7. Bring the staging branch up to date, then push
+
+Child PRs move while this runs. Repeat step 1's fetch and compare:
+
+- **A child PR has new commits** → merge its head again (`merge PR #<n> update into <staging>`) and rerun the surfaces its diff touches.
+- **A new PR opened** → merge it under step 3.
+- **The base moved** → `git merge origin/<base>`.
+
+Commits merged here were not in step 5's review. Say so in the body.
+
+Then one plain push of the staging branch:
+
+```sh
+git push origin HEAD
+```
+
+Never `--force`, `--force-with-lease`, or `--no-verify`, and never a refspec that names the base. A rejected push is a report: quote what git said and stop. Where `/git-guardrails` has installed `block-dangerous-git.sh` under `.claude/hooks/` or `~/.claude/hooks/`, the push is the user's: print the line for them and stop until they have run it.
+
+**Done when** every open child PR's head is an ancestor of `HEAD` and `git ls-remote origin refs/heads/<staging>` prints the SHA of `HEAD`.
+
+## 8. Open the release PR
+
+`gh pr view --json number,url` first: a release PR already open for this branch gets its title and body updated with `gh pr edit`, never a second PR.
+
+**Title:** `[Release] <title>`. The title names the one to three changes a user of the product would notice, in sentence case.
+
+**Body**, in this order:
+
+```markdown
+<two or three sentences: what this release changes for the people using it>
+
+## Changes
+
+- <one line per change, grouped by area when there are more than six>
+
+## Included pull requests
+
+- #<n> <child PR title> (<ticket key, where the child PR or its branch names one>)
+
+## Before merging
+
+- Merge with a merge commit. A squash or rebase merge leaves every child PR open.
+- <each check not run, each finding left open, each commit merged after the review>
+```
+
+Write the summary from the diff and the child PR bodies. A listed `#<n>` links the child PR. A bare ticket key lets the tracker link itself; `issue-tracker.md` governs, and the child PRs already own their tickets' status, so change none here. No tool or assistant attribution (`output-discipline.md`).
+
+```sh
+gh pr create --base <base> --head <staging> --title "[Release] <title>" --body-file - <<'EOF'
+…
+EOF
+```
+
+**Done when** one release PR is open against the base, its body lists every child PR merged into the staging branch, and its "Before merging" list holds everything from steps 4 to 7 that is still open.
+
+## 9. Report
+
+The release PR's URL and title, then only what the user has to act on: decisions still open, checks not run, and that the merge must be a merge commit. Where the user will want the pipelines followed after they merge, one more line: `/watch` picks up from there.
+
+## Red flags
+
+- Pushing to the base, merging the release PR, or closing a child PR by hand.
+- Squashing or rebasing a child PR onto the staging branch.
+- Opening the release PR while a child PR's newest head is missing from the staging branch.
+- Calling a surface passed when it was not run.
+- Fixing a review finding that changes what a child PR set out to do, without asking.
+- A second `pr-review` run after repairs, or a second release PR for the same branch.

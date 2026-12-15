@@ -1,0 +1,261 @@
+#!/usr/bin/env bash
+# Start the canvas server and output connection info
+# Usage: start-server.sh --project-dir <path> --skill <name> --run <name> [--host <bind-host>] [--url-host <display-host>] [--idle-timeout-minutes <n>] [--open] [--foreground] [--background]
+#
+# Starts the server and outputs JSON with its URL. The session folder is the
+# atlas-log run folder, fixed per run, and the port comes from the repo's
+# last-port file. The three required options are never optional and there is no
+# temporary-directory mode: the project dir must be inside a git repository.
+#
+# Options:
+#   --project-dir <path>  Required. A path inside the git repository. Session
+#                         files go in <git root>/.agents/logs/<skill>/<run>/canvas
+#                         and persist after the server stops; port and key files
+#                         go in <git root>/.agents/state/canvas.
+#   --skill <name>        Required. Skill that owns the run.
+#   --run <name>          Required. Run folder name.
+#   --host <bind-host>    Host/interface to bind (default: 127.0.0.1).
+#                         Use 0.0.0.0 in remote/containerized environments.
+#   --url-host <host>     Hostname shown in returned URL JSON.
+#   --idle-timeout-minutes <n>  Shut down after n minutes idle (default 240 = 4h).
+#   --open                Auto-open the browser on the first screen (use only
+#                         after the user approves the canvas).
+#   --foreground          Run server in the current terminal (no backgrounding).
+#   --background          Force background mode (overrides Codex auto-foreground).
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+# Parse arguments
+PROJECT_DIR=""
+SKILL=""
+RUN=""
+FOREGROUND="false"
+FORCE_BACKGROUND="false"
+BIND_HOST="127.0.0.1"
+URL_HOST=""
+IDLE_TIMEOUT_MINUTES=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --project-dir)
+      if [[ $# -lt 2 ]]; then
+        echo "{\"error\": \"--project-dir needs a value\"}"
+        exit 1
+      fi
+      PROJECT_DIR="$2"
+      shift 2
+      ;;
+    --skill)
+      if [[ $# -lt 2 ]]; then
+        echo "{\"error\": \"--skill needs a value\"}"
+        exit 1
+      fi
+      SKILL="$2"
+      shift 2
+      ;;
+    --run)
+      if [[ $# -lt 2 ]]; then
+        echo "{\"error\": \"--run needs a value\"}"
+        exit 1
+      fi
+      RUN="$2"
+      shift 2
+      ;;
+    --host)
+      if [[ $# -lt 2 ]]; then
+        echo "{\"error\": \"--host needs a value\"}"
+        exit 1
+      fi
+      BIND_HOST="$2"
+      shift 2
+      ;;
+    --url-host)
+      if [[ $# -lt 2 ]]; then
+        echo "{\"error\": \"--url-host needs a value\"}"
+        exit 1
+      fi
+      URL_HOST="$2"
+      shift 2
+      ;;
+    --idle-timeout-minutes)
+      if [[ $# -lt 2 ]]; then
+        echo "{\"error\": \"--idle-timeout-minutes needs a value\"}"
+        exit 1
+      fi
+      IDLE_TIMEOUT_MINUTES="$2"
+      shift 2
+      ;;
+    --open)
+      export CANVAS_OPEN=1
+      shift
+      ;;
+    --foreground|--no-daemon)
+      FOREGROUND="true"
+      shift
+      ;;
+    --background|--daemon)
+      FORCE_BACKGROUND="true"
+      shift
+      ;;
+    *)
+      echo "{\"error\": \"Unknown argument: $1\"}"
+      exit 1
+      ;;
+  esac
+done
+
+if [[ -z "$PROJECT_DIR" || -z "$SKILL" || -z "$RUN" ]]; then
+  echo '{"error": "--project-dir, --skill, and --run are required"}'
+  exit 1
+fi
+
+GIT_ROOT="$(git -C "$PROJECT_DIR" rev-parse --show-toplevel 2>/dev/null)" || {
+  echo '{"error": "--project-dir is not in a git repository"}'
+  exit 1
+}
+
+if [[ -z "$URL_HOST" ]]; then
+  if [[ "$BIND_HOST" == "127.0.0.1" || "$BIND_HOST" == "localhost" ]]; then
+    URL_HOST="localhost"
+  else
+    URL_HOST="$BIND_HOST"
+  fi
+fi
+
+if [[ -n "$IDLE_TIMEOUT_MINUTES" ]]; then
+  if ! [[ "$IDLE_TIMEOUT_MINUTES" =~ ^[0-9]+$ ]] || [[ "$IDLE_TIMEOUT_MINUTES" -lt 1 ]]; then
+    echo "{\"error\": \"--idle-timeout-minutes must be a positive integer\"}"
+    exit 1
+  fi
+  export CANVAS_IDLE_TIMEOUT_MS=$(( IDLE_TIMEOUT_MINUTES * 60 * 1000 ))
+fi
+
+is_windows_like_shell() {
+  case "${OSTYPE:-}" in
+    msys*|cygwin*|mingw*) return 0 ;;
+  esac
+  if [[ -n "${MSYSTEM:-}" ]]; then
+    return 0
+  fi
+  local uname_s
+  uname_s="$(uname -s 2>/dev/null || true)"
+  case "$uname_s" in
+    MSYS*|MINGW*|CYGWIN*) return 0 ;;
+  esac
+  return 1
+}
+
+# Some environments reap detached/background processes. Auto-foreground when detected.
+if [[ -n "${CODEX_CI:-}" && "$FOREGROUND" != "true" && "$FORCE_BACKGROUND" != "true" ]]; then
+  FOREGROUND="true"
+fi
+
+# Windows/Git Bash reaps nohup background processes. Auto-foreground when detected.
+if [[ "$FOREGROUND" != "true" && "$FORCE_BACKGROUND" != "true" ]]; then
+  if is_windows_like_shell; then
+    FOREGROUND="true"
+  fi
+fi
+
+# Session files (server.log, server-info, .last-token) embed the session key —
+# keep everything this script and the server create owner-only.
+umask 077
+
+ws_dir="$(cd "$GIT_ROOT" && "$SCRIPT_DIR/../../atlas-log/scripts/workspace" "$SKILL" "$RUN")" || {
+  echo '{"error": "atlas-log workspace failed for --skill/--run"}'
+  exit 1
+}
+SESSION_DIR="${ws_dir}/canvas"
+# Persist the bound port and key per repo so a restart reuses them and an
+# already-open browser tab reconnects to the same URL with a valid cookie.
+mkdir -p "${GIT_ROOT}/.agents/state/canvas"
+export CANVAS_PORT_FILE="${GIT_ROOT}/.agents/state/canvas/last-port"
+export CANVAS_TOKEN_FILE="${GIT_ROOT}/.agents/state/canvas/last-token"
+
+STATE_DIR="${SESSION_DIR}/state"
+PID_FILE="${STATE_DIR}/server.pid"
+LOG_FILE="${STATE_DIR}/server.log"
+SERVER_ID_FILE="${STATE_DIR}/server-instance-id"
+
+# Create fresh session directory with content and state peers
+mkdir -p "${SESSION_DIR}/content" "$STATE_DIR"
+# A run's session folder is fixed, so a restart reuses it. Stop the previous
+# server only when stop-server.sh can prove the pid is ours (it checks the old
+# instance id, which must still be on disk), then clear the last stop's markers
+# or the liveness check never recovers.
+if [[ -f "$PID_FILE" ]]; then
+  if ! "$SCRIPT_DIR/stop-server.sh" "$SESSION_DIR" > /dev/null; then
+    echo "{\"error\": \"Previous server (pid $(tr -d '\r\n' < "$PID_FILE")) did not stop\"}"
+    exit 1
+  fi
+fi
+rm -f "$STATE_DIR/server-stopped" "$STATE_DIR/server-info" "$STATE_DIR/events"
+
+SERVER_ID=""
+if [[ -r /dev/urandom ]]; then
+  SERVER_ID="$(od -An -N24 -tx1 /dev/urandom 2>/dev/null | tr -d ' \n' || true)"
+fi
+if ! [[ "$SERVER_ID" =~ ^[A-Za-z0-9_-]{32,64}$ ]]; then
+  SERVER_ID="$(printf '%08x%08x%08x%08x' "$$" "$(date +%s)" "${RANDOM:-0}" "${RANDOM:-0}")"
+fi
+printf '%s\n' "$SERVER_ID" > "$SERVER_ID_FILE"
+chmod 600 "$SERVER_ID_FILE" 2>/dev/null || true
+
+cd "$SCRIPT_DIR" || exit 1
+
+# Resolve the harness PID (grandparent of this script).
+# $PPID is the ephemeral shell the harness spawned to run us — it dies
+# when this script exits. The harness itself is $PPID's parent.
+OWNER_PID="$(ps -o ppid= -p "$PPID" 2>/dev/null | tr -d ' ')"
+if [[ -z "$OWNER_PID" || "$OWNER_PID" == "1" ]]; then
+  OWNER_PID="$PPID"
+fi
+
+# Windows/MSYS2: Node.js cannot see POSIX PIDs from the MSYS2 namespace.
+# Passing a PID node cannot verify causes server to log owner-pid-invalid
+# and self-terminate at the 60-second lifecycle check. Clear it so the
+# watchdog is disabled and the idle timeout becomes the only shutdown trigger.
+if is_windows_like_shell; then
+  OWNER_PID=""
+fi
+
+# Foreground mode for environments that reap detached/background processes.
+if [[ "$FOREGROUND" == "true" ]]; then
+  env CANVAS_DIR="$SESSION_DIR" CANVAS_HOST="$BIND_HOST" CANVAS_URL_HOST="$URL_HOST" CANVAS_OWNER_PID="$OWNER_PID" node server.js "--canvas-server-id=$SERVER_ID" &
+  SERVER_PID=$!
+  echo "$SERVER_PID" > "$PID_FILE"
+  wait "$SERVER_PID"
+  exit $?
+fi
+
+# Start server, capturing output to log file
+# Use nohup to survive shell exit; disown to remove from job table
+nohup env CANVAS_DIR="$SESSION_DIR" CANVAS_HOST="$BIND_HOST" CANVAS_URL_HOST="$URL_HOST" CANVAS_OWNER_PID="$OWNER_PID" node server.js "--canvas-server-id=$SERVER_ID" > "$LOG_FILE" 2>&1 &
+SERVER_PID=$!
+disown "$SERVER_PID" 2>/dev/null
+echo "$SERVER_PID" > "$PID_FILE"
+
+# Wait for server-started message (check log file)
+for _ in {1..50}; do
+  if grep -q "server-started" "$LOG_FILE" 2>/dev/null; then
+    # Verify server is still alive after a short window (catches process reapers)
+    alive="true"
+    for _ in {1..20}; do
+      if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+        alive="false"
+        break
+      fi
+      sleep 0.1
+    done
+    if [[ "$alive" != "true" ]]; then
+      echo "{\"error\": \"Server started but was killed. Retry in a persistent terminal with: $SCRIPT_DIR/start-server.sh --project-dir $PROJECT_DIR --skill $SKILL --run $RUN --host $BIND_HOST --url-host $URL_HOST --foreground\"}"
+      exit 1
+    fi
+    grep "server-started" "$LOG_FILE" | head -1
+    exit 0
+  fi
+  sleep 0.1
+done
+
+# Timeout - server didn't start
+echo '{"error": "Server failed to start within 5 seconds"}'
+exit 1

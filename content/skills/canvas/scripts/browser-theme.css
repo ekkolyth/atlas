@@ -1,0 +1,102 @@
+@import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap');
+
+:root {
+    --font-sans: 'Satoshi', 'SatoshiVariable', ui-sans-serif, sans-serif;
+    --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+    --radius: 0.625rem;
+    --radius-sm: calc(var(--radius) - 0.25rem);
+    --radius-md: calc(var(--radius) - 0.125rem);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 0.25rem);
+    --background: oklch(0.98 0.001 286.375);
+    --foreground: oklch(0.141 0.005 285.823);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.141 0.005 285.823);
+    --primary: oklch(0.21 0.006 285.885);
+    --primary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.967 0.001 286.375);
+    --muted-foreground: oklch(0.552 0.016 285.938);
+    --accent: oklch(0.967 0.001 286.375);
+    --accent-foreground: oklch(0.21 0.006 285.885);
+    --border: oklch(0.885 0.004 286.32);
+    --ring: oklch(0.705 0.015 286.067);
+    --success: oklch(0.696 0.17 162.48);
+    --warning: oklch(0.769 0.188 70.08);
+    --destructive: oklch(0.645 0.246 16.439);
+    /* atlas chrome stays near-black in every browser color scheme. */
+    --sidebar: oklch(0.1221 0 0);
+    --sidebar-foreground: oklch(1 0 0);
+    --sidebar-border: oklch(0.4 0 0);
+    color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background: oklch(0.1221 0 0);
+        --foreground: oklch(1 0 0);
+        --card: oklch(0.05 0 0 / 0.8);
+        --card-foreground: oklch(1 0 0);
+        --primary: oklch(0.8 0 0);
+        --primary-foreground: oklch(0 0 0);
+        --muted: oklch(0.1 0 0);
+        --muted-foreground: oklch(0.6 0 0);
+        --accent: oklch(0.206 0.006 286);
+        --accent-foreground: oklch(0.985 0 0);
+        --border: oklch(0.3 0 0);
+        --ring: oklch(0.8 0 0);
+        --success: oklch(0.765 0.177 163.223);
+        --warning: oklch(0.828 0.189 84.429);
+        --destructive: oklch(0.712 0.194 13.428);
+    }
+}
+
+:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+}
+
+code,
+pre,
+kbd,
+.label {
+    font-family: var(--font-mono);
+}
+
+.atlas-brand {
+    display: inline-flex;
+    gap: 0.625rem;
+    align-items: center;
+    color: var(--foreground);
+}
+
+/*
+ * Canonical atlas compass mark primitive (lucide compass). Keep the exact SVG
+ * whenever a browser surface renders .atlas-mark; no external asset is required.
+ * <svg class="atlas-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/><circle cx="12" cy="12" r="10"/></svg>
+ */
+.atlas-mark {
+    flex: 0 0 auto;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0.375rem;
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.atlas-mark path,
+.atlas-mark circle {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.atlas-wordmark {
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}

@@ -1,0 +1,106 @@
+---
+name: pr-feedback
+description: "[atlas] use when review comments on the current branch's PR need fixing, replying to, and resolving, then pushing"
+disable-model-invocation: true
+---
+
+Work through the open review comments on the current branch's pull request: fix each finding that fits the plan, push the fixes, then reply to and resolve the threads they close.
+
+**This skill is the permission.** Pushing is otherwise forbidden (`git-workflow.md`). Invoking `pr-feedback` authorizes exactly one plain `git push` of the branch you are already on, in step 5. It does not authorize a force-push, a second push, a branch, or a merge. When the push is done, the ban is back in force.
+
+Never model-invoke this. It runs because the user typed it.
+
+One pass per invocation. A push often triggers a fresh review; the comments it leaves are the next invocation's work, not this one's.
+
+**Track this run on the task surface.** Seed it with this skill's steps before the first one and keep exactly one in progress, per `general-behavior.md` → Put the plan on the task surface.
+
+## 1. Find the PR
+
+```sh
+git rev-parse --abbrev-ref HEAD
+gh pr view --json number,url,headRefName,baseRefName
+```
+
+No PR for this branch → say so and stop. Uncommitted work of yours on the branch → `/commit` it first, so the fixes start from a clean tree. Where `/git-guardrails` has installed `block-dangerous-git.sh` under `.claude/hooks/` or `~/.claude/hooks/`, the push in step 5 is the user's: run steps 2–4, print the `git push` line for them, and leave the threads unresolved until they have pushed.
+
+**Done when** the PR number, its URL, and its head branch are known and the head branch is the one you are on.
+
+## 2. Read the findings
+
+A **finding** is one unresolved review thread. Read them all:
+
+```sh
+gh api graphql -F owner=<owner> -F repo=<repo> -F number=<pr> -f query='
+query($owner: String!, $repo: String!, $number: Int!) {
+  repository(owner: $owner, name: $repo) {
+    pullRequest(number: $number) {
+      reviewThreads(first: 100) {
+        nodes {
+          id isResolved isOutdated path line
+          comments(first: 20) { nodes { databaseId author { login } body } }
+        }
+      }
+    }
+  }
+}' --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not)'
+```
+
+Also read the review bodies (`gh api repos/<owner>/<repo>/pulls/<pr>/reviews`). A review body that raises a point with no thread of its own is a finding too; it gets a fix or a report, but there is no thread to resolve. Skip bot output that carries no finding — deploy previews, status tables, summaries that only restate the diff.
+
+Read past the reviewer's suggested patch to its claim. The claim is what you judge in step 3; the patch is one way of fixing it, and often not the one the plan calls for.
+
+**Done when** every unresolved thread and every finding-bearing review body is listed with its path, line, and claim.
+
+## 3. Judge each finding against the plan
+
+The **plan** is what the user agreed for this branch: the decisions in this conversation, the spec or plan the branch was built from, and the atlas `context/` decisions it touches. Read the code each finding names before judging it (`research-before-proposing.md`) — a reviewer's description of the code is a claim to check, not a fact.
+
+Give each finding one verdict:
+
+- **Fix** — the claim holds and fixing it stays inside the plan.
+- **Against the plan** — the claim holds, but the fix would change what the user agreed: a different shape, scope, name, or behaviour. Do not fix it.
+- **Incorrect** — the claim does not hold for the code as it is. Do not fix it.
+
+A fix that needs a design or naming decision the plan doesn't make is not a **fix** verdict. Stop and ask, with options, per `general-behavior.md`.
+
+**Done when** every finding has a verdict, and every **against the plan** or **incorrect** verdict names the plan decision or the code that settles it.
+
+## 4. Fix and commit
+
+Fix every **fix** finding with the smallest change that makes its claim false. Verify each one with the check that reaches it (`verification.md`): the package's tests, typecheck, or lint for code, and the repo's own checks for content. Then commit through `/commit`.
+
+**Done when** every **fix** finding is changed, its check has passed, and the work is committed — or a failing check has been reported and nothing was pushed.
+
+## 5. Push
+
+One plain push of the current branch:
+
+```sh
+git push                       # branch tracks its remote
+git push origin HEAD:<head>    # no upstream configured
+```
+
+Never `--force`, `--force-with-lease`, or `--no-verify`. A rejected push is a report: quote what git said, leave every thread unresolved, and stop.
+
+**Done when** `git ls-remote origin refs/heads/<head>` prints the SHA of `HEAD`.
+
+## 6. Reply and resolve
+
+Reply on every thread, then resolve only the ones a pushed commit fixed.
+
+```sh
+gh api repos/<owner>/<repo>/pulls/<pr>/comments/<first-comment-databaseId>/replies -f body='<reply>'
+gh api graphql -f query='mutation { resolveReviewThread(input: { threadId: "<thread-id>" }) { thread { isResolved } } }'
+```
+
+- **Fix** → one sentence naming the commit SHA and what changed. Resolve the thread.
+- **Against the plan** → one sentence naming the plan decision. Leave the thread open; resolving it is the user's call.
+- **Incorrect** → one sentence citing the code that contradicts the claim. Leave the thread open.
+
+Replies follow `writing.md` and carry no tool or assistant attribution (`output-discipline.md`).
+
+**Done when** every thread has a reply and every **fix** thread reports `isResolved: true`.
+
+## 7. Report
+
+The commit SHA and the push, then each finding that is still open, with its verdict and reason — those are what the user has to decide. Nothing about the findings that were fixed beyond a count.

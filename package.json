@@ -1,0 +1,34 @@
+{
+    "name": "@ekkolyth/atlas",
+    "version": "0.1.4",
+    "private": true,
+    "type": "module",
+    "packageManager": "bun@1.4.2",
+    "scripts": {
+        "build": "bun run src/build.ts",
+        "export": "bun run src/scripts/export-claude.ts",
+        "tarball": "bun run src/tarball.ts",
+        "check-drift": "bun run src/scripts/check-drift.ts",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "lint": "bunx --bun @biomejs/biome check .",
+        "lint-fix": "bunx --bun @biomejs/biome check --write .",
+        "format": "bunx --bun @biomejs/biome format .",
+        "format-fix": "bunx --bun @biomejs/biome format --write .",
+        "changeset": "changeset",
+        "version-packages": "changeset version && bun scripts/sync-cargo-version.ts"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "2.4.4",
+        "@changesets/cli": "^3.0.1",
+        "@types/bun": "latest",
+        "@types/node": "^20.19.33",
+        "gray-matter": "^4.0.3",
+        "happy-dom": "^20.10.3",
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.5"
+    },
+    "dependencies": {
+        "tar-stream": "^3.2.0"
+    }
+}

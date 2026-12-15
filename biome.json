@@ -1,0 +1,130 @@
+{
+    "$schema": "https://biomejs.dev/schemas/2.4.4/schema.json",
+    "assist": {
+        "enabled": true,
+        "actions": {
+            "recommended": true,
+            "source": {
+                "noDuplicateClasses": "on",
+                "organizeImports": "on",
+                "useSortedAttributes": "on",
+                "useSortedInterfaceMembers": "on",
+                "useSortedProperties": "on",
+                "useSortedKeys": "off"
+            }
+        }
+    },
+    "css": {
+        "assist": {
+            "enabled": true
+        },
+        "formatter": {
+            "indentStyle": "space",
+            "indentWidth": 4,
+            "quoteStyle": "single"
+        },
+        "parser": {
+            "tailwindDirectives": true
+        }
+    },
+    "files": {
+        "ignoreUnknown": false,
+        "includes": ["**", "!**/testdata/contracts"]
+    },
+    "formatter": {
+        "enabled": true,
+        "indentStyle": "tab"
+    },
+    "javascript": {
+        "formatter": {
+            "bracketSameLine": false,
+            "bracketSpacing": true,
+            "indentStyle": "space",
+            "indentWidth": 4,
+            "jsxQuoteStyle": "single",
+            "lineWidth": 80,
+            "quoteProperties": "asNeeded",
+            "quoteStyle": "single",
+            "semicolons": "asNeeded",
+            "trailingCommas": "es5"
+        },
+        "parser": {
+            "unsafeParameterDecoratorsEnabled": true
+        }
+    },
+    "json": {
+        "formatter": {
+            "bracketSpacing": true,
+            "indentStyle": "space",
+            "indentWidth": 4,
+            "lineWidth": 80,
+            "trailingCommas": "none"
+        }
+    },
+    "linter": {
+        "domains": {
+            "react": "recommended",
+            "test": "recommended"
+        },
+        "enabled": true,
+        "includes": ["**", "!**/src/components/ui/**"],
+        "rules": {
+            "recommended": true,
+            "a11y": {
+                "useSemanticElements": "warn"
+            },
+            "complexity": {
+                "noImportantStyles": "error"
+            },
+            "correctness": {
+                "noChildrenProp": "off"
+            },
+            "style": {
+                "noCommonJs": "error",
+                "noMagicNumbers": "off",
+                "noUselessElse": "error",
+                "useImportType": "off",
+                "noNonNullAssertion": "warn",
+                "useFilenamingConvention": {
+                    "level": "error",
+                    "options": {
+                        "filenameCases": ["kebab-case"]
+                    }
+                }
+            }
+        }
+    },
+    "overrides": [
+        {
+            "includes": ["**/convex/**"],
+            "linter": {
+                "rules": {
+                    "style": {
+                        "useFilenamingConvention": "off"
+                    }
+                }
+            }
+        },
+        {
+            "includes": ["**/src/routes/**"],
+            "linter": {
+                "rules": {
+                    "style": {
+                        "useFilenamingConvention": {
+                            "level": "error",
+                            "options": {
+                                "filenameCases": ["kebab-case", "camelCase"],
+                                "match": "\\$?(.*?)[.](.+)"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "vcs": {
+        "clientKind": "git",
+        "enabled": true,
+        "useIgnoreFile": true
+    }
+}

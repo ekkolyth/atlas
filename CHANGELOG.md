@@ -1,0 +1,62 @@
+# @ekkolyth/atlas
+
+## 0.1.4
+
+### Patch Changes
+
+- 3d6921e: Add the pr-merge skill, which merges open PRs onto a staging branch and opens one release PR, and name /pr-merge in the git-workflow rule and the watch skill as a skill allowed to push
+
+## 0.1.3
+
+### Patch Changes
+
+- fea6315: Ask decision questions through the harness question prompt, such as Claude Code's AskUserQuestion, with planning numbers and option letters kept in the question and labels, and fall back to Markdown questions where a harness has no prompt
+
+## 0.1.2
+
+### Patch Changes
+
+- 7ccc316: Keep dream to one step per message with a one- or two-sentence seed, stop skill-required content from overriding the writing budget, and show data models as code blocks instead of tables
+
+## 0.1.1
+
+### Patch Changes
+
+- 57076ff: Split the tanstack-start, tailwind, learn, nextjs, github-ci, atlas-init, convex, and postgres skills so SKILL.md keeps the steps every invocation needs and branch-only material moves to references/ files behind a pointer
+
+## 0.1.0
+
+### Minor Changes
+
+- 6265b21: Add the canvas, atlas-log, design, ideas, brand-kit, and markup-from-image skills, and move run folders from .agents/scratch to .agents/logs (run /atlas-migrate to move existing ones)
+
+### Patch Changes
+
+- 8fb3858: Move ui-audit's R1–R7 checks into the design skill so UI is checked against them while it is written, and stop the tailwind skill recommending faded theme tokens
+- 43b32aa: Drop vendored content: the agency agents move to content/agents, and the vendor:status and vendor:update scripts are removed
+- f9de0f6: Add the testing skill, which applies testing-audit's failure mechanisms while a test is written or reviewed
+
+## 0.0.31
+
+### Patch Changes
+
+- 9a5d8d7: Stop shipping the vendored miso skill, since miso installs its own
+
+## 0.0.30
+
+### Patch Changes
+
+- b18ec8c: Require folder-based TanStack Start routes and forbid dot-separated or underscore-prefixed route files
+
+## 0.0.29
+
+### Patch Changes
+
+- 78c18b7: Add the teach skill, skill tweaks
+
+## 0.0.28
+
+### Patch Changes
+
+- cbbdb23: Update Skills
+- 5584e5a: Skill tweaks, cli cleanup

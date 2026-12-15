@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Generate a review package: commit list, stat summary, and the net diff
+# with extended context, written to a file the reviewer reads in one call.
+# Using the recorded per-task BASE (not HEAD~1) keeps multi-commit tasks
+# intact.
+#
+# Usage: review-package SKILL RUN BASE HEAD [OUTFILE [-- PATH...]]
+# Default OUTFILE: <workspace>/review-<base7>..<head7>.diff
+#   where <workspace> = .agents/logs/<SKILL>/<RUN>/
+# SKILL and RUN are validated either way; the workspace is created even when
+# OUTFILE is given.
+# PATH arguments produce a scoped package for the named files.
+set -euo pipefail
+
+if [ $# -lt 4 ]; then
+  echo "usage: review-package SKILL RUN BASE HEAD [OUTFILE [-- PATH...]]" >&2
+  exit 2
+fi
+
+skill=$1
+run=$2
+base=$3
+head=$4
+
+git rev-parse --verify --quiet "$base" >/dev/null || { echo "bad BASE: $base" >&2; exit 2; }
+git rev-parse --verify --quiet "$head" >/dev/null || { echo "bad HEAD: $head" >&2; exit 2; }
+ws="$(cd "$(dirname "$0")" && pwd)/../../atlas-log/scripts/workspace"
+
+dir=$("$ws" "$skill" "$run")
+paths=()
+
+if [ $# -ge 5 ]; then
+  out=$5
+  shift 5
+
+  if [ $# -gt 0 ]; then
+    if [ "$1" != "--" ] || [ $# -eq 1 ]; then
+      echo "usage: review-package SKILL RUN BASE HEAD OUTFILE -- PATH..." >&2
+      exit 2
+    fi
+    shift
+    paths=("$@")
+  fi
+else
+  out="$dir/review-$(git rev-parse --short "$base")..$(git rev-parse --short "$head").diff"
+fi
+
+diff_args=("${base}..${head}")
+if [ ${#paths[@]} -gt 0 ]; then
+  diff_args+=(-- "${paths[@]}")
+fi
+
+{
+  echo "# Review package: ${base}..${head}"
+  if [ ${#paths[@]} -gt 0 ]; then
+    echo
+    echo "## Scope"
+    printf '%s\n' "${paths[@]}"
+  fi
+  echo
+  echo "## Commits"
+  git log --oneline "${diff_args[@]}"
+  echo
+  echo "## Files changed"
+  git diff --stat "${diff_args[@]}"
+  echo
+  echo "## Diff"
+  git diff -U10 "${diff_args[@]}"
+} > "$out"
+
+commits=$(git rev-list --count "${diff_args[@]}")
+echo "wrote ${out}: ${commits} commit(s), $(wc -c < "$out" | tr -d ' ') bytes"
