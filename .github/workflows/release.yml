@@ -24,7 +24,7 @@ jobs:
         # A manual run from another branch would otherwise version and push
         # that branch's commits to main.
         if: github.ref == 'refs/heads/main'
-        runs-on: [self-hosted, lab]
+        runs-on: ubuntu-latest
         permissions:
             contents: write
         steps:
@@ -42,13 +42,6 @@ jobs:
                   fetch-depth: 0
                   token: ${{ steps.app-token.outputs.token }}
 
-            # The lab runners share $HOME with whatever else they are running.
-            - name: Scope caches to this runner
-              run: |
-                  base="$HOME/.cache/ci/$RUNNER_NAME"
-                  mkdir -p "$base/bun"
-                  echo "BUN_INSTALL_CACHE_DIR=$base/bun" >> "$GITHUB_ENV"
-
             - uses: oven-sh/setup-bun@v2
               with:
                   bun-version-file: package.json
@@ -56,9 +49,7 @@ jobs:
             - run: bun install --no-save
 
             # The noreply email has to carry the bot's numeric user id or GitHub
-            # won't link the commit to the app's profile and avatar. Read over
-            # the API rather than through gh: the lab runners are self-hosted,
-            # so gh isn't preinstalled the way it is on GitHub-hosted ones.
+            # won't link the commit to the app's profile and avatar.
             - name: Version on main
               env:
                   GH_TOKEN: ${{ steps.app-token.outputs.token }}
@@ -81,7 +72,7 @@ jobs:
     # its tag releases nothing.
     prep:
         needs: version
-        runs-on: [self-hosted, lab]
+        runs-on: ubuntu-latest
         outputs:
             version: ${{ steps.version.outputs.version }}
             tag: ${{ steps.version.outputs.tag }}
@@ -116,16 +107,11 @@ jobs:
     content:
         needs: prep
         if: needs.prep.outputs.release == 'true'
-        runs-on: [self-hosted, lab]
+        runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v7
               with:
                   ref: ${{ needs.prep.outputs.sha }}
-            - name: Scope caches to this runner
-              run: |
-                  base="$HOME/.cache/ci/$RUNNER_NAME"
-                  mkdir -p "$base/bun"
-                  echo "BUN_INSTALL_CACHE_DIR=$base/bun" >> "$GITHUB_ENV"
             - uses: oven-sh/setup-bun@v2
               with:
                   bun-version-file: package.json
@@ -144,22 +130,11 @@ jobs:
     build-macos:
         needs: prep
         if: needs.prep.outputs.release == 'true'
-        runs-on: [self-hosted, lab]
+        runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v7
               with:
                   ref: ${{ needs.prep.outputs.sha }}
-            # build-macos and build-linux both start the moment prep finishes,
-            # on two lab runners that share one $HOME — so they race each other
-            # over ~/.cargo and ~/.rustup. Must precede the toolchain step,
-            # which installs rustup into CARGO_HOME and the toolchain into
-            # RUSTUP_HOME.
-            - name: Scope cargo and rustup homes to this runner
-              run: |
-                  base="$HOME/.cache/ci/$RUNNER_NAME"
-                  mkdir -p "$base/cargo" "$base/rustup"
-                  echo "CARGO_HOME=$base/cargo" >> "$GITHUB_ENV"
-                  echo "RUSTUP_HOME=$base/rustup" >> "$GITHUB_ENV"
             - uses: dtolnay/rust-toolchain@stable
               with:
                   targets: aarch64-apple-darwin
@@ -182,19 +157,11 @@ jobs:
     build-linux:
         needs: prep
         if: needs.prep.outputs.release == 'true'
-        runs-on: [self-hosted, lab]
+        runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v7
               with:
                   ref: ${{ needs.prep.outputs.sha }}
-            # See build-macos: same shared-$HOME race over ~/.cargo and
-            # ~/.rustup, same ordering requirement against the toolchain step.
-            - name: Scope cargo and rustup homes to this runner
-              run: |
-                  base="$HOME/.cache/ci/$RUNNER_NAME"
-                  mkdir -p "$base/cargo" "$base/rustup"
-                  echo "CARGO_HOME=$base/cargo" >> "$GITHUB_ENV"
-                  echo "RUSTUP_HOME=$base/rustup" >> "$GITHUB_ENV"
             - uses: dtolnay/rust-toolchain@stable
               with:
                   targets: x86_64-unknown-linux-musl
@@ -216,7 +183,7 @@ jobs:
 
     release:
         needs: [prep, content, build-macos, build-linux]
-        runs-on: [self-hosted, lab]
+        runs-on: ubuntu-latest
         permissions:
             contents: write
         steps:

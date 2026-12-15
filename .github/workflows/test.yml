@@ -5,20 +5,9 @@ on:
 
 jobs:
     test:
-        runs-on: [self-hosted, lab]
+        runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v7
-
-            # The lab runners share $HOME with whatever else they are running,
-            # so each one gets its own bun store and cargo/rustup homes. The
-            # cargo and rustup homes must be set before the toolchain step.
-            - name: Scope caches to this runner
-              run: |
-                  base="$HOME/.cache/ci/$RUNNER_NAME"
-                  mkdir -p "$base/bun" "$base/cargo" "$base/rustup"
-                  echo "BUN_INSTALL_CACHE_DIR=$base/bun" >> "$GITHUB_ENV"
-                  echo "CARGO_HOME=$base/cargo" >> "$GITHUB_ENV"
-                  echo "RUSTUP_HOME=$base/rustup" >> "$GITHUB_ENV"
 
             - uses: oven-sh/setup-bun@v2
               with:
