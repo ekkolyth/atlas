@@ -706,9 +706,37 @@ mod tests {
             },
         };
 
-        run_with_root(&args, &releases, &root, None).unwrap_err();
+        let error = run_with_root(&args, &releases, &root, None).unwrap_err();
 
+        assert!(error.contains("claude installed"), "{error}");
+        assert!(
+            error.contains("tar extraction failed for cursor.tar.gz"),
+            "{error}"
+        );
         assert_eq!(std::fs::read(root.join(config::FILE_NAME)).unwrap(), before);
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn sync_reports_a_record_write_failure_after_installing() {
+        let fixture = fixture_dir();
+        let root = fixture.join("repo");
+        std::fs::create_dir_all(&root).unwrap();
+        config::save(&root, &recorded("v2000.0.0", &["claude"])).unwrap();
+        let real_record = fixture.join("real-record.json");
+        std::fs::rename(root.join(config::FILE_NAME), &real_record).unwrap();
+        // load follows the link but the atomic write refuses it, so only the save fails
+        std::os::unix::fs::symlink(&real_record, root.join(config::FILE_NAME)).unwrap();
+        let releases = claude_rules_releases(&fixture);
+
+        let error = run_with_root(&claude_only(), &releases, &root, None).unwrap_err();
+
+        assert!(error.contains("./.atlas.config.json"), "{error}");
+        assert_eq!(
+            std::fs::read_to_string(root.join(".claude/rules/general.md")).unwrap(),
+            "new rule"
+        );
         std::fs::remove_dir_all(fixture).unwrap();
     }
 
