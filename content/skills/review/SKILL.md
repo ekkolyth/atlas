@@ -56,7 +56,7 @@ Anything in the repo that documents how code should be written, such as `CODING_
 
 The router-resolved `contract-first.md` and `verification.md` rules are standards
 sources when the diff adds or changes a model, boundary, or verification. Check
-for a preserved approved model agreement where applicable, and for evidence that
+for the recorded shape agreement where applicable, and for evidence that
 reaches the claimed behavior; do not duplicate those rules in the review brief.
 
 **Done when** every standards-source file in the repo has been located, or their absence confirmed.

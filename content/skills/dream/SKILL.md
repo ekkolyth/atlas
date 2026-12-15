@@ -31,16 +31,9 @@ Scope is the user's. Design everything the seed describes as one unit; never pro
 
 ## 2. Settle the model gate
 
-Before approaches or dependent design, apply the router-resolved
-`contract-first.md` rule. A new object, changed boundary, or unclear shape needs
-an agreed model first. Read only the definitions and integrations needed to
-resolve its types and compatibility with existing definitions, then preserve the
-shape, compatibility evidence, and human approval in the design conversation for
-the next artifact. Agreement does not permit creating files or code: existing
-read-only checks may establish compatibility, while new contract checks wait for
-whole-design approval and precede dependent behavior. Runtime behavior remains
-separately unproven until it exists. If no model or boundary changes, state why
-the gate is not applicable with the evidence that establishes it.
+Before approaches or dependent design, run Part 1 steps 1–3 of the
+router-resolved `contract-first.md` rule, and keep the result in the design
+conversation for the next artifact.
 
 **Done when** applicable type and compatibility questions are resolved and the
 human has explicitly agreed the model, or non-applicability is recorded with

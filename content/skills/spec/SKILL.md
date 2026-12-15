@@ -10,9 +10,8 @@ Specification judgments use `frontier` per the [dispatch policy](../investigate/
 Turn an approved design into a spec precise enough for `/blueprint` to plan against, or for `/ticket` to capture unbuilt. `spec` is the second link in **design → spec → plan → implement**: it takes a design — the one just approved in a `/dream` session earlier in this conversation, or one the user describes from scratch — writes it down, checks it, gets it approved, then ends at a fork.
 
 Before writing dependent work, apply the router-resolved `contract-first.md`
-rule. Preserve an agreed model, its evidence, and approval in this spec. If the
-design has no new or changed model, record the evidence for that conclusion. Do
-not reopen an approval that the design already records.
+rule: this spec is where Part 1 step 4 records the agreed shape, or the
+no-change evidence, from the design.
 
 ## When there's no /dream session
 

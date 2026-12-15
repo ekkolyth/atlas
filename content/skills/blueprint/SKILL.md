@@ -11,12 +11,9 @@ Turn an approved spec into a plan an engineer executes without re-deriving contr
 Read the approved spec, and save the plan, wherever [the artifact contract](../investigate/references/artifacts.md) resolves the location — don't hardcode a path.
 
 Apply the router-resolved `contract-first.md` rule before planning dependent
-work. Reuse the spec’s agreed model and evidence; a missing agreement blocks the
-plan, while an evidence-backed no-change conclusion proceeds without a new file
-or repeated approval. Schedule observed passing authoritative model/type checks,
-and for a wire boundary its IDL or sample/schema check, after whole-design
-approval and before dependent behavior. A failed or unresolved check blocks that
-behavior; do not claim runtime proof until it exists.
+work. Reuse the spec’s agreed shape or no-change evidence; a missing agreement
+blocks the plan. Schedule the Part 1 step 5 checks ahead of the tasks that
+depend on them.
 
 The plan below is **feature-shaped**: every task derives from the spec's requirements. `diagnose` produces the other shape, **fix-shaped**, deriving from a root cause instead — same Plan schema either way, per the artifact contract.
 
