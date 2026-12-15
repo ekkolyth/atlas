@@ -13,7 +13,7 @@ Two review stances, kept apart by a neutral evidence-curation step:
 
 A reviewer asked to do both at once does neither: hunting rewards suspicion, verifying punishes it. Run them as separate agents with opposite instructions and you get a list you can act on instead of a list you learn to ignore.
 
-**Track this run on the task surface.** Seed it with this skill's steps before the first one and keep exactly one in progress, per `general-behavior.md` → Put the plan on the task surface.
+**Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
 `pr-review` writes no code and fixes nothing. The fix prompts are the deliverable; a separate agent runs them.
 
@@ -61,7 +61,7 @@ State the call to the user in one line before dispatch — `scale: small (228 li
 - **Standards sources** — the repo's rules directory, its always-on instruction file, `CONTRIBUTING.md`, `CODING_STANDARDS.md`, whichever exist.
 - **Intent** — the PR body, and any issue it closes (`gh issue view <n>`). This is what the change *claims* to do. It is context for judging scope creep, never a defense of the code.
 
-Where the PR or its branch names a ticket, `issue-tracker.md` applies: link the PR to it if nothing has already, and move it to the review-flavoured `started` status where the board has one. Reviewing is not completing — never set a completed status here.
+Where the PR or its branch names a ticket, `general-behavior.md` → Tickets applies: link the PR to it if nothing has already, and move it to the review-flavoured `started` status where the board has one. Reviewing is not completing — never set a completed status here.
 
 **Done when** each of the three is in hand or confirmed absent, and any ticket the PR names is linked and moved.
 

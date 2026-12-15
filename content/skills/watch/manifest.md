@@ -95,9 +95,7 @@ Re-read the gating condition before flipping a row back.
 
 ### Skipped builds are successes
 
-Push-triggered hosting often gates per project, so an unaffected project
-produces no new deployment. Absence is a pass, not a hang — otherwise every push
-yields spurious timeouts from every project it didn't touch.
+An unaffected project producing no deployment is a pass; [verify.md](verify.md#vercel) owns the check.
 
 ### Server paths are not service names
 

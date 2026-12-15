@@ -34,15 +34,15 @@ Then stop.
 **One leg per invocation.** Finishing the handoff does not earn the next ticket —
 re-invoking `relay` does.
 
-**Track this run on the task surface.** Seed it with this skill's steps before the first one and keep exactly one in progress, per `general-behavior.md` → Put the plan on the task surface. A user watching a long run should never have to read the transcript to find out where you are.
+**Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
 ## 1. Open the parent
 
-Resolve the tracker from the atlas: `tools/issue-tracker.md` at `.agents/atlas/`. Its frontmatter names the approved tracker and, under `project`, the EkkoOS ticket project to work under. Missing entry → say so and stop; do not guess a tracker.
+Resolve the tracker from the atlas: `tools/issue-tracker.md` at `.agents/atlas/`. Its frontmatter names the approved tracker and, under `project`, the project to work under; its body says how to call the tracker. Missing entry → say so and stop; do not guess a tracker.
 
-Load the parent ticket named in the arguments with `tickets_get`; a sub-ticket key in the arguments resolves to its `parentKey`. No key → ask for the parent ticket key. Never work from the whole project's ticket list: it mixes this design with unrelated work.
+Load the parent ticket named in the arguments; a sub-ticket key in the arguments resolves to its parent. No key → ask for the parent ticket key. Never work from the whole project's ticket list: it mixes this design with unrelated work.
 
-The parent's `subTickets` are the legs. Call `tickets_get` on each sub-ticket for its status and its **dependency edges** — the `relations` entries of kind `blocks` and `blocked_by`. Edges to tickets outside the parent are still blockers; report them, but they are not legs.
+The parent's sub-tickets are the legs. Read each sub-ticket for its status and its **dependency edges** — the relations that block it or that it blocks. Edges to tickets outside the parent are still blockers; report them, but they are not legs.
 
 **Done when** the parent's sub-tickets, their statuses, and their dependency edges have been read from the tracker.
 
@@ -58,7 +58,7 @@ Then pick the leg. One runnable ticket → name it and continue. Several → ask
 
 ## 3. Design the leg
 
-Move the ticket to a `started` status per `issue-tracker.md` — resolve it by kind, don't hardcode a name — then invoke `dream` with the ticket as the seed.
+Move the ticket to a `started` status per `general-behavior.md` → Tickets — resolve it by kind, don't hardcode a name — then invoke `dream` with the ticket as the seed.
 
 The ticket body is the starting context, not a substitute for the design — it states what must become true, while `dream` settles how. Its **Depends on** section names interfaces earlier legs produced: read those tickets' posted specs rather than re-deriving what they decided.
 
@@ -82,7 +82,7 @@ Return here and go to step 5.
 
 ## 5. Post the spec to the ticket
 
-Post the approved spec as a comment on the ticket with `tickets_comments_create`.
+Post the approved spec as a comment on the ticket.
 
 This is load-bearing rather than bookkeeping. The artifact contract puts specs in the repository's atlas, and the atlas is typically untracked — so the file does not travel to a fresh checkout, another machine, or an agent working elsewhere. **The comment is the copy the baton can point at.** Post the spec itself, not a summary of it.
 
@@ -98,7 +98,7 @@ Gather the links before writing it, because a baton whose reader has to go hunti
 
 - **This ticket** and **its posted spec comment**.
 - **Every ticket it depends on**, each with its own spec comment — those specs are the interfaces this work builds against.
-- **Open pull requests for this ticket or its blockers.** A blocker with a PR in flight is different from one nobody has started, and the receiving agent needs to know whether it is reading a spec or reviewing real code. `tickets_get` returns each ticket's pull request `links` with their state; where a ticket has none, match open PRs by a branch name that leads with its key.
+- **Open pull requests for this ticket or its blockers.** A blocker with a PR in flight is different from one nobody has started, and the receiving agent needs to know whether it is reading a spec or reviewing real code. Read each ticket's linked pull requests and their state; where a ticket has none, match open PRs by a branch name that leads with its key.
 - **The originating issue** where the ticket was migrated from another tracker, so history stays reachable.
 
 State each link's relationship rather than listing bare keys or URLs — "blocked by, spec here, PR in flight" tells the reader what to do with it.

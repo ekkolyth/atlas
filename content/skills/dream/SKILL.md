@@ -17,7 +17,7 @@ Every project goes through this, including the ones that look too simple to need
 
 Design judgments use `frontier` per the [dispatch policy](../investigate/references/model-tiers.md); bounded evidence gathering can use `fast`. The policy defines host limitations and escalation without moving the entire conversation into another agent.
 
-**Track this run on the task surface.** Seed it with this skill's steps before the first one and keep exactly one in progress, per `general-behavior.md` → Put the plan on the task surface. A user watching a long run should never have to read the transcript to find out where you are.
+**Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
 **One step per message.** Each step's output is its own message, within the budget in `writing.md`, and the message ends there. Never put two steps' output in the same message.
 
@@ -66,7 +66,7 @@ Two or three genuinely different approaches, with their trade-offs. Lead with yo
 
 ## 5. Present the design
 
-In sections, each scaled to its complexity per `writing.md`, in a peer's voice — most get a few sentences; length follows how nuanced the section actually is, never a default. Ask after each whether it reads right, and go back when it doesn't. Cover architecture, components, data flow, error handling, testing. Where the design adds or changes an interface, present the caller's usage first — two or three realistic call sites — and derive the components and types from it.
+In sections, each scaled to its complexity per `writing.md`, in a peer's voice — most get a few sentences; length follows how nuanced the section actually is, never a default. Ask after each whether it reads right, and go back when it doesn't. Cover architecture, components, data flow, and testing. Cover error handling only for failures the feature can actually hit in the way it's used. Where the design adds or changes an interface, present the caller's usage first — two or three realistic call sites — and derive the components and types from it.
 
 Two things the sections must get right:
 

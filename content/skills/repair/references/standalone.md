@@ -18,17 +18,17 @@ What is *not* enough is a symptom. "The page is blank", "the test is red", "it 5
 
 **Done when** the root cause is stated in one or two sentences and its source is named — or the symptom has been sent to `/diagnose` and nothing has been edited.
 
-Where a ticket names the bug, `issue-tracker.md` applies — move it to a `started` status before step 2, link the PR if one is opened, never close it.
+Where a ticket names the bug, `general-behavior.md` → Tickets applies — move it to a `started` status before step 2, link the PR if one is opened, never close it.
 
 ## Machinery
 
-Standalone only: reuse `implement`'s task briefs, group gates, and ledger from [`implement/SKILL.md`](../../implement/SKILL.md). Every dispatched repair worker receives delegated mode explicitly. Use `frontier` review and `mid` repair per the shared dispatch policy; resume the same worker for corrections where supported.
+Standalone only: reuse `implement`'s task briefs and ledger from [`implement/SKILL.md`](../../implement/SKILL.md). Every dispatched repair worker receives delegated mode explicitly. Use `frontier` review and `mid` repair per the shared dispatch policy; resume the same worker for corrections where supported.
 
 Read the [message board](../../implement/references/message-board.md) before the first task and post to it under the same rules — a `landmine` notice is exactly what a bug fix tends to produce, and the next agent through this file will want it.
 
 Pass the plan path when one exists, or the stated cause and bounded scope otherwise. Say which failure is expected: **red is the point of step 2** for behavioral defects.
 
-**Track this run on the task surface.** Seed it with this skill's steps before the first one and keep exactly one in progress, per `general-behavior.md` → Put the plan on the task surface. A user watching a long run should never have to read the transcript to find out where you are.
+**Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
 ## 1. Learn the test process, once
 
@@ -90,7 +90,7 @@ Say what contradicts what. With a plan, return to `/diagnose`; without one, stat
 The size of the fix decides the review, and only that — task count where a plan set one, distinct sites touched where it didn't:
 
 - **One site** — a single review gate pointed at the two things that break bug fixes: regression risk in what the diff touches, and whether the diff is minimal. Nothing further.
-- **Several sites, standalone** — dependency-group review, then the single [final review and repair](../../implement/references/final-review.md). Its repair workers are delegated and cannot restart this stage.
+- **Several sites, standalone** — the single [final review and repair](../../implement/references/final-review.md). Its repair workers are delegated and cannot restart this stage.
 
 **Done when** standalone review has run with actionable findings resolved or explicitly awaiting a human decision. Unresolved findings are not completion.
 

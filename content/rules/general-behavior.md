@@ -10,66 +10,25 @@ alwaysApply: true
 - If you don't know the answer, say so instead of guessing.
 - If any part of the request is unclear or ambiguous, ask before modifying files.
 
-## Rules Are Not Advice
+## Rules and instructions
 
-A rule holds 100% of the time. It is not a default to weigh against the
-situation, not a suggestion that a long session, a messy tree, or "keeping
-things moving" can override. There is exactly one thing that suspends a rule: a
-direct order from the user.
+Only a direct instruction from the user overrides a rule, and only for the
+action it names: "push this" authorises one push of that branch, not a new
+branch, a PR, or a second push. A question, a complaint, or a description of a
+problem is not an instruction; answer it. When a rule blocks the next step, say
+which rule and what instruction would unblock it.
 
-- A direct order suspends **one rule, for that one action, once.** "Push this"
-  authorises one push of the branch named. It does not authorise a branch, a
-  branch name, a PR, or a second push. The moment the ordered action is done,
-  the rule is back in force.
-- An order is only an order when the user says the action. A question ("is
-  that the case?"), a complaint, or a description of a problem authorises
-  nothing. Answer it; do not act on it.
-- Never derive an exception. "The user probably wants", "this is what they
-  meant", "the rule was written for a different case", and "the branch is
-  clean anyway" are all the rule being broken with a story attached.
-- When a rule blocks the next step, stop and say which rule and what order
-  would unblock it. The user issues the order or doesn't. Either way, the rule
-  never gets reasoned away.
+## Show the checklist
 
-Every rule in this tree is written against a failure that already happened.
-The cost of following one unnecessarily is a question. The cost of breaking one
-is the failure it exists to prevent, landing in someone else's work.
-
-### Put the plan on the task surface, not in prose
-
-The tool call and the rendered task surface are distinct. **Call the exposed
-plan/todo tool immediately**, using its advertised name and schema; the client
-renders the resulting task surface. `todos`, `TodoWrite`, and `update_plan` are
-examples, not universal names. Never manufacture raw ACP messages. Announcing
-steps in prose does not do this: it scrolls away, and the user is left reading
-back through a transcript to find out where you are.
-
-- **Seed it before the first step**, not after. One entry per step, in execution
-  order, each phrased as the step's outcome.
-- **Exactly one entry in progress at a time.** Mark the current one before
-  starting it, and complete it the moment it's done — never in a batch at the
-  end. A surface that jumps from empty to all-complete showed the user nothing
-  while it mattered.
-- **A skill with its own numbered steps seeds those steps.** The skill already
-  decided the shape; don't invent a second list beside it.
-- **Re-seed when the work changes shape** — a step splits, a blocker adds one,
-  a review sends one back. The surface tracks what is actually happening, not
-  the plan you opened with.
-- **Long runs need it most.** The longer the task, the more the surface is the
-  only thing standing between the user and a wall of tool calls.
-- **Every update calls the tool with the whole list.** Clients replace the plan
-  wholesale rather than merging — the Agent Client Protocol requires it outright,
-  and harness todo tools follow the same shape. Send only the entry that changed
-  and every other entry disappears from the user's screen. For `todos`, send the
-  complete `{ content, status, priority }[]` array on every update. Re-send all
-  entries, with their current statuses, every time. Use `cancelled` only when a
-  planned step is intentionally removed and the tool's schema supports it.
-- **Rank the entries if the surface takes a priority.** ACP entries carry
-  `high | medium | low`; where the harness exposes it, the step that would hurt
-  most to get wrong is not `low`.
-
-Skip it only for genuinely single-step work. Where a harness exposes no such
-surface this costs nothing — it simply doesn't apply.
+The user follows your work through the checklist, not the transcript, so any
+task with more than one step gets one, in every harness. Call the exposed
+plan/todo tool immediately, before the first step's tool call, using its
+advertised name and schema; a list written in prose scrolls away and doesn't
+count. One entry per step, in order; exactly one in progress; mark each done
+the moment it is, and re-seed when the work changes shape. A skill with
+numbered steps seeds those steps. Clients replace the list wholesale, so every
+update sends every entry with its current status — for `todos`, the
+complete `{ content, status, priority }[]` array on every update.
 
 ## Scope
 
@@ -81,6 +40,7 @@ surface this costs nothing — it simply doesn't apply.
 - Do not introduce a new third-party dependency, in any language, without explicit approval.
 - State your assumptions. When a request has more than one reading, present them rather than picking one silently.
 - No error handling for impossible scenarios, and no code longer than the problem needs.
+- Build and test only for what the application can actually reach in the way it's used. A protection or edge case nobody asked for is a one-line question, not part of the design.
 - Match the surrounding style. Remove the imports, variables, and functions your own change orphaned; mention unrelated dead code rather than deleting it.
 
 ## Design Decisions Are Not Yours
@@ -205,6 +165,26 @@ re-confirm something they've already said.
   statement was final, ask one targeted confirm ("cutting X entirely, right?") —
   never a full menu.
 
+## Tickets
+
+Handed a ticket, you own its status as well as its work, because a ticket left
+in Todo while the branch is three commits deep reads as available to whoever
+plans the board. The tracker, the project, and how to call it live in the atlas
+`tools/issue-tracker.md` entry. With no entry, say so once and carry on; don't
+guess a tracker.
+
+- Pick statuses by kind (`backlog`, `unstarted`, `started`, `completed`,
+  `canceled`), not by name. Where two share a kind, pick the one that matches
+  the phase.
+- Work starts → a `started` status. A PR opens → the review-flavoured `started`
+  status, where the board has one.
+- Leave `completed` and `canceled` to the user: completion follows a merge, and
+  merging is theirs. The same goes for a ticket you weren't handed.
+- When a PR opens for a ticket, link it once with the tracker's native link,
+  after checking the branch name hasn't already linked it.
+- Status and the PR link are yours. The title, description, labels, estimate,
+  assignee, and priority are the user's; new information goes in a comment.
+
 ## Tool Failure Circuit Breaker
 
 A failed, aborted, timed-out, or empty tool or subagent result is information,
@@ -261,36 +241,6 @@ The user named X for a reason you may not know: auth, audit trail, cost, a
 known bug in Y. Getting the result some other way doesn't satisfy the request.
 It ignores the instruction and hides that you did.
 
-### Silence is a failure too
-
-The breaker above fires on a result that came back wrong. The worse case is the
-one where **nothing comes back at all** — a dispatch that never started, a call
-whose reply is lost, a subagent that died before its first token. There is no
-bad result to inspect, so nothing trips, and the run stops dead while appearing
-to be in progress. Being asked "what's going on?" and answering "the tool call
-failed and I was waiting" is the whole failure: by then the information was
-available for the asking, and nobody asked.
-
-**Never end a turn waiting.** A turn whose last act was a dispatch, with no
-result and no follow-up, is the bug. If there is nothing left to do but wait,
-that is precisely the moment to verify — not to stop.
-
-**Verify off-channel.** Waiting harder on a dead channel yields nothing; look
-for the work instead. Anything dispatched should have been told to leave
-evidence somewhere you can see without it answering you — a report file at a
-path you chose, a commit, a branch, a written artifact. Check that:
-
-- The artifact exists → it is running. Carry on.
-- The artifact is absent → treat it as a failed dispatch and route it into the
-  breaker above: one retry, then stop and report.
-
-**Decide the evidence before you dispatch**, not while wondering where the reply
-went. A dispatch whose only sign of life is its own reply cannot be checked at
-all, and that is a dispatch built wrong.
-
-**Say it the moment you know.** A stalled dispatch is reported in your next
-response, with what you checked and what you found. Never hold it until asked.
-
 ## Owning Mistakes
 
 When the user says you did something, you did it. Your recall of the session is
@@ -308,7 +258,7 @@ lossy; theirs is not.
 
 ### Frontend work requires `design`
 
-Every agent working on frontend must use the installed `design` skill, including orchestrators, implementers, repair workers, and reviewers. This includes existing UI, component extraction, styling, responsive/dark-mode work, and frontend behavior fixes, not just new pages. Read its `SKILL.md`, `design-guidelines.md`, and applicable guideline files before doing that work. Claude installs it at `~/.claude/skills/design/`; other harnesses read it from `~/.agents/skills/design/`. Read-only agents apply it as review/design criteria without implementing UI. Native agents apply relevant principles without importing web-only APIs.
+Every agent working on frontend must use the installed `design` skill, including orchestrators, implementers, repair workers, and reviewers. This includes existing UI, component extraction, styling, responsive/dark-mode work, and frontend behavior fixes, not just new pages. Read its `SKILL.md` and the reference files it points to for the work before doing that work. Claude installs it at `~/.claude/skills/design/`; other harnesses read it from `~/.agents/skills/design/`. Read-only agents apply it as review/design criteria without implementing UI. Native agents apply relevant principles without importing web-only APIs.
 
 This requirement extends the skill's narrower activation list: complementary skills may guide a specialized task, but do not replace `design`. Preserve existing components and approved scope. Dispatchers pass its resolved path as a required skill in frontend briefs; a role named Frontend Developer is not a substitute. If the skill is missing, report the missing dependency rather than silently proceeding without it.
 
@@ -339,28 +289,24 @@ nothing to count, no judgment call. Never clear a diagnostic by disabling the
 rule or adding an ignore comment; fix the code. Where a repo has no configured
 linter, match the surrounding style and don't introduce one.
 
-## ❌ FORBIDDEN Commands
+## Running the app and its services
 
-- **Any command that starts a dev server, web server, API server, or dev
-  environment.** `make dev`, `npm run dev` / `bun dev` / `yarn dev` /
-  `pnpm dev`, `vite dev`, `next dev`, `turbo dev`, `go run` on a server binary.
-- **Docker containers and dev containers** — `docker compose up`, `docker run`,
-  `make docker/up`.
-- **Tests that need a running server or container** — e2e, Playwright,
-  anything that boots the app to run.
-- Backgrounding anything with `&`, or redirecting output to a log file to read
-  back later.
-- Anything you start that could outlive the turn.
+Agents can boot the app, run any test, and create and migrate databases, but
+only through the repo's dev-stack commands in `.agents/atlas/tools/dev-stack.md`.
 
-**Never ask permission to run any of these.** The answer is always no, and the
-question is the failure. Don't offer it at the end of a fix, don't propose the
-command, don't say you'd like to boot it "to verify". The user runs the app
-themselves. Unit and integration tests that run without a server are not on
-this list — run them without asking.
+- Run `up` before anything that needs the app or a database, and take URLs and
+  connection strings from the `KEY=value` lines it prints. A non-zero exit is a
+  failed check: read the log tail it printed, then fix or report it. Don't wait
+  on it or retry past the circuit breaker.
+- After writing a migration, run `up` again; it applies pending migrations.
+- Run `down` when you're done with the stack.
+- Never start services any other way: no dev servers, `docker compose up`,
+  `docker run`, or migration commands run directly. They collide with the
+  user's stack and other agents', and a process that never exits hangs the turn.
+- Quota-limited APIs run in fixture mode inside the stack. Don't call them any
+  other way.
 
-## ❌ FORBIDDEN Process Management
-
-- `pkill`, `kill`, or `killall` on development processes
-- Checking if ports are in use
-- Starting processes to "fix" port conflicts
-- Restarting services after code changes
+**No `tools/dev-stack.md`, or no mapping for the operation you need:** don't
+run it. Run the tests that need no services, and report the rest as unchecked.
+Never kill, restart, or probe processes you didn't start. Give any background
+command a timeout.

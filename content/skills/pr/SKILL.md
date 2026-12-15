@@ -84,7 +84,7 @@ The quoted heredoc is not optional — a bullet holding a backtick, a quote, or 
 
 ## 6. Link the ticket
 
-Where the work has a ticket, `issue-tracker.md` governs and both directions matter:
+Where the work has a ticket, `general-behavior.md` → Tickets governs and both directions matter:
 
 - **Ticket key in the body**, on its own last line after the bullets (`ABC-123`, `Closes #123`). Most trackers scan the body and link from it.
 - **PR attached to the ticket**, via the tracker's native link rather than a comment. Check first — many trackers auto-attach when the branch name carries the identifier, and a second link is noise.

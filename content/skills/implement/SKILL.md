@@ -4,11 +4,11 @@ description: "[atlas] use when building agreed work from artifacts or conversati
 disable-model-invocation: true
 ---
 
-Build agreed work from written artifacts or settled conversation context. Delegate every task to a fresh subagent. You orchestrate; you do not write code inline.
+Build agreed work from written artifacts or settled conversation context. You orchestrate, and your context is for the plan, the ledger, and decisions: hand a task to a fresh subagent when doing it would fill that context with reading and edits the rest of the run doesn't need. Do a task inline when it is small and bounded — a few lines in files you already hold — and dispatching would cost more than the work.
 
 This is the feature lane. A **fix-shaped plan** — one derived from a root cause rather than from a spec — belongs to `/repair`.
 
-**Track this run on the task surface.** Seed it with this skill's steps before the first one and keep exactly one in progress, per `general-behavior.md` → Put the plan on the task surface. A user watching a long run should never have to read the transcript to find out where you are.
+**Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
 ## Entry — resolve the execution source
 
@@ -38,7 +38,7 @@ Below, **plan** and `PLAN_FILE` mean the selected execution source: the existing
 
 Before dispatching Task 1, invoke `/atlas-recall` with a one-line query (project + feature) and `--files` set to the union of file paths across all tasks in the plan, best-effort from what the plan names.
 
-Attach the returned digest to every downstream subagent dispatch as part of the Global Constraints block passed to `implementer.md` and `reviewer.md`. The digest names the tools, decisions, pitfalls, constraints, and vocabulary the work must respect.
+Attach the returned digest to every downstream subagent dispatch as part of the Global Constraints block passed to `implementer.md` and the final review. The digest names the tools, decisions, pitfalls, constraints, and vocabulary the work must respect.
 
 If no atlas exists, skip Preflight silently and continue — atlas is optional.
 
@@ -48,7 +48,7 @@ Then read the [message board](references/message-board.md) — `scripts/message-
 
 ## Working from a ticket
 
-Where the plan or the user names a ticket, `issue-tracker.md` applies for the whole run: move it to a `started` status before Task 1, link the PR to it if one is opened, and never mark it complete. Resolve statuses by kind, not by name.
+Where the plan or the user names a ticket, `general-behavior.md` → Tickets applies for the whole run: move it to a `started` status before Task 1, link the PR to it if one is opened, and never mark it complete. Resolve statuses by kind, not by name.
 
 No ticket in play → nothing to do here.
 
@@ -62,34 +62,22 @@ Every logs-writing script takes `RUN` and fails hard when it is missing or off t
 
 ## Shape
 
-Read the shared [dispatch policy](../investigate/references/model-tiers.md): explicit compatible role and concrete model on every dispatch, `mid` implementation, `frontier` group review and final review. Use its brief, return, escalation, and sparse codebase-decision contracts.
+Read the shared [dispatch policy](../investigate/references/model-tiers.md): explicit compatible role and concrete model on every dispatch, `mid` implementation, `frontier` final review. Use its brief, return, escalation, and sparse codebase-decision contracts.
 
-Reviews batch at dependency boundaries; implementer dispatch does not. Derive **review groups** from the dependencies the plan already records per task — no new plan syntax. A group is a run of tasks, in plan order, none of which depends on another task in the same group. The first task that depends on one already in the group closes it and opens the next. A group of one reviews one task.
+The run has one review: the final review under [Finish](#finish). Tasks are not reviewed one by one or in groups.
 
-For a new or unfamiliar pattern reused by later tasks, close the group after its first representative implementation. Validate the pattern before repeating it; this is an earlier group boundary, not another review layer. Existing familiar patterns need no pilot.
-
-**One group, no group review.** A group review is a barrier for later groups. When the plan forms a single group, skip steps 4–6: final review is the run's only review. Still run step 7, marking ledger lines `final review only` in place of `review clean`. State the grouping to the user in one line before Task 1 — `groups: 1 → no group review, final review only` — and record it in the ledger.
-
-Per task, in plan order within the group:
+Per task, in plan order:
 
 1. **Brief** — `scripts/task-brief RUN PLAN_FILE N`. Prints the brief file path.
-2. **Check the board for this task, then dispatch implementer** ([implementer.md](implementer.md)) with the task brief path, **the execution-source path as `PLAN_FILE`**, the report path (`<workspace>/task-N-report.md`), and any interface facts prior tasks established. The shared source lets a worker distinguish a dependency a later task supplies from an actual contradiction. Conversation-backed work uses the same dispatch, never inherited chat as a substitute.
-3. **Handle status.** `DONE` → next task. `DONE_WITH_CONCERNS` → resolve correctness concerns. `NEEDS_CONTEXT` → provide evidence and resume the same worker when supported. `BLOCKED` → use the shared escalation contract; no speculative retries. Preserve minor/nit findings in the group report for the final repair queues.
+2. **Check the board for this task, then dispatch implementer** ([implementer.md](implementer.md)) with the task brief path, **the execution-source path as `PLAN_FILE`**, the report path (`<workspace>/task-N-report.md`), and any interface facts prior tasks established. The shared source lets a worker distinguish a dependency a later task supplies from an actual contradiction. Conversation-backed work uses the same dispatch, never inherited chat as a substitute. A task small enough to do inline follows the same brief and commits through `/commit` the same way.
+3. **Handle status.** `DONE` → next task. `DONE_WITH_CONCERNS` → resolve correctness concerns. `NEEDS_CONTEXT` → provide evidence and resume the same worker when supported. `BLOCKED` → use the shared escalation contract; no speculative retries. Preserve minor concerns in the task report for the final repair queues.
 
-   A `built` post naming this task as its `owner` means part of it is already in the tree. Put that in the dispatch — what was taken, how far it got, where it is — or the subagent rebuilds work that exists and the group review inherits two implementations to reconcile.
+   A `built` post naming this task as its `owner` means part of it is already in the tree. Put that in the dispatch — what was taken, how far it got, where it is — or the subagent rebuilds work that exists and the final review inherits two implementations to reconcile.
 
    **No reply:** inspect report progress and host status before deciding the dispatch failed. Do not duplicate a running worker or treat a partial report as completion. Use the shared dispatch policy's fallback.
+4. **Verify and mark ledger.** Run the task's required checks, and broader integration tests when its interfaces warrant them. A required check that needs a dev server, docker, or the full stack follows [Continuous](#continuous). Reuse unchanged evidence; do not repeat a suite for each worker. Append `Task N: complete (<sha7>)`.
 
-Then once, for the group as a whole:
-
-4. **Package** — `scripts/review-package implement RUN BASE HEAD`. `BASE` = SHA recorded before the group's *first* implementer dispatch; `HEAD` = the commit its last task left. One package spanning the whole group. Never `HEAD~1`.
-5. **Dispatch group reviewer** ([reviewer.md](reviewer.md)) with every brief and report in the group, one package, and an assigned review report path. Review this group and its interfaces; reserve the full branch for the final review.
-6. **Fix loop.** Critical/Important findings → orchestrator resolves the cause and any contract question → one delegated `/repair` worker for the bounded fixes → focused group re-review. Repeated misunderstanding returns to the orchestrator to correct the brief; do not loop guesses. A clean review closes immediately. Delegated repair never launches reviewers or the final review itself.
-7. **Verify integration and mark ledger.** Run the affected group's required integration checks once, including broader tests when its interfaces warrant them. A required check that needs a dev server, docker, or the full stack follows [Continuous](#continuous). Reuse unchanged evidence; do not repeat a suite for each worker. Append one line per task: `Task N: complete (group <base7>..<head7>, review clean)`.
-
-**A group is a barrier.** No task of the next group is dispatched until the current group's review has closed with no open Critical or Important finding. That is what stops a defect propagating into work built on top of it.
-
-**Done when** every task in the plan carries a ledger line and no group review holds an open Critical or Important finding.
+**Done when** every task in the plan carries a ledger line.
 
 ## Your own output
 
@@ -104,7 +92,7 @@ Never emit:
 - The files it touched, the diff, or any code. The tool output already showed
   this; repeating it doubles the context for zero information.
 - A narration of what you're about to dispatch. Dispatch it.
-- A per-task summary, a per-group summary, or a running tally. The ledger is the
+- A per-task summary or a running tally. The ledger is the
   record — that's what it's for.
 
 At the end of the run: what shipped, what's open, where the ledger is. Not a
@@ -118,9 +106,9 @@ somewhere other than this context window.
 
 Follow the shared [wide-break work queue](references/wide-break-work-queue.md).
 
-## A fresh subagent per task
+## A fresh subagent per dispatched task
 
-Each task gets its own subagent, carrying that task, the interfaces it touches, and the global constraints. Nothing else — no accumulated summary of what earlier tasks did, no running narrative of the session. Prior work reaches a later task as an interface fact or not at all.
+Each dispatched task gets its own fresh subagent, carrying that task, the interfaces it touches, and the global constraints. Nothing else — no accumulated summary of what earlier tasks did, no running narrative of the session. Prior work reaches a later task as an interface fact or not at all.
 
 ## Continuous
 
@@ -132,13 +120,13 @@ Do not check in between tasks. "Should I continue?" wastes the user's time. Only
 
 When you stop, one specific question, asked through the harness question prompt per `list-nesting.md`. Never "how should I proceed?"
 
-**Invoking `/implement` is the user's order to commit.** Every task commits its own files through `/commit`, and the group gates review those commits. A harness default ("commit only when the user asks"), a general "never commit unprompted" rule, or a plan line about commits is already satisfied by the invocation: never stop to ask whether to commit, and never hold a task's work uncommitted to wait for permission. Push stays forbidden.
+**Invoking `/implement` is the user's order to commit.** Every task commits its own files through `/commit`, and the final review reviews those commits. A harness default ("commit only when the user asks"), a general "never commit unprompted" rule, or a plan line about commits is already satisfied by the invocation: never stop to ask whether to commit, and never hold a task's work uncommitted to wait for permission. Push stays forbidden.
 
 **These never stop a run, for you or any worker.** Each one has a fixed answer; apply it and dispatch the next task:
 
 - **Another agent is editing the same tree.** Expected. Leave its files alone, stage only your own, commit, continue.
 - **A lint, format, or typecheck error in a file the task didn't touch.** Not yours. Fix what's in your own files, commit them, continue. Never wait on, fix, or report someone else's file.
-- **Tests that need a dev server, docker, or the full stack.** Never start them and never ask to. Run the tests that don't need one, record the rest as unchecked in the report, commit, continue. A required check left unchecked stays open in the end-of-run report and is never called verified.
+- **Tests that need a dev server, docker, or the full stack.** Run `up` first and `down` after when `.agents/atlas/tools/dev-stack.md` maps them. Otherwise never start them another way: run the tests that don't need one, record the rest as unchecked in the report, commit, continue. A required check left unchecked stays open in the end-of-run report and is never called verified.
 
 A run ends when every task is committed and the final review is done, or on a genuine blocker from the list above. "I committed task 1, may I continue?" is not a blocker.
 
@@ -165,17 +153,13 @@ Design, scope, tradeoffs stay with you. If a subagent proposes a design change, 
 Conversation memory dies at compaction. The ledger doesn't.
 
 - **Path:** `.agents/logs/implement/<run>/ledger.md` (write it after `../atlas-log/scripts/workspace implement RUN` creates the directory).
-- **On skill start:** read the ledger. Tasks marked complete are DONE — resume at the first unmarked task. A task whose commits are already in `git log` but which carries no ledger line was implemented before its group's review ran: don't re-dispatch it, fold it into the group and carry on. Trust the ledger and `git log` over recollection.
-- **On a clean group review:** append the entries, one per task in the group. No prose.
+- **On skill start:** read the ledger. Tasks marked complete are DONE — resume at the first unmarked task. A task whose commits are already in `git log` but which carries no ledger line finished before its entry was written: don't re-dispatch it; verify it, write the line, and carry on. Trust the ledger and `git log` over recollection.
+- **When a task completes:** append its entry. No prose.
 - If wiped, recover from `git log`.
 
-## Global constraints for reviewers
+## Global constraints for the final review
 
-The reviewer's attention is the constraints block you hand it. Copy verbatim from the plan's Global Constraints section: exact values, exact formats, stated relationships ("same layout as X", "matches Y"). Process rules (YAGNI, test hygiene) live in the reviewer template — don't restate them.
-
-## Reviewer ⚠️ items
-
-Group reviewers may report ⚠️ items — requirements they can't verify from the diff (live in unchanged code, span groups). Resolve each one yourself before the group's ledger lines go in. Real gap → send back to the implementer of the task it belongs to, re-review the group.
+The final review's attention is the constraints block you hand it. Pass the plan's Global Constraints section verbatim with the spec evidence: exact values, exact formats, stated relationships ("same layout as X", "matches Y").
 
 ## Plan-mandated findings
 
@@ -185,7 +169,7 @@ A finding labeled *plan-mandated* — or any finding that conflicts with the pla
 
 Stop. Tell the user what you found, where it contradicts the plan, and what needs deciding. Do not improvise a new design and keep going. If you already coded past a deviation before catching it, say so and offer to revert.
 
-The same applies when no single task contradicts the plan but a pattern does: a group reviewer reports design strain, or two or more independent escalations or deviations share one shape. Don't patch the next task. Stop and route the design back to `/dream`, with the instances as evidence. The redesign treats the new constraints as day-one assumptions and removes before it adds — the new design is smaller than the old one before it grows.
+The same applies when no single task contradicts the plan but a pattern does: the final review reports design strain, or two or more independent escalations or deviations share one shape. Don't patch the next task. Stop and route the design back to `/dream`, with the instances as evidence. The redesign treats the new constraints as day-one assumptions and removes before it adds — the new design is smaller than the old one before it grows.
 
 ## Current branch
 
@@ -213,16 +197,12 @@ Make the scale call ([pr-review → Choose the scale](../pr-review/SKILL.md#choo
 
 ## Red flags
 
-- Writing code yourself instead of dispatching.
+- Doing a task inline that fills your context with reading and edits the rest of the run doesn't need.
 - Narrating a subagent's work, its diff, or its file list back into your own output.
-- Skipping a group's review in a multi-group run.
-- Reviewing without a package file, or with one that doesn't span the whole group.
-- Dispatching a task from the next group while the current group's review is open.
 - Moving on with open Critical/Important findings.
 - Multiple implementer subagents in parallel (conflicts on shared files).
 - Dispatching into a worktree that has no agent config directory in it.
 - Re-dispatching a task the ledger already marks complete.
-- Waiting on a silent dispatch instead of checking the report path and `git log`.
 - Skipping the message board at preflight, then dispatching a task to build something a prior run already posted.
 - Dispatching a task without checking whether the board names it as the `owner` of work already done.
 - Dispatching an implementer without the plan path.

@@ -1,6 +1,7 @@
 ---
 name: watch
 description: "[atlas] use when the user says /watch or asks to watch/monitor deploys — loop GH Actions, Vercel, EAS, Convex until green"
+disable-model-invocation: true
 ---
 
 # /watch
@@ -9,7 +10,7 @@ description: "[atlas] use when the user says /watch or asks to watch/monitor dep
 
 Post-push deploy monitor. Enumerates every deployable affected by the pushed SHA, dispatches one subagent per deployable, orchestrates dependency waves, polls with adaptive cadence, invokes `/diagnose` and applies the plan it returns on infra/build/deploy failures, escalates on api-change, loops until green.
 
-`/watch` is one of four skills authorized to run `git push` — `/pr`, `/pr-feedback`, and `/pr-merge` are the others — per the carve-outs in `.claude/rules/git-workflow.md`. Every subagent it dispatches inherits this authorization for the duration of its rebuild loop.
+`/watch` is one of four skills authorized to run `git push` — `/pr`, `/pr-feedback`, and `/pr-merge` are the others — per the carve-outs in `git-workflow.md`. Every subagent it dispatches inherits this authorization for the duration of its rebuild loop.
 
 ## When to use
 
@@ -51,17 +52,14 @@ Do NOT invoke `/watch`:
    a. Gather cross-app context — for each deployable in this wave, probe every declared dep and record concrete facts per [manifest.md](manifest.md)'s `cross_app_context field defs`. Facts must be concrete (URLs, statuses, SHAs), never "check X".
    b. Fan-out cap 8 subagents per wave. Larger waves chunk alphabetically in 8-wide sub-waves.
    c. Dispatch one `Agent(subagent_type: general-purpose)` per watched surface in a single message (parallel) — one per deployable, except that a shared workflow gets a single subagent covering every deployable on it. Each subagent prompt uses the template in [subagent.md](subagent.md) with all fields filled, including `deploy_host` so the health check hits the right machine.
-   d. `ScheduleWakeup` with adaptive cadence:
-      - 270s if any in-flight run is `in_progress`
-      - 60s in the ~2-min window after a run flips `completed`
-      - 1200s if only EAS long-poll remains
-   e. On every wake: read each subagent's return JSON, update scratch state, decide next action per Return format in [subagent.md](subagent.md).
-   f. Barrier: advance to next wave only when every subagent in this wave returned `ready`. Any `failed`/`escalate` → mark downstream `blocked` and jump to Termination.
+   d. As each subagent returns, read its return JSON, update scratch state, and decide the next action per Return format in [subagent.md](subagent.md). A subagent that errors, dies, or stops making progress is `failed` for its deployables; don't wait on it.
+   e. Barrier: advance to next wave only when every subagent in this wave returned `ready`. Any `failed`/`escalate` → mark downstream `blocked` and jump to Termination.
 
 6. **Termination.**
    - All `ready` → print green summary, delete scratch state, done.
    - Any `escalate: api-change` → print red summary, STOP, DO NOT push. This escalation fires at classification, before `/diagnose` is ever invoked, so there is no diagnosis transcript to point at — point the user at the failing run URL, the matched signature, and the redacted log tail the subagent classified.
    - Any `escalate: scope-exceeded` → same as api-change.
+   - Any `escalate: push-blocked` → print red summary with the push command for the user to run; stop.
    - Any `failed: infra-outage:<sig>` → print red summary, ask user to investigate infra, do not retry.
    - Any `failed: expo-verify-exhausted` → same as infra-outage; do not spend more build credits.
    - Any `failed: gh-job-stuck` / `gh-queue-stuck` / `eas-timeout` → print red summary, ask user; do not retry.
@@ -92,27 +90,15 @@ See [verify.md](verify.md). Per-surface commands + timeout thresholds.
 
 See [caveats.md](caveats.md). Metered builds, read-only SSH, picking the right host, shared workflows, parked workflows, `vercel --json` broken, skipped-build-is-a-pass, lockfile drift, silent module-load 500s, shared-endpoint transients, token redaction, atlas-first.
 
-## Red flags — STOP
+## Stop and hand back when
 
-If ANY of these fire mid-loop, stop immediately and surface to user. Do not push, do not commit, do not "keep trying".
+Surface it to the user instead of pushing, committing, or trying again:
 
-- `/diagnose` about to plan, or a subagent about to edit, a file whose path does not start with a manifest `paths` prefix, a shared-library prefix the manifest declares, or the repo lockfile.
-- Log tail matches an `api_functionality` regex but subagent proposes a code change anyway.
-- `/diagnose` plans, or the fix step applies, an edit to any `.env*` file, or to a compose/deploy file at a secret or env line.
-- Second attempt hits the SAME `infra_transient` signature.
-- About to run any SSH command other than `docker ps`, `docker compose ps`, or `tailscale status`.
-- About to run `git push --force`, `git push --force-with-lease`, `git commit --no-verify`, `git rebase -i`, or `git reset --hard`.
-- About to spend a second metered build without a successful local build.
-- Log tail contains what looks like a JWT / PAT / API key — abort injection into any prompt, redact per [caveats.md](caveats.md), retry.
-
-## Rationalization table
-
-| Excuse | Reality |
-|--------|---------|
-| "Just rerun both, they're all deploys" | Deploys fail for different reasons. Classify each log tail before deciding action. |
-| "The test failure is probably a flaky test — rerun" | Test failures on a deploy workflow are `api_functionality` by default. Escalate. Do not rerun. |
-| "Local verify is overkill, I'll just push" | Each real build on a metered surface costs money. Local first is mandatory. |
-| "The fix is trivial, I can edit the handler quickly" | Handler edits are out of scope. Return `escalate: api-change`. |
-| "Second SSH failure is probably just the same transient" | Two identical transients = real infra outage. Do not burn budget. |
-| "I'll add `--no-verify` to skip the flaky commit hook" | Never. Fix the hook. |
-| "The compose file is fine, let me tweak the .env instead" | Env files are out of scope for `/watch`. Return `escalate: scope-exceeded`. |
+- `/diagnose` would plan, or a subagent would edit, a file outside the manifest `paths` prefixes, the shared-library prefixes the manifest declares, and the repo lockfile.
+- The log tail matches an `api_functionality` regex, or a test fails on a deploy workflow. That escalates as an API change; it is never edited around or rerun as flaky.
+- A fix would touch a `.env*` file, or a secret or env line in a compose or deploy file.
+- A second attempt hits the same `infra_transient` signature: two identical transients are an outage.
+- An SSH command other than `docker ps`, `docker compose ps`, or `tailscale status` would run, because host access is read-only.
+- A git command would force-push, skip hooks, rebase interactively, or reset hard.
+- A second metered build would start without a successful local build, because each one costs money.
+- The log tail holds what looks like a JWT, PAT, or API key: redact it per [caveats.md](caveats.md) before it goes into any prompt.

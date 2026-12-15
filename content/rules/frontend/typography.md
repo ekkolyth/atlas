@@ -47,7 +47,6 @@ once, not per call site.
 
 - `text-foreground` — default
 - `text-muted-foreground` — secondary, eyebrows, timestamps, descriptions
-- `text-muted-foreground/70` — tertiary (rare)
 - `text-primary` — links / CTAs
 
 No hardcoded hex / RGB. These are the theme's token names — read the theme before assuming one exists. Color rules in `frontend/colors.md`.

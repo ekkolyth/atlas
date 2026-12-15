@@ -17,7 +17,7 @@
 #
 # Usage: message-board            → print the board directory
 #        message-board RUN POSTER  → print the path a post must be written to
-#                                    POSTER is task-<N>, review-<group>, or run
+#                                    POSTER is task-<N> or run
 set -euo pipefail
 
 root=$(git rev-parse --show-toplevel)

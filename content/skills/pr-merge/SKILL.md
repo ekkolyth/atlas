@@ -10,7 +10,7 @@ Collect the open pull requests, merge them onto one **staging branch**, check an
 
 Never model-invoke this. It runs because the user typed it.
 
-**Track this run on the task surface.** Seed it with this skill's steps before the first one and keep exactly one in progress, per `general-behavior.md` → Put the plan on the task surface.
+**Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
 ## 1. Collect the child PRs
 
@@ -52,7 +52,7 @@ A conflict → load `resolve-conflicts`, read both PRs' changes to the file, and
 
 ## 4. Run the checks
 
-Read how this repo tests and builds from the atlas `tools/testing.md` entry and the local rules; ask once if neither says. Run every test surface, the typecheck, and the build on the staging branch. `general-behavior.md` → FORBIDDEN Commands still binds: a surface that needs a container or a running server is reported as not run, never started.
+Read how this repo tests and builds from the atlas `tools/testing.md` entry and the local rules; ask once if neither says. Run every test surface, the typecheck, and the build on the staging branch. `general-behavior.md` → Running the app and its services still binds: a surface that needs a container or a running server runs through the dev-stack commands; with no mapping it is reported as not run, and never started another way.
 
 Sort each failure before touching it:
 
@@ -128,7 +128,7 @@ Never `--force`, `--force-with-lease`, or `--no-verify`, and never a refspec tha
 - <each check not run, each finding left open, each commit merged after the review>
 ```
 
-Write the summary from the diff and the child PR bodies. A listed `#<n>` links the child PR. A bare ticket key lets the tracker link itself; `issue-tracker.md` governs, and the child PRs already own their tickets' status, so change none here. No tool or assistant attribution (`output-discipline.md`).
+Write the summary from the diff and the child PR bodies. A listed `#<n>` links the child PR. A bare ticket key lets the tracker link itself; `general-behavior.md` → Tickets governs, and the child PRs already own their tickets' status, so change none here. No tool or assistant attribution (`output-discipline.md`).
 
 ```sh
 gh pr create --base <base> --head <staging> --title "[Release] <title>" --body-file - <<'EOF'

@@ -25,7 +25,7 @@ Findings are **threads**, in `investigate`'s unit and format: one question, its 
 
 Reach for `investigate` directly whenever a thread turns out to be a question the code can answer rather than a defect to trace.
 
-**Track this run on the task surface.** Seed it with this skill's phases before the first one and keep exactly one in progress, per `general-behavior.md` → Put the plan on the task surface. A user watching a long run should never have to read the transcript to find out where you are.
+**Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
 ## Phase 0: Consult atlas
 

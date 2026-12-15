@@ -1,6 +1,6 @@
 # Subagent contract
 
-One subagent per **watched surface** per wave. `subagent_type: general-purpose`. Runs synchronously — orchestrator awaits its return before advancing.
+One subagent per **watched surface** per wave. `subagent_type: general-purpose`. Each subagent polls its own surface; the orchestrator advances when every subagent in the wave has returned or failed.
 
 Usually that is one subagent per deployable. The exception is a shared workflow —
 where several deployables ride one run, they get **one** subagent for the whole
@@ -73,9 +73,9 @@ reusing its template.
    - Same-signature guard: if `last_signature == matched_pattern` AND category is `infra_transient` → return `failed: infra-outage:<pattern>`.
 5. **Invoke /diagnose** with the scoped prompt shape in `## /diagnose invocation prompt template` below, its fields filled from the standing rules above. `/diagnose` returns a root cause and a fix-shaped plan; it changes no code.
 
-   `/diagnose` ends by stopping for a user to approve the plan. There is no user inside this subagent, and waiting would hang the wave. That gate is satisfied here by the standing rules, the template's rules of engagement, and the Red flags list in [SKILL.md](SKILL.md). Read the plan against those and proceed; escalate rather than wait.
+   `/diagnose` ends by stopping for a user to approve the plan. There is no user inside this subagent, and waiting would hang the wave. That gate is satisfied here by the standing rules, the template's rules of engagement, and the "Stop and hand back when" list in [SKILL.md](SKILL.md). Read the plan against those and proceed; escalate rather than wait.
 
-6. **Apply the plan yourself.** Do NOT invoke `/repair` — it carries `disable-model-invocation: true` and a subagent cannot call it. Read [standalone repair](../repair/references/standalone.md) and run its applicable safeguards inline. `/watch` owns the ordering, so not every step survives the transplant. **This table is the whole of the boundary** — nothing in standalone repair binds here except through a row, and nothing here overrides a row:
+6. **Apply the plan yourself.** Don't invoke `/repair`: it commits and dispatches a whole-branch review, and `/watch` owns both. Read [standalone repair](../repair/references/standalone.md) and run its applicable safeguards inline. `/watch` owns the ordering, so not every step survives the transplant. **This table is the whole of the boundary** — nothing in standalone repair binds here except through a row, and nothing here overrides a row:
 
    | `/repair` step | here |
    |---|---|
@@ -101,7 +101,7 @@ reusing its template.
    - Config-only edit (compose env wiring) → skip.
 8. **Commit + push** — only when step 6 produced a diff. Confirm with `git status --porcelain` first; nothing staged means step 6 took the no-actionable-plan branch, so skip straight back to step 1.
    - Commit through the `commit` skill, scoped `[<deployable>]`.
-   - Push: plain `git push` on current branch. This is authorized by the `/watch` carve-out in `.claude/rules/git-workflow.md`. Never `--force`, never `--force-with-lease`.
+   - Push: plain `git push` on current branch. This is authorized by the `/watch` carve-out in `git-workflow.md`. Never `--force`, never `--force-with-lease`. If a hook blocks the push, stop and return `escalate: push-blocked` with the push command for the user to run.
    - Increment `attempt_number`, set `last_signature` to the just-matched pattern (for the next attempt's same-signature guard), restart at step 1.
 9. **Post-success surface verify** via `verify.md` for the deployable's `surface`. `Up` (container), `● Ready` (vercel), the deploy line (convex-cli), asset present (gh-release), `finished` (eas). Pass → `ready`. Fail → `failed: post-deploy-unhealthy`.
 

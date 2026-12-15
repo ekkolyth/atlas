@@ -37,6 +37,7 @@ The atlas is at `$REPO_ROOT/.agents/atlas/`, where `REPO_ROOT = $(git rev-parse 
 | `state` | client-side state |
 | `date` | date / time library |
 | `cache` | app-level cache |
+| `dev-stack` | running the app and its services for local work and tests |
 
 - None of the listed keys fit → coin a new one in the same style: lowercase noun-of-purpose, hyphenated if it's more than one word.
 
@@ -72,7 +73,7 @@ The resulting entry either names the approved tool and says what the rejected al
 
 ### 6. Write the file
 
-Full frontmatter every time — this is an overwrite, not a patch:
+Full frontmatter every time — this is an overwrite, not a patch. Keep every other frontmatter key the existing entry carries — `project` in `issue-tracker`, the operation keys in `dev-stack` — since another skill reads them:
 
 ```yaml
 ---

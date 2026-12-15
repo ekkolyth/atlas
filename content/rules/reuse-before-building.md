@@ -40,6 +40,7 @@ to grow the shared surface over time, not to avoid writing code.
 
 ## Never simplified away
 
-Validation at trust boundaries, error handling that prevents data loss, security
-measures, accessibility basics, and anything the user explicitly asked for.
-Reuse and minimalism never override these.
+Validation at a trust boundary the change actually crosses, error handling that
+prevents data loss the change could actually cause, security measures, accessibility
+basics, and anything the user explicitly asked for. Reuse and minimalism never
+override these.

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { distRoot, pkgRoot } from './paths'
@@ -102,6 +102,82 @@ describe('Zed agent build', () => {
         expect(rule).toMatch(/Call the exposed\s+plan\/todo tool immediately/)
         expect(rule).toContain(
             'complete `{ content, status, priority }[]` array on every update'
+        )
+    })
+})
+
+describe('dev-stack build', () => {
+    it('ships the skill with its guard, contract, and templates', () => {
+        execFileSync('bun', ['run', 'src/build.ts'], {
+            cwd: pkgRoot,
+            stdio: 'pipe',
+        })
+        const skill = join(distRoot, 'skills', 'dev-stack')
+        for (const file of [
+            'SKILL.md',
+            'scripts/dev-stack-guard.sh',
+            'references/contract.md',
+            'templates/claude-settings.json',
+            'templates/codex-hooks.json',
+            'templates/opencode-plugin.ts',
+        ]) {
+            expect(existsSync(join(skill, file)), file).toBe(true)
+        }
+        expect(
+            statSync(join(skill, 'scripts/dev-stack-guard.sh')).mode & 0o111
+        ).not.toBe(0)
+    })
+
+    it('lists dev-stack in the atlas-tools domain table', () => {
+        execFileSync('bun', ['run', 'src/build.ts'], {
+            cwd: pkgRoot,
+            stdio: 'pipe',
+        })
+        const tools = readFileSync(
+            join(distRoot, 'skills', 'atlas-tools', 'SKILL.md'),
+            'utf8'
+        )
+        expect(tools).toContain(
+            '| `dev-stack` | running the app and its services for local work and tests |'
+        )
+        expect(tools).toContain(
+            'Keep every other frontmatter key the existing entry carries'
+        )
+    })
+
+    it('ships the running-the-app rule in place of the processes section', () => {
+        execFileSync('bun', ['run', 'src/build.ts'], {
+            cwd: pkgRoot,
+            stdio: 'pipe',
+        })
+        const rule = readFileSync(
+            join(distRoot, 'rules', 'zed', 'rules', 'general-behavior.md'),
+            'utf8'
+        )
+        expect(rule).toContain('## Running the app and its services')
+        expect(rule).toContain(
+            "only through the repo's dev-stack commands in `.agents/atlas/tools/dev-stack.md`"
+        )
+        expect(rule).not.toContain('## Processes, services, and external APIs')
+    })
+
+    it('leaves no never-start-servers wording that contradicts the rule (decision 24a)', () => {
+        const read = (path: string) =>
+            readFileSync(join(pkgRoot, 'content', path), 'utf8')
+        expect(read('rules/verification.md')).not.toContain(
+            'A dev server is never the'
+        )
+        expect(read('rules/verification.md')).not.toContain(
+            'Never start the dev environment yourself'
+        )
+        expect(read('skills/pr-merge/SKILL.md')).not.toContain(
+            'Processes, services, and external APIs'
+        )
+        expect(read('skills/implement/SKILL.md')).not.toContain(
+            'Never start them and never ask to'
+        )
+        expect(read('skills/implement/implementer.md')).not.toContain(
+            'never start them, never ask'
         )
     })
 })

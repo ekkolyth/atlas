@@ -28,7 +28,7 @@ green. An unclear or missing contract is an escalation, never reaching forward.
 
 ## Post shape
 
-Write to the path `../scripts/message-board RUN POSTER` prints. `POSTER` is `task-<N>` for an implementer, `review-<group>` for a reviewer, `run` for an orchestrator.
+Write to the path `../scripts/message-board RUN POSTER` prints. `POSTER` is `task-<N>` for an implementer, `run` for an orchestrator.
 
 ```markdown
 ---

@@ -20,7 +20,7 @@ Ask the user to describe the design before writing anything: the problem, the ap
 
 **Done when** the design covers problem, approach, architecture, error handling, and testing, whether carried over from `/dream` or gathered here.
 
-**Track this run on the task surface.** Seed it with this skill's steps before the first one and keep exactly one in progress, per `general-behavior.md` → Put the plan on the task surface. A user watching a long run should never have to read the transcript to find out where you are.
+**Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
 ## 1. Write the spec
 

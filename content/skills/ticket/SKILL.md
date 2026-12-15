@@ -1,6 +1,6 @@
 ---
 name: ticket
-description: "[atlas] use when filing an agreed design in EkkoOS tickets — one ticket or a parent ticket with dependency-linked sub-tickets"
+description: "[atlas] use when filing an agreed design in the issue tracker — one ticket or a parent ticket with dependency-linked sub-tickets"
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,7 @@ A design or a spec forks two ways: continue here, into `blueprint` then `impleme
 
 Everything the tickets say comes from what was already settled before the fork — the conversation, the spec if one was produced, and the repo itself. Do not interview the user for more; the only questions this skill asks are the gates named below.
 
-**Track this run on the task surface.** Seed it with this skill's steps before the first one and keep exactly one in progress, per `general-behavior.md` → Put the plan on the task surface. A user watching a long run should never have to read the transcript to find out where you are.
+**Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
 ## 1. Set the anchor
 
@@ -63,15 +63,15 @@ Each body follows the **Ticket** contract in [the artifact contract](../investig
 
 ## 5. Publish
 
-Resolve the tracker from the atlas: `tools/issue-tracker.md` at `.agents/atlas/`. Its frontmatter names the approved tracker and, under `project`, the EkkoOS ticket project key to file under. Confirm the key exists with `tickets_projects_list`. If the entry is missing, or the key isn't in that list, ask which project the work belongs to and offer to write the entry — don't guess, and don't fall back silently.
+Resolve the tracker from the atlas: `tools/issue-tracker.md` at `.agents/atlas/`. Its frontmatter names the approved tracker and, under `project`, the project to file under; its body says how to call the tracker for each operation below. Confirm the project exists. If the entry is missing, has no calling notes, or the project isn't found, ask which tracker and project the work belongs to and offer to write the entry — don't guess, and don't fall back silently.
 
-Reach EkkoOS tickets through the `ekkoos` MCP server's `tickets_*` tools (locate them with tool search). Read the existing labels with `tickets_labels_list` first; labels are shared across projects. Apply the ones that fit — creating a label is a user choice, not a default. Then:
+Read the existing labels first and apply the ones that fit — creating a label is a user choice, not a default. Then:
 
-- **Parent shape:** create the parent ticket with `tickets_create`; its description is the overview — what the work is, the dependency graph, out-of-scope consumers, and any open content decisions. Create one sub-ticket per vertical with `tickets_create`, passing the parent's key as `parent` and the confirmed titles and bodies. Wire each confirmed edge with `tickets_relations_add`, `kind: blocks`, where `from` is the blocking ticket.
-- **Single shape:** create the one ticket with `tickets_create`.
+- **Parent shape:** create the parent ticket; its description is the overview — what the work is, the dependency graph, out-of-scope consumers, and any open content decisions. Create one sub-ticket per vertical under the parent, with the confirmed titles and bodies. Add each confirmed dependency edge as a blocking relation from the blocking ticket.
+- **Single shape:** create the one ticket.
 
 Leave `status` unset so tickets land in the project's default status. Tickets carry no AI mention and no attribution trailer. Print every created ticket key.
 
-If the EkkoOS tools are unavailable — the MCP server isn't connected or isn't authenticated in this environment — hand the finished bodies back in chat, say exactly what was missing, and stop. Half-published sets are worse than unpublished ones: never create a parent without all of its sub-tickets and relations.
+If the tracker's tools are unavailable — not connected or not authenticated in this environment — hand the finished bodies back in chat, say exactly what was missing, and stop. Half-published sets are worse than unpublished ones: never create a parent without all of its sub-tickets and relations.
 
 **Done when** every ticket key has been printed, or the bodies have been handed back with the blocker named — never both, and never neither.
