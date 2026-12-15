@@ -732,7 +732,7 @@ mod tests {
 
         let error = run_with_root(&claude_only(), &releases, &root, None).unwrap_err();
 
-        assert!(error.contains("./.atlas.config.json"), "{error}");
+        assert!(error.contains("must be a regular file"), "{error}");
         assert_eq!(
             std::fs::read_to_string(root.join(".claude/rules/general.md")).unwrap(),
             "new rule"

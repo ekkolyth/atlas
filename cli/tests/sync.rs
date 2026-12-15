@@ -188,3 +188,34 @@ fn sync_without_flags_reports_up_to_date_after_a_sync() {
     );
     fs::remove_dir_all(fixture).unwrap();
 }
+
+#[test]
+fn sync_prints_the_install_report_when_the_record_write_fails() {
+    let fixture = fixture_dir("ekko-cfg-record-write-fails");
+    let releases = serve_releases(&fixture);
+    let target = fixture.join("plain");
+    fs::create_dir(&target).unwrap();
+    let real_record = fixture.join("real-record.json");
+    fs::write(
+        &real_record,
+        "{\n  \"release\": \"v2000.0.0\",\n  \"harnesses\": [\n    \"claude\"\n  ]\n}\n",
+    )
+    .unwrap();
+    // load follows the link but the atomic write refuses it, so only the save fails
+    std::os::unix::fs::symlink(&real_record, target.join(".atlas.config.json")).unwrap();
+
+    let output = run_atlas(&releases, &target, Some(&fixture.join("home")));
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(!output.status.success(), "{stdout}{stderr}");
+    assert!(stdout.contains("v2000.0.0 → v2099.0.0"), "{stdout}");
+    assert!(stdout.contains("[claude]"), "{stdout}");
+    assert!(stderr.contains("atlas:"), "{stderr}");
+    assert!(stderr.contains("must be a regular file"), "{stderr}");
+    assert_eq!(
+        fs::read_to_string(target.join(".claude/rules/general.md")).unwrap(),
+        "installed rule"
+    );
+    fs::remove_dir_all(fixture).unwrap();
+}
