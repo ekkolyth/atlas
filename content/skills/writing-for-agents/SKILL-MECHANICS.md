@@ -34,6 +34,6 @@ bun run build
 
 That rebuilds the output into `dist/` and nothing else.
 
-The build no longer maintains any checkout. `atlas install` installs skills and sub-agents under `~`, and `atlas init` installs rules into a repo, both from the newest `v<version>` release.
+The build no longer maintains any checkout. `atlas install` installs skills and sub-agents under `~`, and `atlas sync` installs rules into a repo, both from the newest `v<version>` release.
 
 Other repos receive the release snapshot through those commands, so an edit reaches them only after a `v<version>` release is published and the command runs there.

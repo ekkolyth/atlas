@@ -1,9 +1,10 @@
 use crate::config::{self, AtlasConfig};
-use crate::gh::Gh;
 use crate::global::{self, GlobalFailure, GlobalReport};
 use crate::home;
-use crate::release::{self, agent_style, HarnessFlags};
+use crate::release::{self, HarnessFlags};
+use crate::releases::Releases;
 use crate::swap::Agent;
+use crate::theme;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -16,11 +17,11 @@ pub struct AgentsArgs {
     pub harnesses: HarnessFlags,
 }
 
-pub fn run(args: &AgentsArgs, gh: &Gh) -> Result<(), String> {
-    run_with_home(args, gh, &home::home_dir()?)
+pub fn run(args: &AgentsArgs, releases: &Releases) -> Result<(), String> {
+    run_with_home(args, releases, &home::home_dir()?)
 }
 
-fn run_with_home(args: &AgentsArgs, gh: &Gh, home: &Path) -> Result<(), String> {
+fn run_with_home(args: &AgentsArgs, releases: &Releases, home: &Path) -> Result<(), String> {
     let previous = config::load(home)?;
     let agents = match args.harnesses.selected() {
         agents if agents.is_empty() => {
@@ -29,7 +30,7 @@ fn run_with_home(args: &AgentsArgs, gh: &Gh, home: &Path) -> Result<(), String> 
         agents => agents,
     };
     if agents.is_empty() {
-        println!("nothing selected");
+        println!("{}", theme::muted().apply_to("nothing selected"));
         return Ok(());
     }
 
@@ -38,7 +39,7 @@ fn run_with_home(args: &AgentsArgs, gh: &Gh, home: &Path) -> Result<(), String> 
         std::process::id(),
         RUN_COUNTER.fetch_add(1, Ordering::Relaxed)
     ));
-    let result = acquire_and_install(gh, &agents, &downloads, home, previous);
+    let result = acquire_and_install(releases, &agents, &downloads, home, previous);
     let _ = std::fs::remove_dir_all(&downloads);
     let (tag, report, save_error) = result?;
     for line in report_lines(&tag, &agents, &report) {
@@ -48,7 +49,7 @@ fn run_with_home(args: &AgentsArgs, gh: &Gh, home: &Path) -> Result<(), String> 
 }
 
 fn acquire_and_install(
-    gh: &Gh,
+    releases: &Releases,
     agents: &[Agent],
     downloads: &Path,
     home: &Path,
@@ -56,7 +57,8 @@ fn acquire_and_install(
 ) -> Result<(String, GlobalReport, Option<String>), String> {
     std::fs::create_dir(downloads)
         .map_err(|error| format!("failed to create download directory: {error}"))?;
-    let tag = release::download(gh, agents, downloads)?;
+    let tag = releases.latest_tag()?;
+    release::download(releases, &tag, agents, downloads)?;
     let mut stages: Vec<(Agent, PathBuf)> = Vec::new();
     for agent in agents {
         stages.push((*agent, release::extract_one(*agent, downloads, downloads)?));
@@ -132,10 +134,13 @@ fn report_lines(tag: &str, agents: &[Agent], report: &GlobalReport) -> Vec<Strin
         .map(|agent| format!("[{}]", agent.name()))
         .collect();
     let width = labels.iter().map(String::len).max().unwrap_or(0);
-    let dim = console::Style::new().dim();
-    let mut lines = vec![format!("installed {}", console::style(tag).green().bold())];
+    let mut lines = vec![format!(
+        "{} {}",
+        theme::success().apply_to("installed"),
+        theme::accent().bold().apply_to(tag)
+    )];
     for (agent, label) in agents.iter().zip(&labels) {
-        let styled = agent_style(*agent).apply_to(label);
+        let styled = theme::agent(*agent).apply_to(label);
         let destinations = global::labels(*agent);
         if destinations.is_empty() {
             lines.push(format!("  {styled}"));
@@ -144,18 +149,18 @@ fn report_lines(tag: &str, agents: &[Agent], report: &GlobalReport) -> Vec<Strin
         let padding = " ".repeat(width - label.len());
         lines.push(format!(
             "  {styled}{padding}   {}",
-            dim.apply_to(destinations.join("  "))
+            theme::muted().apply_to(destinations.join("  "))
         ));
     }
     let indent = " ".repeat(2 + width + 3);
     for path in &report.removed {
         lines.push(format!(
             "{indent}{}",
-            dim.apply_to(format!("removed {path} (retired)"))
+            theme::muted().apply_to(format!("removed {path} (retired)"))
         ));
     }
     for warning in &report.warnings {
-        lines.push(format!("{indent}{}", dim.apply_to(warning)));
+        lines.push(format!("{indent}{}", theme::warning().apply_to(warning)));
     }
     lines
 }
@@ -229,34 +234,11 @@ mod tests {
         .unwrap();
     }
 
-    #[cfg(unix)]
-    fn shim_gh(fixture: &Path, assets: &Path) -> crate::gh::Gh {
-        use std::os::unix::fs::PermissionsExt;
-        let path = fixture.join("gh");
-        std::fs::write(
-            &path,
-            r#"#!/bin/sh
-if [ "$1" = "api" ]; then echo "v2099.0.0"; exit 0; fi
-if [ "$1" = "release" ]; then
-    dir=""; pattern=""
-    while [ $# -gt 0 ]; do
-        case "$1" in
-            --dir) dir="$2"; shift 2 ;;
-            --pattern) pattern="$2"; shift 2 ;;
-            *) shift ;;
-        esac
-    done
-    cp "$ATLAS_TEST_FIXTURES/$pattern" "$dir/"
-    exit 0
-fi
-exit 0"#,
-        )
-        .unwrap();
-        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
-        crate::gh::Gh::with_program_and_env(
-            path,
-            vec![("ATLAS_TEST_FIXTURES".into(), assets.display().to_string())],
-        )
+    fn serve_releases(assets: &Path) -> crate::releases::Releases {
+        crate::releases::Releases::at(&crate::test_server::serve(
+            assets.to_path_buf(),
+            Some("v2099.0.0"),
+        ))
     }
 
     fn installed(entries: &[(&str, &[&str])]) -> BTreeMap<String, Vec<String>> {
@@ -326,10 +308,10 @@ exit 0"#,
             &[("skills/foo/SKILL.md", "foo"), ("agents/bar.md", "bar")],
         );
 
-        run_with_home(&claude_args(), &shim_gh(&fixture, &assets), &home).unwrap();
+        run_with_home(&claude_args(), &serve_releases(&assets), &home).unwrap();
 
         assert!(home.join(".claude/skills/foo/SKILL.md").exists());
-        let saved = config::load(&home).unwrap().unwrap();
+        let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
         assert_eq!(saved.release, "v2099.0.0");
         assert_eq!(saved.harnesses, ["claude"]);
         assert_eq!(
@@ -351,19 +333,19 @@ exit 0"#,
         let home = fixture.join("home");
         std::fs::create_dir(&home).unwrap();
         let assets = fixture.join("assets");
-        let gh = shim_gh(&fixture, &assets);
+        let releases = serve_releases(&assets);
         write_assets(
             &fixture,
             &assets,
             &[("skills/foo/SKILL.md", "foo"), ("agents/bar.md", "bar")],
         );
-        run_with_home(&claude_args(), &gh, &home).unwrap();
+        run_with_home(&claude_args(), &releases, &home).unwrap();
         write_assets(&fixture, &assets, &[("skills/foo/SKILL.md", "foo")]);
 
-        run_with_home(&claude_args(), &gh, &home).unwrap();
+        run_with_home(&claude_args(), &releases, &home).unwrap();
 
         assert!(!home.join(".claude/agents/bar.md").exists());
-        let saved = config::load(&home).unwrap().unwrap();
+        let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
         assert_eq!(saved.installed["~/.claude/agents"], Vec::<String>::new());
         std::fs::remove_dir_all(fixture).unwrap();
     }
@@ -383,11 +365,11 @@ exit 0"#,
         write_assets(&fixture, &assets, &[("skills/foo/SKILL.md", "foo")]);
 
         let (_, report, _) = acquire_and_install(
-            &shim_gh(&fixture, &assets),
+            &serve_releases(&assets),
             &[Agent::Claude],
             &fixture.join("downloads"),
             &home,
-            config::load(&home).unwrap(),
+            config::load::<AtlasConfig>(&home).unwrap(),
         )
         .unwrap();
 
@@ -399,7 +381,7 @@ exit 0"#,
             report.warnings,
             ["~/.claude/skills/miso is now a symlink; left in place and no longer tracked"]
         );
-        let saved = config::load(&home).unwrap().unwrap();
+        let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
         assert_eq!(saved.release, "v2099.0.0");
         assert_eq!(saved.installed["~/.claude/skills"], ["foo"]);
         std::fs::remove_dir_all(fixture).unwrap();
@@ -415,9 +397,9 @@ exit 0"#,
         let assets = fixture.join("assets");
         write_assets(&fixture, &assets, &[("skills/foo/SKILL.md", "foo")]);
 
-        run_with_home(&claude_args(), &shim_gh(&fixture, &assets), &home).unwrap();
+        run_with_home(&claude_args(), &serve_releases(&assets), &home).unwrap();
 
-        let saved = config::load(&home).unwrap().unwrap();
+        let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
         assert_eq!(saved.release, "v2099.0.0");
         assert_eq!(saved.installed["~/.codex/agents"], ["x.toml"]);
         assert_eq!(saved.installed["~/.claude/skills"], ["foo"]);
@@ -434,7 +416,7 @@ exit 0"#,
         write_assets(&fixture, &assets, &[("skills/foo/SKILL.md", "foo")]);
         std::fs::write(assets.join("claude.tar.gz"), "tampered bytes").unwrap();
 
-        let error = run_with_home(&claude_args(), &shim_gh(&fixture, &assets), &home).unwrap_err();
+        let error = run_with_home(&claude_args(), &serve_releases(&assets), &home).unwrap_err();
 
         assert!(error.contains("checksum mismatch"), "{error}");
         assert_eq!(std::fs::read_dir(&home).unwrap().count(), 0);
@@ -463,13 +445,13 @@ exit 0"#,
             &[("skills/foo/SKILL.md", "foo"), ("agents/bar.md", "bar")],
         );
 
-        let error = run_with_home(&claude_args(), &shim_gh(&fixture, &assets), &home).unwrap_err();
+        let error = run_with_home(&claude_args(), &serve_releases(&assets), &home).unwrap_err();
 
         assert!(
             error.starts_with("~/.claude/skills installed; then"),
             "{error}"
         );
-        let saved = config::load(&home).unwrap().unwrap();
+        let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
         assert_eq!(saved.release, "atlas-1");
         assert_eq!(saved.harnesses, ["codex"]);
         assert_eq!(saved.installed["~/.claude/skills"], ["foo"]);
@@ -491,7 +473,7 @@ exit 0"#,
             &[("skills/foo/SKILL.md", "foo"), ("agents/bar.md", "bar")],
         );
 
-        run_with_home(&claude_args(), &shim_gh(&fixture, &assets), &home).unwrap_err();
+        run_with_home(&claude_args(), &serve_releases(&assets), &home).unwrap_err();
 
         assert!(home.join(".claude/skills/foo/SKILL.md").exists());
         assert!(!home.join(".atlas.config.json").exists());
@@ -510,7 +492,7 @@ exit 0"#,
         std::fs::create_dir(&downloads).unwrap();
 
         let error = acquire_and_install(
-            &shim_gh(&fixture, &assets),
+            &serve_releases(&assets),
             &[Agent::Claude],
             &downloads,
             &home,
@@ -548,7 +530,7 @@ exit 0"#,
             &[("skills/foo/SKILL.md", "foo"), ("agents/bar.md", "bar")],
         );
 
-        let error = run_with_home(&claude_args(), &shim_gh(&fixture, &assets), &home).unwrap_err();
+        let error = run_with_home(&claude_args(), &serve_releases(&assets), &home).unwrap_err();
 
         assert!(
             error.starts_with("~/.claude/skills installed; then"),
