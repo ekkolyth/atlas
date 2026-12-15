@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # atlas integrate
 
-Port one or more external sources — a skill, a handbook, a guide — into `packages/atlas/content/skills/` as a single authored skill. The result is a rewrite, not a copy: it speaks in house voice, carries house frontmatter, and gives way to every shipped rule it overlaps. The **map** in step 3 is the decision that matters, so nothing is written until the user approves it.
+Port one or more external sources — a skill, a handbook, a guide — into `content/skills/` of the `ekkolyth/atlas` repo as a single authored skill. The result is a rewrite, not a copy: it speaks in house voice, carries house frontmatter, and gives way to every shipped rule it overlaps. The **map** in step 3 is the decision that matters, so nothing is written until the user approves it.
 
 Runs only in the repo holding the atlas source.
 
@@ -54,6 +54,6 @@ Rewrite every keep row in house voice per `writing.md` and `writing-for-agents`:
 
 ## 5. Ship
 
-In `packages/atlas`, run `build`, `test`, and `lint`. Fix every failure. Delete the temp directories from step 1.
+In the `ekkolyth/atlas` repo, run `build`, `test`, and `lint`. Fix every failure. Delete the temp directories from step 1.
 
 **Done when** all three exit 0.

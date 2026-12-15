@@ -52,7 +52,7 @@ export function emitRouter(rules: ParsedRule[], paths: RouterPaths): string {
         'front. Once loaded, treat its contents as mandatory instructions for that',
         'work, not a suggestion.',
         '',
-        'Skills and sub-agents need no routing. `ekko cfg agents` installs them in your',
+        'Skills and sub-agents need no routing. `atlas install` installs them in your',
         'home folder: `~/.agents/skills/`, `~/.codex/agents/`, `~/.config/opencode/agents/`.',
         '',
     ]

@@ -130,7 +130,7 @@ function parseArgs(argv: string[]): { out?: string } {
 
 async function main(): Promise<void> {
     const args = parseArgs(process.argv.slice(2))
-    const repoRoot = resolve(pkgRoot, '..', '..')
+    const repoRoot = pkgRoot
     const claudeRoot = join(repoRoot, '.claude')
     const outFile = resolve(args.out ?? join(repoRoot, 'claude-export.tar.gz'))
 

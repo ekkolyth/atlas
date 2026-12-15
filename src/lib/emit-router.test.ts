@@ -108,9 +108,9 @@ describe('emitRouter', () => {
         expect(out).toContain('win over any file listed below')
     })
 
-    it('points skills and sub-agents at the home folders ekko cfg agents installs', () => {
+    it('points skills and sub-agents at the home folders atlas install installs', () => {
         const out = emitRouter([], paths)
-        expect(out).toContain('`ekko cfg agents`')
+        expect(out).toContain('`atlas install`')
         expect(out).toContain('`~/.agents/skills/`')
         expect(out).toContain('`~/.codex/agents/`')
         expect(out).toContain('`~/.config/opencode/agents/`')

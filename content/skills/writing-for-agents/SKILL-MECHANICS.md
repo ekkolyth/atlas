@@ -29,11 +29,11 @@ When user-invoked skills multiply past what you can remember, one user-invoked *
 Skills are authored in the repo holding the skill **source** and compiled to a build output, which is what agents load. Every write or edit ends in the source repo with:
 
 ```sh
-<package-manager> run --filter <the skill package> build
+bun run build
 ```
 
-That rebuilds the output into `packages/atlas/dist/` and nothing else.
+That rebuilds the output into `dist/` and nothing else.
 
-The build no longer maintains any checkout. `ekko cfg agents` installs skills and sub-agents under `~`, and `ekko cfg atlas` installs rules into a repo, both from the newest `atlas-*` release.
+The build no longer maintains any checkout. `atlas install` installs skills and sub-agents under `~`, and `atlas init` installs rules into a repo, both from the newest `v<version>` release.
 
-Other repos receive the release snapshot through those commands, so an edit reaches them only after an `atlas-*` release is published and the command runs there.
+Other repos receive the release snapshot through those commands, so an edit reaches them only after a `v<version>` release is published and the command runs there.
