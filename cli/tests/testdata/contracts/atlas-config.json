@@ -1,0 +1,21 @@
+{
+  "release": "atlas-20261026-120000",
+  "harnesses": [
+    "claude",
+    "codex",
+    "zed"
+  ],
+  "installed": {
+    "~/.agents/skills": [
+      "commit",
+      "dream"
+    ],
+    "~/.claude/agents": [
+      "agency"
+    ],
+    "~/.claude/skills": [
+      "commit",
+      "dream"
+    ]
+  }
+}
