@@ -30,7 +30,7 @@ Record each child PR's head SHA and which of its own checks are failing. Step 4 
 ## 2. Settle the staging branch
 
 - **On a branch other than the base** → that branch is the staging branch. Uncommitted work of yours → `/commit` first.
-- **On the base** → stop and ask which branch to use. Offer the name the repo's history already uses for this (`git log --merges --oneline -30` shows earlier staging merges), per the repo's branch-naming rule. Naming and creating a branch is the user's call (`general-behavior.md` → Naming Decisions Are Not Yours).
+- **On the base** → stop and ask which branch to use. Offer the name the repo's history already uses for this (`git log --merges --oneline -30` shows earlier staging merges), per the repo's atlas entry `tools/branch-naming.md`. Naming and creating a branch is the user's call (`general-behavior.md` → Naming Decisions Are Not Yours).
 
 The staging branch must contain the fetched base: `git merge-base --is-ancestor origin/<base> HEAD`. Behind it → `git merge origin/<base>` before step 3.
 
