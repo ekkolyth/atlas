@@ -39,9 +39,18 @@ fn serve_releases(fixture: &Path) -> Releases {
 }
 
 fn run_atlas(releases: &Releases, target: &Path, home: Option<&Path>) -> Output {
+    run_atlas_with(&["sync", "--claude"], releases, target, home)
+}
+
+fn run_atlas_with(
+    args: &[&str],
+    releases: &Releases,
+    target: &Path,
+    home: Option<&Path>,
+) -> Output {
     let mut command = Command::new(env!("CARGO_BIN_EXE_atlas"));
     command
-        .args(["sync", "--claude"])
+        .args(args)
         .current_dir(target)
         .env("ATLAS_RELEASES_URL", &releases.server);
     match home {
@@ -153,6 +162,29 @@ fn atlas_installs_and_leaves_a_malformed_home_config_untouched() {
     assert_eq!(
         fs::read_to_string(target.join(".claude/rules/general.md")).unwrap(),
         "installed rule"
+    );
+    fs::remove_dir_all(fixture).unwrap();
+}
+
+#[test]
+fn sync_without_flags_reports_up_to_date_after_a_sync() {
+    let fixture = fixture_dir("ekko-cfg-up-to-date");
+    let releases = serve_releases(&fixture);
+    let target = fixture.join("plain");
+    fs::create_dir(&target).unwrap();
+    let home = fixture.join("home");
+    assert!(run_atlas(&releases, &target, Some(&home)).status.success());
+
+    let output = run_atlas_with(&["sync"], &releases, &target, Some(&home));
+
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "already up to date (v2099.0.0)\n"
     );
     fs::remove_dir_all(fixture).unwrap();
 }
