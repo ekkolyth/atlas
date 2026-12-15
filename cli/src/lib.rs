@@ -4,11 +4,11 @@ mod atomic;
 mod config;
 mod global;
 pub mod home;
-mod init;
 mod install;
 mod release;
 mod releases;
 mod swap;
+mod sync;
 mod upgrade;
 
 #[cfg(test)]
@@ -26,8 +26,8 @@ pub struct Cli {
 enum Commands {
     /// Install skills, sub-agents, and commands into your home directory
     Install(install::AgentsArgs),
-    /// Install repo agent config (rules, local layer, atlas) into the current directory
-    Init(init::AtlasArgs),
+    /// Install or update repo agent config (rules, local layer, atlas) in the current directory
+    Sync(sync::AtlasArgs),
     /// Replace this binary with the latest CLI release
     Upgrade,
 }
@@ -37,7 +37,7 @@ pub fn run_cli() {
     let releases = releases::Releases::new();
     let result = match cli.command {
         Commands::Install(args) => install::run(&args, &releases),
-        Commands::Init(args) => init::run(&args, &releases),
+        Commands::Sync(args) => sync::run(&args, &releases),
         Commands::Upgrade => upgrade::run(&releases),
     };
     if let Err(error) = result {

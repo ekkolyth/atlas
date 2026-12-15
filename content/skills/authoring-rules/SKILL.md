@@ -12,8 +12,8 @@ when the thing in your hands isn't a rule at all.
 
 | Layer | Location | Owner |
 |---|---|---|
-| Shipped (cross-project) | harness-native rules dir, such as `.claude/rules/**` or `.codex/rules/**`, excluding `local/` | `atlas init` — overwritten on every install |
-| Local (repo-specific) | `.agents/rules/local/**` | the repo — `atlas init` preserves it |
+| Shipped (cross-project) | harness-native rules dir, such as `.claude/rules/**` or `.codex/rules/**`, excluding `local/` | `atlas sync` — overwritten on every sync, which records its release in the committed `.atlas.config.json` at the repo root |
+| Local (repo-specific) | `.agents/rules/local/**` | the repo — `atlas sync` preserves it |
 
 Claude, Cursor, and Copilot receive native `rules/local/` mirrors. Edit the shared source, not a mirror.
 
@@ -55,7 +55,7 @@ One question: *would this be true in a repo that shares none of this code?*
 - **Yes → shipped.** Cross-project. Putting it in `rules/local/` means every
   other repo re-learns it the hard way.
 - **No → `rules/local/`.** Repo-specific. Putting it in a shipped rule
-  propagates it to every unrelated repo that runs `atlas init`.
+  propagates it to every unrelated repo that runs `atlas sync`.
 
 ## Locating the home in an unfamiliar repo
 
@@ -138,7 +138,7 @@ question:
 > That looks repo-specific. Write it to `rules/local/` so it survives?
 
 On yes, write it and carry on. If `rules/local/` doesn't exist yet, create it —
-it's a `mkdir`, not an installation errand. `atlas init` creates the
+it's a `mkdir`, not an installation errand. `atlas sync` creates the
 directory when it is absent and preserves it when it already exists, so a fresh
 repo has a local layer even before someone writes the first rule.
 
@@ -152,7 +152,7 @@ it surfaces, and a rule nobody wrote is indistinguishable from one nobody knew.
 An edit to `.claude/rules/<anything>.md` outside `local/` does not survive. Two
 different failure modes depending on where you are:
 
-- **In a consuming repo** — `atlas init` extracts over the shipped tree on
+- **In a consuming repo** — `atlas sync` extracts over the shipped tree on
   the next install and the edit is gone.
 - **In the repo that authors the rules** — `.claude/rules/*` are copies of build
   output, refreshed by the build. The next build overwrites the edit, which is
@@ -163,14 +163,14 @@ package's `content/rules/` directory, followed by a rebuild. From any other
 repo you can't reach it — write the convention to `rules/local/` so the work
 isn't lost, and propose it upstream separately. A shipped-rule change reaches
 other repos only after a `v<version>` GitHub release is published and each repo
-runs `atlas init`; a green local build does not mean anyone else can see it yet.
+runs `atlas sync`; a green local build does not mean anyone else can see it yet.
 
 ## Local rules are untracked by default
 
 `.agents/` is gitignored (see `output-discipline`), so `rules/local/**` normally lives
 on one machine only — it doesn't travel to a fresh clone, and each git worktree
 starts without it. That's the intent: this layer is local preference, which is
-also why `atlas init` will not touch it.
+also why `atlas sync` will not touch it.
 
 A repo can opt into tracking it with a `.gitignore` carve-out, which must be
 **stepwise** — re-include each directory level, then its contents. The obvious

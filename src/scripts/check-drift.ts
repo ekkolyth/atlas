@@ -71,7 +71,7 @@ export function check(
             report.missing.push(rel)
             continue
         }
-        // compare against what `atlas init` installs, frontmatter included
+        // compare against what `atlas sync` installs, frontmatter included
         const installed = emitClaude(parseRule(join(srcRoot, rel), srcRoot))
         const normalizedProj = projBody.replace(/\r\n/g, '\n').trimEnd()
         const normalizedSrc = installed.content.replace(/\r\n/g, '\n').trimEnd()

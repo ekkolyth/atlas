@@ -82,37 +82,40 @@ pub(crate) fn prompt_agents(preselected: &[Agent]) -> Result<Vec<Agent>, String>
 
 pub(crate) fn preselection(config: Option<&AtlasConfig>) -> Vec<Agent> {
     config
-        .map(|config| {
-            config
-                .harnesses
-                .iter()
-                .filter_map(|name| Agent::from_name(name))
-                .collect()
-        })
+        .map(|config| agents_named(&config.harnesses))
         .unwrap_or_default()
 }
 
+pub(crate) fn agents_named(names: &[String]) -> Vec<Agent> {
+    let named: Vec<Agent> = names
+        .iter()
+        .filter_map(|name| Agent::from_name(name))
+        .collect();
+    ALL.into_iter()
+        .filter(|agent| named.contains(agent))
+        .collect()
+}
+
 /// fetches and checksum-verifies each tarball into `downloads`, which must
-/// already exist; the ok value is the release tag
+/// already exist
 pub(crate) fn download(
     releases: &Releases,
+    tag: &str,
     agents: &[Agent],
     downloads: &Path,
-) -> Result<String, String> {
-    let tag = releases.latest_tag()?;
-
-    releases.download_release(&tag, "checksums.txt", downloads)?;
+) -> Result<(), String> {
+    releases.download_release(tag, "checksums.txt", downloads)?;
     let checksums = std::fs::read_to_string(downloads.join("checksums.txt"))
         .map_err(|error| format!("failed to read checksums.txt: {error}"))?;
 
     for agent in agents {
         let tarball = agent.tarball();
-        releases.download_release(&tag, &tarball, downloads)?;
+        releases.download_release(tag, &tarball, downloads)?;
         let data = std::fs::read(downloads.join(&tarball))
             .map_err(|error| format!("failed to read {tarball}: {error}"))?;
         verify_checksum(&checksums, &tarball, &data)?;
     }
-    Ok(tag)
+    Ok(())
 }
 
 /// extracts `assets/<agent>.tar.gz` into a fresh `downloads/stage-<name>`
@@ -138,7 +141,7 @@ pub(crate) fn extract_one(
 
 #[cfg(test)]
 mod tests {
-    use super::{preselection, HarnessFlags};
+    use super::{agents_named, preselection, HarnessFlags};
     use crate::config::AtlasConfig;
     use crate::swap::Agent;
     use std::collections::BTreeMap;
@@ -152,9 +155,15 @@ mod tests {
         };
         assert_eq!(
             preselection(Some(&config)),
-            vec![Agent::Codex, Agent::Claude]
+            vec![Agent::Claude, Agent::Codex]
         );
         assert_eq!(preselection(None), Vec::<Agent>::new());
+    }
+
+    #[test]
+    fn agents_named_follows_all_order_once_each() {
+        let names = ["codex".to_string(), "claude".into(), "codex".into()];
+        assert_eq!(agents_named(&names), vec![Agent::Claude, Agent::Codex]);
     }
 
     #[test]

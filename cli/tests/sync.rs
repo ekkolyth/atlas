@@ -41,7 +41,7 @@ fn serve_releases(fixture: &Path) -> Releases {
 fn run_atlas(releases: &Releases, target: &Path, home: Option<&Path>) -> Output {
     let mut command = Command::new(env!("CARGO_BIN_EXE_atlas"));
     command
-        .args(["init", "--claude"])
+        .args(["sync", "--claude"])
         .current_dir(target)
         .env("ATLAS_RELEASES_URL", &releases.server);
     match home {
@@ -108,6 +108,26 @@ fn atlas_installs_without_a_home_variable() {
         fs::read_to_string(target.join(".claude/rules/general.md")).unwrap(),
         "installed rule"
     );
+    fs::remove_dir_all(fixture).unwrap();
+}
+
+#[test]
+fn sync_refuses_the_home_directory() {
+    let fixture = fixture_dir("ekko-cfg-home-refused");
+    let releases = serve_releases(&fixture);
+    let target = fixture.join("home");
+    fs::create_dir(&target).unwrap();
+
+    let output = run_atlas(&releases, &target, Some(&target));
+
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("atlas: refusing to sync into the home directory; ~/.atlas.config.json is the global install's record"),
+        "{stderr}"
+    );
+    assert!(!target.join(".atlas.config.json").exists());
+    assert!(!target.join(".claude").exists());
     fs::remove_dir_all(fixture).unwrap();
 }
 
