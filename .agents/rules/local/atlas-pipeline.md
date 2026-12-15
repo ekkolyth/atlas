@@ -3,6 +3,9 @@ paths:
   - "content/**"
   - "src/**"
   - "cli/**"
+  - ".agents/rules/**"
+  - ".claude/rules/**"
+  - ".codex/**"
 ---
 
 # Atlas Build Pipeline
