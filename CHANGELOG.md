@@ -1,5 +1,13 @@
 # @ekkolyth/atlas
 
+## 0.1.5
+
+### Patch Changes
+
+- b0f1c25: Seed tools/issue-tracker.md and tools/branch-naming.md in every atlas, with where tickets live, how to reach them, and the repo's branch naming convention
+- 4f1ee8d: Split contract-first into "Agree the shape" and "Prove the wire boundary", rewrite the approval gate as five plain steps with the same coverage, fold the forbidden-patterns list into its sections and drop schema location, and point dream, spec, blueprint, implement and review at the rule instead of restating it
+- b9bb0b1: Trim rules and skills to what agents can't infer and rewrite logging for any repo, have agents commit each finished change without waiting to be asked, add a /dev-stack skill that maps a repo's own up/down/status/reap scripts, add a guard plus Claude Code, Codex and OpenCode hooks that block raw dev servers, docker and migrations, and replace the never-start-services rule with running the stack through dev-stack commands
+
 ## 0.1.4
 
 ### Patch Changes
