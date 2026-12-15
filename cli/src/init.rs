@@ -1,8 +1,9 @@
 use crate::config::{self, AtlasConfig};
 use crate::gh::Gh;
 use crate::home;
-use crate::release::{self, agent_style, with_completed, HarnessFlags};
+use crate::release::{self, with_completed, HarnessFlags};
 use crate::swap::{self, Agent, LocalLayer, SwapReport};
+use crate::theme;
 use std::path::Path;
 
 // mirrors the list in atlas-migrate/SKILL.md; a test checks the two agree
@@ -46,7 +47,7 @@ fn run_with_root(
         agents => agents,
     };
     if agents.is_empty() {
-        println!("nothing selected");
+        println!("{}", theme::muted().apply_to("nothing selected"));
         return Ok(());
     }
 
@@ -114,8 +115,11 @@ fn report_lines(tag: &str, agents: &[Agent], reports: &[SwapReport]) -> Vec<Stri
         .map(|agent| format!("[{}]", agent.name()))
         .collect();
     let width = labels.iter().map(String::len).max().unwrap_or(0);
-    let dim = console::Style::new().dim();
-    let mut lines = vec![format!("installed {}", console::style(tag).green().bold())];
+    let mut lines = vec![format!(
+        "{} {}",
+        theme::success().apply_to("installed"),
+        theme::accent().bold().apply_to(tag)
+    )];
     // the shared home is scaffolded once per run but reported per harness;
     // a warning about it belongs under the first harness only
     let mut seen_warnings: Vec<&String> = Vec::new();
@@ -124,8 +128,8 @@ fn report_lines(tag: &str, agents: &[Agent], reports: &[SwapReport]) -> Vec<Stri
         let padding = " ".repeat(width - label.len());
         lines.push(format!(
             "  {}{padding}   {}",
-            agent_style(*agent).apply_to(label),
-            dim.apply_to(swap.destinations.join("  "))
+            theme::agent(*agent).apply_to(label),
+            theme::muted().apply_to(swap.destinations.join("  "))
         ));
         let indent = " ".repeat(2 + width + 3);
         let local_note = match swap.local_layer {
@@ -136,21 +140,21 @@ fn report_lines(tag: &str, agents: &[Agent], reports: &[SwapReport]) -> Vec<Stri
                 agent.rules_dir()
             ),
         };
-        lines.push(format!("{indent}{}", dim.apply_to(local_note)));
+        lines.push(format!("{indent}{}", theme::muted().apply_to(local_note)));
         if agents.first() == Some(agent) {
             let note = if swap.scaffolded_creds {
                 "creds.json scaffolded"
             } else {
                 "creds.json left as-is"
             };
-            lines.push(format!("{indent}{}", dim.apply_to(note)));
+            lines.push(format!("{indent}{}", theme::muted().apply_to(note)));
         }
         for warning in &swap.warnings {
             if seen_warnings.contains(&warning) {
                 continue;
             }
             seen_warnings.push(warning);
-            lines.push(format!("{indent}{}", dim.apply_to(warning)));
+            lines.push(format!("{indent}{}", theme::warning().apply_to(warning)));
         }
     }
     lines

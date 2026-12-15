@@ -1,6 +1,7 @@
 use crate::config::AtlasConfig;
 use crate::gh::Gh;
 use crate::swap::{Agent, ALL};
+use crate::theme;
 use crate::upgrade::{latest_tag, verify_checksum};
 use std::path::{Path, PathBuf};
 
@@ -43,19 +44,6 @@ impl HarnessFlags {
     }
 }
 
-pub(crate) fn agent_style(agent: Agent) -> console::Style {
-    // brand colors as each tool renders them in its own terminal output
-    let color = match agent {
-        Agent::Claude => 173,
-        Agent::Cursor => 245,
-        Agent::Opencode => 117,
-        Agent::Codex => 33,
-        Agent::Copilot => 25,
-        Agent::Zed => 250,
-    };
-    console::Style::new().color256(color).bold()
-}
-
 // a mid-run failure must say which installs landed before it, not just what broke
 pub(crate) fn with_completed(completed: &[&str], error: String) -> String {
     if completed.is_empty() {
@@ -71,12 +59,14 @@ pub(crate) fn prompt_agents(preselected: &[Agent]) -> Result<Vec<Agent>, String>
         .iter()
         .map(|agent| preselected.contains(agent))
         .collect();
-    let picked = dialoguer::MultiSelect::new()
-        .with_prompt("agents to install (space to toggle, enter to confirm)")
-        .items(&labels)
-        .defaults(&defaults)
-        .interact()
-        .map_err(|error| format!("selection failed: {error}"))?;
+    let picked = dialoguer::MultiSelect::with_theme(&theme::Picker {
+        hint: "space to toggle, enter to confirm",
+    })
+    .with_prompt("agents to install")
+    .items(&labels)
+    .defaults(&defaults)
+    .interact()
+    .map_err(|error| format!("selection failed: {error}"))?;
     Ok(picked.into_iter().map(|index| ALL[index]).collect())
 }
 

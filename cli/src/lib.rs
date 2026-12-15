@@ -9,10 +9,11 @@ mod init;
 mod install;
 mod release;
 mod swap;
+mod theme;
 mod upgrade;
 
 #[derive(Parser)]
-#[command(name = "atlas", version, about = "Atlas CLI")]
+#[command(name = "atlas", version, about = "Atlas CLI", styles = theme::HELP)]
 pub struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -37,7 +38,7 @@ pub fn run_cli() {
         Commands::Upgrade => upgrade::run(&gh),
     };
     if let Err(error) = result {
-        eprintln!("atlas: {error}");
+        eprintln!("{} {error}", theme::error().apply_to("atlas:"));
         std::process::exit(1);
     }
 }
