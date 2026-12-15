@@ -1,9 +1,18 @@
 use crate::atomic::write_atomically;
+use crate::swap::Agent;
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::Path;
 
 pub const FILE_NAME: &str = ".atlas.config.json";
+
+pub trait Config: Serialize + DeserializeOwned {
+    // printed in errors in place of the absolute directory
+    const DIR: &'static str;
+
+    fn validate(&self) -> Result<(), String>;
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -13,29 +22,66 @@ pub struct AtlasConfig {
     pub installed: BTreeMap<String, Vec<String>>,
 }
 
-pub fn load(home: &Path) -> Result<Option<AtlasConfig>, String> {
-    let contents = match std::fs::read_to_string(home.join(FILE_NAME)) {
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RepoConfig {
+    pub release: String,
+    pub harnesses: Vec<String>,
+}
+
+pub fn load<T: Config>(dir: &Path) -> Result<Option<T>, String> {
+    let contents = match std::fs::read_to_string(dir.join(FILE_NAME)) {
         Ok(contents) => contents,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(error) => return Err(format!("failed to read ~/{FILE_NAME}: {error}")),
+        Err(error) => return Err(format!("failed to read {}/{FILE_NAME}: {error}", T::DIR)),
     };
-    let config: AtlasConfig = serde_json::from_str(&contents)
-        .map_err(|error| format!("failed to parse ~/{FILE_NAME}: {error}"))?;
-    validate(&config)?;
+    let config: T = serde_json::from_str(&contents).map_err(|error| {
+        format!(
+            "failed to parse {}/{FILE_NAME}: {}",
+            T::DIR,
+            escape_control_characters(&error.to_string())
+        )
+    })?;
+    config.validate()?;
     Ok(Some(config))
 }
 
-pub fn save(home: &Path, config: &AtlasConfig) -> Result<(), String> {
-    let json = to_json(config)?;
-    // components() drops a trailing slash that would swallow the separator after ~
-    let home_text = home.components().as_path().display().to_string();
-    write_atomically(&home.join(FILE_NAME), &json, |_| Ok(()))
-        .map_err(|error| error.replace(&home_text, "~"))
+// parse errors echo key names from the file, which may carry terminal escapes
+fn escape_control_characters(text: &str) -> String {
+    text.chars()
+        .map(|character| {
+            if character.is_control() {
+                character.escape_default().to_string()
+            } else {
+                character.to_string()
+            }
+        })
+        .collect()
 }
 
-pub fn to_json(config: &AtlasConfig) -> Result<String, String> {
+pub fn save<T: Config>(dir: &Path, config: &T) -> Result<(), String> {
+    let json = to_json(config)?;
+    write_atomically(&dir.join(FILE_NAME), &json, |_| Ok(()))
+        .map_err(|error| scrub_directory(&error, dir, T::DIR))
+}
+
+fn scrub_directory(error: &str, dir: &Path, replacement: &str) -> String {
+    // components() drops a trailing slash that would swallow the separator after the replacement
+    let dir_text = dir.components().as_path().display().to_string();
+    if dir_text == "/" {
+        // replacing "/" would rewrite every slash in the message, so only the leading one is swapped
+        error.replace(
+            &format!("/{FILE_NAME}"),
+            &format!("{replacement}/{FILE_NAME}"),
+        )
+    } else {
+        error.replace(&dir_text, replacement)
+    }
+}
+
+pub fn to_json<T: Config>(config: &T) -> Result<String, String> {
     let mut json = serde_json::to_string_pretty(config)
-        .map_err(|error| format!("failed to serialize ~/{FILE_NAME}: {error}"))?;
+        .map_err(|error| format!("failed to serialize {}/{FILE_NAME}: {error}", T::DIR))?;
     json.push('\n');
     Ok(json)
 }
@@ -44,30 +90,64 @@ pub fn valid_entry_name(name: &str) -> bool {
     !name.is_empty() && !name.contains('/') && name != "." && name != ".."
 }
 
-fn validate(config: &AtlasConfig) -> Result<(), String> {
-    for (directory, names) in &config.installed {
-        let Some(relative) = directory.strip_prefix("~/") else {
-            return Err(format!(
-                "invalid ~/{FILE_NAME}: directory {directory:?} must start with ~/"
-            ));
-        };
-        if !relative.split('/').all(valid_entry_name) {
-            return Err(format!(
-                "invalid ~/{FILE_NAME}: directory {directory:?} must not contain empty, . or .. segments"
-            ));
+impl Config for AtlasConfig {
+    const DIR: &'static str = "~";
+
+    fn validate(&self) -> Result<(), String> {
+        for (directory, names) in &self.installed {
+            let Some(relative) = directory.strip_prefix("~/") else {
+                return Err(format!(
+                    "invalid {}/{FILE_NAME}: directory {directory:?} must start with ~/",
+                    Self::DIR
+                ));
+            };
+            if !relative.split('/').all(valid_entry_name) {
+                return Err(format!(
+                    "invalid {}/{FILE_NAME}: directory {directory:?} must not contain empty, . or .. segments",
+                    Self::DIR
+                ));
+            }
+            if let Some(name) = names.iter().find(|name| !valid_entry_name(name)) {
+                return Err(format!(
+                    "invalid {}/{FILE_NAME}: unsafe entry name {name:?} under {directory}",
+                    Self::DIR
+                ));
+            }
         }
-        if let Some(name) = names.iter().find(|name| !valid_entry_name(name)) {
-            return Err(format!(
-                "invalid ~/{FILE_NAME}: unsafe entry name {name:?} under {directory}"
-            ));
-        }
+        Ok(())
     }
-    Ok(())
+}
+
+impl Config for RepoConfig {
+    const DIR: &'static str = ".";
+
+    fn validate(&self) -> Result<(), String> {
+        if self.harnesses.is_empty() {
+            return Err(format!("invalid {}/{FILE_NAME}: no harnesses", Self::DIR));
+        }
+        if self.release.chars().any(char::is_control) {
+            return Err(format!(
+                "invalid {}/{FILE_NAME}: release contains control characters",
+                Self::DIR
+            ));
+        }
+        if let Some(name) = self
+            .harnesses
+            .iter()
+            .find(|name| Agent::from_name(name).is_none())
+        {
+            return Err(format!(
+                "invalid {}/{FILE_NAME}: unknown harness {name:?}",
+                Self::DIR
+            ));
+        }
+        Ok(())
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{load, save, to_json, AtlasConfig, FILE_NAME};
+    use super::{load, save, scrub_directory, to_json, AtlasConfig, RepoConfig, FILE_NAME};
     use std::collections::BTreeMap;
     use std::path::{Path, PathBuf};
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -75,6 +155,7 @@ mod tests {
     static FIXTURE_COUNTER: AtomicUsize = AtomicUsize::new(0);
 
     const SAMPLE: &str = include_str!("../tests/testdata/contracts/atlas-config.json");
+    const REPO_SAMPLE: &str = include_str!("../tests/testdata/contracts/repo-config.json");
 
     fn fixture_dir() -> PathBuf {
         let counter = FIXTURE_COUNTER.fetch_add(1, Ordering::Relaxed);
@@ -108,7 +189,7 @@ mod tests {
     fn load_is_none_without_a_file() {
         let home = fixture_dir();
 
-        assert_eq!(load(&home).unwrap(), None);
+        assert_eq!(load::<AtlasConfig>(&home).unwrap(), None);
         std::fs::remove_dir_all(home).unwrap();
     }
 
@@ -119,7 +200,7 @@ mod tests {
 
         save(&home, &config).unwrap();
 
-        assert_eq!(load(&home).unwrap(), Some(config.clone()));
+        assert_eq!(load::<AtlasConfig>(&home).unwrap(), Some(config.clone()));
         assert_eq!(
             std::fs::read_to_string(home.join(FILE_NAME)).unwrap(),
             to_json(&config).unwrap()
@@ -141,7 +222,7 @@ mod tests {
             let home = fixture_dir();
             std::fs::write(home.join(FILE_NAME), to_json(&config).unwrap()).unwrap();
 
-            let error = load(&home).unwrap_err();
+            let error = load::<AtlasConfig>(&home).unwrap_err();
 
             assert!(error.starts_with("invalid ~/.atlas.config.json"), "{error}");
             std::fs::remove_dir_all(home).unwrap();
@@ -155,7 +236,7 @@ mod tests {
             let config = config_with(key, &["a"]);
             std::fs::write(home.join(FILE_NAME), to_json(&config).unwrap()).unwrap();
 
-            let error = load(&home).unwrap_err();
+            let error = load::<AtlasConfig>(&home).unwrap_err();
 
             assert!(
                 error.starts_with("invalid ~/.atlas.config.json"),
@@ -194,6 +275,16 @@ mod tests {
     }
 
     #[test]
+    fn scrub_directory_leaves_other_slashes_alone_for_the_root() {
+        let error = "/.atlas.config.json must be a regular file, not a symlink or special file";
+
+        assert_eq!(
+            scrub_directory(error, Path::new("/"), "~"),
+            "~/.atlas.config.json must be a regular file, not a symlink or special file"
+        );
+    }
+
+    #[test]
     fn load_rejects_unknown_fields() {
         let home = fixture_dir();
         std::fs::write(
@@ -202,9 +293,140 @@ mod tests {
         )
         .unwrap();
 
-        let error = load(&home).unwrap_err();
+        let error = load::<AtlasConfig>(&home).unwrap_err();
 
         assert!(error.contains("~/.atlas.config.json"), "{error}");
         std::fs::remove_dir_all(home).unwrap();
+    }
+
+    #[test]
+    fn repo_sample_round_trips() {
+        let config: RepoConfig = serde_json::from_str(REPO_SAMPLE).unwrap();
+
+        assert_eq!(to_json(&config).unwrap(), REPO_SAMPLE);
+    }
+
+    #[test]
+    fn repo_save_then_load() {
+        let dir = fixture_dir();
+        let config: RepoConfig = serde_json::from_str(REPO_SAMPLE).unwrap();
+
+        save(&dir, &config).unwrap();
+
+        assert_eq!(load::<RepoConfig>(&dir).unwrap(), Some(config));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn repo_load_rejects_unknown_fields() {
+        let dir = fixture_dir();
+        std::fs::write(
+            dir.join(FILE_NAME),
+            r#"{"release":"x","harnesses":[],"installed":{}}"#,
+        )
+        .unwrap();
+
+        let error = load::<RepoConfig>(&dir).unwrap_err();
+
+        assert!(
+            error.starts_with("failed to parse ./.atlas.config.json"),
+            "{error}"
+        );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn repo_load_rejects_unknown_harnesses() {
+        let dir = fixture_dir();
+        std::fs::write(
+            dir.join(FILE_NAME),
+            r#"{"release":"x","harnesses":["claude","vim"]}"#,
+        )
+        .unwrap();
+
+        let error = load::<RepoConfig>(&dir).unwrap_err();
+
+        assert_eq!(
+            error,
+            r#"invalid ./.atlas.config.json: unknown harness "vim""#
+        );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn repo_load_rejects_an_empty_harness_list() {
+        let dir = fixture_dir();
+        std::fs::write(dir.join(FILE_NAME), r#"{"release":"x","harnesses":[]}"#).unwrap();
+
+        let error = load::<RepoConfig>(&dir).unwrap_err();
+
+        assert_eq!(error, "invalid ./.atlas.config.json: no harnesses");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn repo_load_error_reads_dot_not_the_absolute_path() {
+        let dir = fixture_dir();
+        std::fs::create_dir(dir.join(FILE_NAME)).unwrap();
+
+        let error = load::<RepoConfig>(&dir).unwrap_err();
+
+        assert!(
+            error.starts_with("failed to read ./.atlas.config.json"),
+            "{error}"
+        );
+        assert!(!error.contains(&dir.display().to_string()), "{error}");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn repo_save_error_reads_dot_not_the_absolute_path() {
+        let dir = fixture_dir();
+        std::fs::create_dir(dir.join(FILE_NAME)).unwrap();
+        let config: RepoConfig = serde_json::from_str(REPO_SAMPLE).unwrap();
+
+        let error = save(&dir, &config).unwrap_err();
+
+        assert!(error.contains("./.atlas.config.json"), "{error}");
+        assert!(!error.contains(&dir.display().to_string()), "{error}");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn repo_load_rejects_a_release_with_control_characters() {
+        let dir = fixture_dir();
+        std::fs::write(
+            dir.join(FILE_NAME),
+            r#"{"release":"v1\u001b[2K","harnesses":["claude"]}"#,
+        )
+        .unwrap();
+
+        let error = load::<RepoConfig>(&dir).unwrap_err();
+
+        assert_eq!(
+            error,
+            "invalid ./.atlas.config.json: release contains control characters"
+        );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn load_escapes_control_characters_in_parse_errors() {
+        let dir = fixture_dir();
+        std::fs::write(
+            dir.join(FILE_NAME),
+            r#"{"release":"x","harnesses":["claude"],"\u001b[2Kevil":1}"#,
+        )
+        .unwrap();
+
+        let error = load::<RepoConfig>(&dir).unwrap_err();
+
+        assert!(
+            error.starts_with("failed to parse ./.atlas.config.json"),
+            "{error}"
+        );
+        assert!(!error.contains('\u{1b}'), "{error:?}");
+        assert!(error.contains("\\u{1b}"), "{error:?}");
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }

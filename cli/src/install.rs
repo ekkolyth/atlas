@@ -56,7 +56,8 @@ fn acquire_and_install(
 ) -> Result<(String, GlobalReport, Option<String>), String> {
     std::fs::create_dir(downloads)
         .map_err(|error| format!("failed to create download directory: {error}"))?;
-    let tag = release::download(releases, agents, downloads)?;
+    let tag = releases.latest_tag()?;
+    release::download(releases, &tag, agents, downloads)?;
     let mut stages: Vec<(Agent, PathBuf)> = Vec::new();
     for agent in agents {
         stages.push((*agent, release::extract_one(*agent, downloads, downloads)?));
@@ -306,7 +307,7 @@ mod tests {
         run_with_home(&claude_args(), &serve_releases(&assets), &home).unwrap();
 
         assert!(home.join(".claude/skills/foo/SKILL.md").exists());
-        let saved = config::load(&home).unwrap().unwrap();
+        let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
         assert_eq!(saved.release, "v2099.0.0");
         assert_eq!(saved.harnesses, ["claude"]);
         assert_eq!(
@@ -340,7 +341,7 @@ mod tests {
         run_with_home(&claude_args(), &releases, &home).unwrap();
 
         assert!(!home.join(".claude/agents/bar.md").exists());
-        let saved = config::load(&home).unwrap().unwrap();
+        let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
         assert_eq!(saved.installed["~/.claude/agents"], Vec::<String>::new());
         std::fs::remove_dir_all(fixture).unwrap();
     }
@@ -364,7 +365,7 @@ mod tests {
             &[Agent::Claude],
             &fixture.join("downloads"),
             &home,
-            config::load(&home).unwrap(),
+            config::load::<AtlasConfig>(&home).unwrap(),
         )
         .unwrap();
 
@@ -376,7 +377,7 @@ mod tests {
             report.warnings,
             ["~/.claude/skills/miso is now a symlink; left in place and no longer tracked"]
         );
-        let saved = config::load(&home).unwrap().unwrap();
+        let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
         assert_eq!(saved.release, "v2099.0.0");
         assert_eq!(saved.installed["~/.claude/skills"], ["foo"]);
         std::fs::remove_dir_all(fixture).unwrap();
@@ -394,7 +395,7 @@ mod tests {
 
         run_with_home(&claude_args(), &serve_releases(&assets), &home).unwrap();
 
-        let saved = config::load(&home).unwrap().unwrap();
+        let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
         assert_eq!(saved.release, "v2099.0.0");
         assert_eq!(saved.installed["~/.codex/agents"], ["x.toml"]);
         assert_eq!(saved.installed["~/.claude/skills"], ["foo"]);
@@ -446,7 +447,7 @@ mod tests {
             error.starts_with("~/.claude/skills installed; then"),
             "{error}"
         );
-        let saved = config::load(&home).unwrap().unwrap();
+        let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
         assert_eq!(saved.release, "atlas-1");
         assert_eq!(saved.harnesses, ["codex"]);
         assert_eq!(saved.installed["~/.claude/skills"], ["foo"]);

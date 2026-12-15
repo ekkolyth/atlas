@@ -39,9 +39,18 @@ fn serve_releases(fixture: &Path) -> Releases {
 }
 
 fn run_atlas(releases: &Releases, target: &Path, home: Option<&Path>) -> Output {
+    run_atlas_with(&["sync", "--claude"], releases, target, home)
+}
+
+fn run_atlas_with(
+    args: &[&str],
+    releases: &Releases,
+    target: &Path,
+    home: Option<&Path>,
+) -> Output {
     let mut command = Command::new(env!("CARGO_BIN_EXE_atlas"));
     command
-        .args(["init", "--claude"])
+        .args(args)
         .current_dir(target)
         .env("ATLAS_RELEASES_URL", &releases.server);
     match home {
@@ -112,6 +121,26 @@ fn atlas_installs_without_a_home_variable() {
 }
 
 #[test]
+fn sync_refuses_the_home_directory() {
+    let fixture = fixture_dir("ekko-cfg-home-refused");
+    let releases = serve_releases(&fixture);
+    let target = fixture.join("home");
+    fs::create_dir(&target).unwrap();
+
+    let output = run_atlas(&releases, &target, Some(&target));
+
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("atlas: refusing to sync into the home directory; ~/.atlas.config.json is the global install's record"),
+        "{stderr}"
+    );
+    assert!(!target.join(".atlas.config.json").exists());
+    assert!(!target.join(".claude").exists());
+    fs::remove_dir_all(fixture).unwrap();
+}
+
+#[test]
 fn atlas_installs_and_leaves_a_malformed_home_config_untouched() {
     let fixture = fixture_dir("ekko-cfg-bad-config");
     let releases = serve_releases(&fixture);
@@ -130,6 +159,85 @@ fn atlas_installs_and_leaves_a_malformed_home_config_untouched() {
         String::from_utf8_lossy(&output.stderr)
     );
     assert_eq!(fs::read(&config).unwrap(), b"{ not json");
+    assert_eq!(
+        fs::read_to_string(target.join(".claude/rules/general.md")).unwrap(),
+        "installed rule"
+    );
+    fs::remove_dir_all(fixture).unwrap();
+}
+
+#[test]
+fn sync_without_flags_reports_up_to_date_after_a_sync() {
+    let fixture = fixture_dir("ekko-cfg-up-to-date");
+    let releases = serve_releases(&fixture);
+    let target = fixture.join("plain");
+    fs::create_dir(&target).unwrap();
+    let home = fixture.join("home");
+    assert!(run_atlas(&releases, &target, Some(&home)).status.success());
+
+    let output = run_atlas_with(&["sync"], &releases, &target, Some(&home));
+
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "already up to date (v2099.0.0)\n"
+    );
+    fs::remove_dir_all(fixture).unwrap();
+}
+
+#[test]
+fn sync_without_flags_installs_when_the_record_is_current_but_rules_are_missing() {
+    let fixture = fixture_dir("ekko-cfg-fresh-clone");
+    let releases = serve_releases(&fixture);
+    let target = fixture.join("plain");
+    fs::create_dir(&target).unwrap();
+    let home = fixture.join("home");
+    assert!(run_atlas(&releases, &target, Some(&home)).status.success());
+    fs::remove_dir_all(target.join(".claude")).unwrap();
+
+    let output = run_atlas_with(&["sync"], &releases, &target, Some(&home));
+
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(!String::from_utf8_lossy(&output.stdout).contains("already up to date"));
+    assert_eq!(
+        fs::read_to_string(target.join(".claude/rules/general.md")).unwrap(),
+        "installed rule"
+    );
+    fs::remove_dir_all(fixture).unwrap();
+}
+
+#[test]
+fn sync_prints_the_install_report_when_the_record_write_fails() {
+    let fixture = fixture_dir("ekko-cfg-record-write-fails");
+    let releases = serve_releases(&fixture);
+    let target = fixture.join("plain");
+    fs::create_dir(&target).unwrap();
+    let real_record = fixture.join("real-record.json");
+    fs::write(
+        &real_record,
+        "{\n  \"release\": \"v2000.0.0\",\n  \"harnesses\": [\n    \"claude\"\n  ]\n}\n",
+    )
+    .unwrap();
+    // load follows the link but the atomic write refuses it, so only the save fails
+    std::os::unix::fs::symlink(&real_record, target.join(".atlas.config.json")).unwrap();
+
+    let output = run_atlas(&releases, &target, Some(&fixture.join("home")));
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(!output.status.success(), "{stdout}{stderr}");
+    assert!(stdout.contains("v2000.0.0 → v2099.0.0"), "{stdout}");
+    assert!(stdout.contains("[claude]"), "{stdout}");
+    assert!(stderr.contains("atlas:"), "{stderr}");
+    assert!(stderr.contains("must be a regular file"), "{stderr}");
     assert_eq!(
         fs::read_to_string(target.join(".claude/rules/general.md")).unwrap(),
         "installed rule"

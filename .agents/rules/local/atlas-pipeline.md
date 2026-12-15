@@ -27,10 +27,10 @@ A fresh clone has no `dist/`, so build before running anything that reads it.
 
 ## Installing
 
-A release (`v<version>` tag, cut by `release.yml` after a merged changeset bumps `package.json`) is what `atlas install` and `atlas init` install. The committed source alone is not.
+A release (`v<version>` tag, cut by `release.yml` after a merged changeset bumps `package.json`) is what `atlas install` and `atlas sync` install. The committed source alone is not.
 
 - `atlas install` writes skills, sub-agents, and OpenCode commands under `~`, and records them in `~/.atlas.config.json`.
-- `atlas init` writes rules, root `AGENTS.md`, the `.agents/rules/local/` mirrors, and `.opencode/opencode.json` into the current directory.
+- `atlas sync` writes rules, root `AGENTS.md`, the `.agents/rules/local/` mirrors, and `.opencode/opencode.json` into the current directory. It records the release and harnesses it installed in `.atlas.config.json` at the repo root, which is meant to be committed.
 
 Installed files are real copies, never symlinks. Never hand-edit a file installed from `dist/`; edit `content/` and install again.
 

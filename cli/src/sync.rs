@@ -1,4 +1,4 @@
-use crate::config::{self, AtlasConfig};
+use crate::config::{self, AtlasConfig, RepoConfig};
 use crate::home;
 use crate::release::{self, agent_style, with_completed, HarnessFlags};
 use crate::releases::Releases;
@@ -28,11 +28,27 @@ pub struct AtlasArgs {
 pub fn run(args: &AtlasArgs, releases: &Releases) -> Result<(), String> {
     let root = std::env::current_dir()
         .map_err(|error| format!("failed to read current directory: {error}"))?;
+    let home = home::home_dir().ok();
+    refuse_home(&root, home.as_deref())?;
     // an unset HOME or unreadable config reads as "no config", never a failure
-    let global_config = home::home_dir()
-        .ok()
-        .and_then(|home| config::load(&home).ok().flatten());
+    let global_config = home
+        .as_deref()
+        .and_then(|home| config::load(home).ok().flatten());
     run_with_root(args, releases, &root, global_config.as_ref())
+}
+
+// the repo and global records share a file name, so a sync here would overwrite the global one
+fn refuse_home(root: &Path, home: Option<&Path>) -> Result<(), String> {
+    let is_home = home.is_some_and(|home| {
+        matches!(
+            (std::fs::canonicalize(root), std::fs::canonicalize(home)),
+            (Ok(root), Ok(home)) if root == home
+        )
+    });
+    if is_home {
+        return Err("refusing to sync into the home directory; ~/.atlas.config.json is the global install's record".into());
+    }
+    Ok(())
 }
 
 fn run_with_root(
@@ -41,12 +57,32 @@ fn run_with_root(
     root: &Path,
     global_config: Option<&AtlasConfig>,
 ) -> Result<(), String> {
-    let agents = match args.harnesses.selected() {
-        agents if agents.is_empty() => release::prompt_agents(&[])?,
-        agents => agents,
+    let recorded: Option<RepoConfig> = config::load(root)?;
+    let flagged = args.harnesses.selected();
+    let flagged_any = !flagged.is_empty();
+    let agents = match (flagged_any, &recorded) {
+        (true, _) => flagged,
+        (false, Some(record)) => release::agents_named(&record.harnesses),
+        (false, None) => release::prompt_agents(&[])?,
     };
     if agents.is_empty() {
         println!("nothing selected");
+        return Ok(());
+    }
+
+    let tag = releases.latest_tag()?;
+    // the record is committed but the installed rules are gitignored, so a fresh
+    // clone or worktree has a current record and nothing on disk
+    let installed = agents
+        .iter()
+        .all(|agent| root.join(agent.rules_dir()).is_dir());
+    if !flagged_any
+        && installed
+        && recorded
+            .as_ref()
+            .is_some_and(|record| record.release == tag)
+    {
+        println!("already up to date ({tag})");
         return Ok(());
     }
 
@@ -54,19 +90,35 @@ fn run_with_root(
     let downloads = root.join(format!(".ekko-cfg-atlas-{}", std::process::id()));
     std::fs::create_dir(&downloads)
         .map_err(|error| format!("failed to create download directory: {error}"))?;
-    let result = acquire_and_install(releases, &agents, &downloads, root, global_config);
+    let result = acquire_and_install(releases, &tag, &agents, &downloads, root, global_config);
     let _ = std::fs::remove_dir_all(&downloads);
-    result.map(|(tag, reports)| report(&tag, &agents, &reports))
+    let reports = result?;
+
+    let save_error = config::save(
+        root,
+        &RepoConfig {
+            release: tag.clone(),
+            harnesses: agents
+                .iter()
+                .map(|agent| agent.name().to_string())
+                .collect(),
+        },
+    )
+    .err();
+    let previous = recorded.as_ref().map(|record| record.release.as_str());
+    report(&tag, previous, &agents, &reports);
+    save_error.map_or(Ok(()), Err)
 }
 
 fn acquire_and_install(
     releases: &Releases,
+    tag: &str,
     agents: &[Agent],
     downloads: &Path,
     root: &Path,
     global_config: Option<&AtlasConfig>,
-) -> Result<(String, Vec<SwapReport>), String> {
-    let tag = release::download(releases, agents, downloads)?;
+) -> Result<Vec<SwapReport>, String> {
+    release::download(releases, tag, agents, downloads)?;
 
     let mut reports = Vec::new();
     let mut completed: Vec<&str> = Vec::new();
@@ -77,14 +129,14 @@ fn acquire_and_install(
             Ok(mut report) => {
                 report
                     .warnings
-                    .extend(repo_warnings(root, &tag, global_config));
+                    .extend(repo_warnings(root, tag, global_config));
                 reports.push(report);
                 completed.push(agent.name());
             }
             Err(error) => return Err(with_completed(&completed, error)),
         }
     }
-    Ok((tag, reports))
+    Ok(reports)
 }
 
 pub fn repo_warnings(
@@ -108,14 +160,24 @@ pub fn repo_warnings(
     warnings
 }
 
-fn report_lines(tag: &str, agents: &[Agent], reports: &[SwapReport]) -> Vec<String> {
+fn report_lines(
+    tag: &str,
+    previous: Option<&str>,
+    agents: &[Agent],
+    reports: &[SwapReport],
+) -> Vec<String> {
     let labels: Vec<String> = agents
         .iter()
         .map(|agent| format!("[{}]", agent.name()))
         .collect();
     let width = labels.iter().map(String::len).max().unwrap_or(0);
     let dim = console::Style::new().dim();
-    let mut lines = vec![format!("installed {}", console::style(tag).green().bold())];
+    let new_tag = console::style(tag).green().bold();
+    let header = match previous {
+        Some(old) if old != tag => format!("{old} → {new_tag}"),
+        _ => format!("installed {new_tag}"),
+    };
+    let mut lines = vec![header];
     // the shared home is scaffolded once per run but reported per harness;
     // a warning about it belongs under the first harness only
     let mut seen_warnings: Vec<&String> = Vec::new();
@@ -156,16 +218,16 @@ fn report_lines(tag: &str, agents: &[Agent], reports: &[SwapReport]) -> Vec<Stri
     lines
 }
 
-fn report(tag: &str, agents: &[Agent], reports: &[SwapReport]) {
-    for line in report_lines(tag, agents, reports) {
+fn report(tag: &str, previous: Option<&str>, agents: &[Agent], reports: &[SwapReport]) {
+    for line in report_lines(tag, previous, agents, reports) {
         println!("{line}");
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{repo_warnings, report_lines, run_with_root, AtlasArgs};
-    use crate::config::AtlasConfig;
+    use super::{refuse_home, repo_warnings, report_lines, run_with_root, AtlasArgs};
+    use crate::config::{self, AtlasConfig, RepoConfig};
     use crate::release::HarnessFlags;
     use crate::swap::{Agent, LocalLayer, SwapReport};
     use std::path::{Path, PathBuf};
@@ -226,7 +288,7 @@ mod tests {
                 &["AGENTS.md shadowed by .cursorrules — Zed reads that first"],
             ),
         ];
-        let lines = report_lines("dvcfg-20260906-183548", &agents, &reports);
+        let lines = report_lines("dvcfg-20260906-183548", None, &agents, &reports);
         assert_eq!(
             lines,
             vec![
@@ -247,7 +309,7 @@ mod tests {
     fn report_lines_pad_to_selected_agents_only() {
         console::set_colors_enabled(false);
         let reports = [swap(&[".agents/rules"], LocalLayer::Scaffolded, &[])];
-        let lines = report_lines("dvcfg-1", &[Agent::Zed], &reports);
+        let lines = report_lines("dvcfg-1", None, &[Agent::Zed], &reports);
         assert_eq!(lines[1], "  [zed]   .agents/rules");
     }
 
@@ -326,11 +388,16 @@ mod tests {
         std::fs::create_dir(&downloads).unwrap();
         let releases = claude_rules_releases(&fixture);
 
-        let (tag, reports) =
-            super::acquire_and_install(&releases, &[Agent::Claude], &downloads, &root, None)
-                .unwrap();
+        let reports = super::acquire_and_install(
+            &releases,
+            "v2099.0.0",
+            &[Agent::Claude],
+            &downloads,
+            &root,
+            None,
+        )
+        .unwrap();
 
-        assert_eq!(tag, "v2099.0.0");
         assert!(
             reports[0]
                 .warnings
@@ -440,6 +507,329 @@ mod tests {
             "new rule"
         );
         std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    fn recorded(release: &str, harnesses: &[&str]) -> RepoConfig {
+        RepoConfig {
+            release: release.into(),
+            harnesses: harnesses.iter().map(|name| name.to_string()).collect(),
+        }
+    }
+
+    fn claude_only() -> AtlasArgs {
+        AtlasArgs {
+            harnesses: HarnessFlags {
+                claude: true,
+                ..Default::default()
+            },
+        }
+    }
+
+    fn current_repo(fixture: &Path) -> PathBuf {
+        let root = fixture.join("repo");
+        std::fs::create_dir_all(root.join(".claude/rules")).unwrap();
+        std::fs::write(root.join(".claude/rules/general.md"), "mine").unwrap();
+        config::save(&root, &recorded("v2099.0.0", &["claude"])).unwrap();
+        root
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn sync_does_nothing_when_the_record_is_current() {
+        let fixture = fixture_dir();
+        let root = current_repo(&fixture);
+        let before = std::fs::read(root.join(config::FILE_NAME)).unwrap();
+        let releases = claude_rules_releases(&fixture);
+        let args = AtlasArgs {
+            harnesses: HarnessFlags::default(),
+        };
+
+        run_with_root(&args, &releases, &root, None).unwrap();
+
+        assert_eq!(
+            std::fs::read_to_string(root.join(".claude/rules/general.md")).unwrap(),
+            "mine"
+        );
+        assert_eq!(std::fs::read(root.join(config::FILE_NAME)).unwrap(), before);
+        let leftovers: Vec<_> = std::fs::read_dir(&root)
+            .unwrap()
+            .filter_map(|entry| {
+                let name = entry.unwrap().file_name().to_string_lossy().into_owned();
+                name.starts_with(".ekko-cfg-atlas-").then_some(name)
+            })
+            .collect();
+        assert!(leftovers.is_empty(), "{leftovers:?}");
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn sync_with_flags_reinstalls_even_when_current() {
+        let fixture = fixture_dir();
+        let root = current_repo(&fixture);
+        let releases = claude_rules_releases(&fixture);
+
+        run_with_root(&claude_only(), &releases, &root, None).unwrap();
+
+        assert_eq!(
+            std::fs::read_to_string(root.join(".claude/rules/general.md")).unwrap(),
+            "new rule"
+        );
+        assert_eq!(
+            config::load::<RepoConfig>(&root).unwrap(),
+            Some(recorded("v2099.0.0", &["claude"]))
+        );
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn sync_writes_the_record_after_installing() {
+        let fixture = fixture_dir();
+        let root = fixture.join("repo");
+        std::fs::create_dir_all(&root).unwrap();
+        let releases = claude_rules_releases(&fixture);
+
+        run_with_root(&claude_only(), &releases, &root, None).unwrap();
+
+        assert_eq!(
+            config::load::<RepoConfig>(&root).unwrap(),
+            Some(recorded("v2099.0.0", &["claude"]))
+        );
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn sync_reuses_recorded_harnesses_without_prompting() {
+        let fixture = fixture_dir();
+        let root = fixture.join("repo");
+        std::fs::create_dir_all(&root).unwrap();
+        config::save(&root, &recorded("v2000.0.0", &["claude"])).unwrap();
+        let releases = claude_rules_releases(&fixture);
+        let args = AtlasArgs {
+            harnesses: HarnessFlags::default(),
+        };
+
+        run_with_root(&args, &releases, &root, None).unwrap();
+
+        assert_eq!(
+            std::fs::read_to_string(root.join(".claude/rules/general.md")).unwrap(),
+            "new rule"
+        );
+        assert_eq!(
+            config::load::<RepoConfig>(&root).unwrap(),
+            Some(recorded("v2099.0.0", &["claude"]))
+        );
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn sync_flags_replace_the_recorded_harnesses() {
+        let fixture = fixture_dir();
+        let root = fixture.join("repo");
+        std::fs::create_dir_all(&root).unwrap();
+        config::save(&root, &recorded("v2000.0.0", &["claude", "codex"])).unwrap();
+        let releases = claude_rules_releases(&fixture);
+
+        run_with_root(&claude_only(), &releases, &root, None).unwrap();
+
+        let saved = config::load::<RepoConfig>(&root).unwrap().unwrap();
+        assert_eq!(saved.harnesses, ["claude"]);
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn sync_keeps_the_record_on_a_failed_install() {
+        let fixture = fixture_dir();
+        let root = fixture.join("repo");
+        std::fs::create_dir_all(&root).unwrap();
+        config::save(&root, &recorded("v2000.0.0", &["claude"])).unwrap();
+        let before = std::fs::read(root.join(config::FILE_NAME)).unwrap();
+        let fixtures = fixture.join("assets");
+        std::fs::create_dir(&fixtures).unwrap();
+        std::fs::write(fixtures.join("claude.tar.gz"), "tampered bytes").unwrap();
+        std::fs::write(
+            fixtures.join("checksums.txt"),
+            "0000000000000000000000000000000000000000000000000000000000000000  claude.tar.gz\n",
+        )
+        .unwrap();
+        let releases =
+            crate::releases::Releases::at(&crate::test_server::serve(fixtures, Some("v2099.0.0")));
+
+        let error = run_with_root(&claude_only(), &releases, &root, None).unwrap_err();
+
+        assert!(error.contains("checksum mismatch"), "{error}");
+        assert_eq!(std::fs::read(root.join(config::FILE_NAME)).unwrap(), before);
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn sync_keeps_the_record_on_a_mid_run_failure() {
+        let fixture = fixture_dir();
+        let root = fixture.join("repo");
+        std::fs::create_dir_all(&root).unwrap();
+        config::save(&root, &recorded("v2000.0.0", &["claude"])).unwrap();
+        let before = std::fs::read(root.join(config::FILE_NAME)).unwrap();
+
+        let bundle = fixture.join("bundle");
+        std::fs::create_dir_all(bundle.join("rules")).unwrap();
+        std::fs::write(bundle.join("rules/general.md"), "new rule").unwrap();
+        let fixtures = fixture.join("assets");
+        std::fs::create_dir(&fixtures).unwrap();
+        let status = std::process::Command::new("tar")
+            .args(["-czf"])
+            .arg(fixtures.join("claude.tar.gz"))
+            .args(["-C"])
+            .arg(&bundle)
+            .args(["rules"])
+            .status()
+            .unwrap();
+        assert!(status.success());
+        // checksum-valid but corrupt, so it fails during the swap loop
+        std::fs::write(fixtures.join("cursor.tar.gz"), "not a real tarball").unwrap();
+        let claude_bytes = std::fs::read(fixtures.join("claude.tar.gz")).unwrap();
+        let cursor_bytes = std::fs::read(fixtures.join("cursor.tar.gz")).unwrap();
+        std::fs::write(
+            fixtures.join("checksums.txt"),
+            format!(
+                "{}  claude.tar.gz\n{}  cursor.tar.gz\n",
+                sha256_hex(&claude_bytes),
+                sha256_hex(&cursor_bytes),
+            ),
+        )
+        .unwrap();
+        let releases =
+            crate::releases::Releases::at(&crate::test_server::serve(fixtures, Some("v2099.0.0")));
+        let args = AtlasArgs {
+            harnesses: HarnessFlags {
+                claude: true,
+                cursor: true,
+                ..Default::default()
+            },
+        };
+
+        let error = run_with_root(&args, &releases, &root, None).unwrap_err();
+
+        assert!(error.contains("claude installed"), "{error}");
+        assert!(
+            error.contains("tar extraction failed for cursor.tar.gz"),
+            "{error}"
+        );
+        assert_eq!(std::fs::read(root.join(config::FILE_NAME)).unwrap(), before);
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn sync_reports_a_record_write_failure_after_installing() {
+        let fixture = fixture_dir();
+        let root = fixture.join("repo");
+        std::fs::create_dir_all(&root).unwrap();
+        config::save(&root, &recorded("v2000.0.0", &["claude"])).unwrap();
+        let real_record = fixture.join("real-record.json");
+        std::fs::rename(root.join(config::FILE_NAME), &real_record).unwrap();
+        // load follows the link but the atomic write refuses it, so only the save fails
+        std::os::unix::fs::symlink(&real_record, root.join(config::FILE_NAME)).unwrap();
+        let releases = claude_rules_releases(&fixture);
+
+        let error = run_with_root(&claude_only(), &releases, &root, None).unwrap_err();
+
+        assert!(error.contains("must be a regular file"), "{error}");
+        assert_eq!(
+            std::fs::read_to_string(root.join(".claude/rules/general.md")).unwrap(),
+            "new rule"
+        );
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn sync_fails_on_a_malformed_record_before_the_network() {
+        let fixture = fixture_dir();
+        let root = fixture.join("repo");
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join(config::FILE_NAME), "{ not json").unwrap();
+        let empty = fixture.join("empty");
+        std::fs::create_dir(&empty).unwrap();
+        let releases = crate::releases::Releases::at(&crate::test_server::serve(empty, None));
+
+        let error = run_with_root(&claude_only(), &releases, &root, None).unwrap_err();
+
+        assert!(
+            error.starts_with("failed to parse ./.atlas.config.json"),
+            "{error}"
+        );
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    const HOME_REFUSAL: &str = "refusing to sync into the home directory; ~/.atlas.config.json is the global install's record";
+
+    #[test]
+    fn refuse_home_rejects_the_home_directory() {
+        let dir = fixture_dir();
+
+        assert_eq!(refuse_home(&dir, Some(&dir)).unwrap_err(), HOME_REFUSAL);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn refuse_home_rejects_a_symlink_to_home() {
+        let dir = fixture_dir();
+        let link = dir.join("link");
+        std::os::unix::fs::symlink(&dir, &link).unwrap();
+
+        assert_eq!(refuse_home(&link, Some(&dir)).unwrap_err(), HOME_REFUSAL);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn refuse_home_allows_a_subdirectory_of_home() {
+        let dir = fixture_dir();
+        std::fs::create_dir(dir.join("sub")).unwrap();
+
+        assert_eq!(refuse_home(&dir.join("sub"), Some(&dir)), Ok(()));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn refuse_home_allows_an_unset_home() {
+        let dir = fixture_dir();
+
+        assert_eq!(refuse_home(&dir, None), Ok(()));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn refuse_home_allows_an_unresolvable_home() {
+        let dir = fixture_dir();
+
+        assert_eq!(refuse_home(&dir, Some(&dir.join("missing"))), Ok(()));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn report_header_shows_the_previous_release() {
+        console::set_colors_enabled(false);
+        let agents = [Agent::Zed];
+        let reports = [swap(&[".agents/rules"], LocalLayer::Scaffolded, &[])];
+
+        assert_eq!(
+            report_lines("v2", Some("v1"), &agents, &reports)[0],
+            "v1 → v2"
+        );
+        assert_eq!(
+            report_lines("v2", Some("v2"), &agents, &reports)[0],
+            "installed v2"
+        );
+        assert_eq!(
+            report_lines("v2", None, &agents, &reports)[0],
+            "installed v2"
+        );
     }
 
     fn config_at(release: &str) -> AtlasConfig {
