@@ -71,7 +71,13 @@ fn run_with_root(
     }
 
     let tag = releases.latest_tag()?;
+    // the record is committed but the installed rules are gitignored, so a fresh
+    // clone or worktree has a current record and nothing on disk
+    let installed = agents
+        .iter()
+        .all(|agent| root.join(agent.rules_dir()).is_dir());
     if !flagged_any
+        && installed
         && recorded
             .as_ref()
             .is_some_and(|record| record.release == tag)

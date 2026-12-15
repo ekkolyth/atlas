@@ -190,6 +190,31 @@ fn sync_without_flags_reports_up_to_date_after_a_sync() {
 }
 
 #[test]
+fn sync_without_flags_installs_when_the_record_is_current_but_rules_are_missing() {
+    let fixture = fixture_dir("ekko-cfg-fresh-clone");
+    let releases = serve_releases(&fixture);
+    let target = fixture.join("plain");
+    fs::create_dir(&target).unwrap();
+    let home = fixture.join("home");
+    assert!(run_atlas(&releases, &target, Some(&home)).status.success());
+    fs::remove_dir_all(target.join(".claude")).unwrap();
+
+    let output = run_atlas_with(&["sync"], &releases, &target, Some(&home));
+
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(!String::from_utf8_lossy(&output.stdout).contains("already up to date"));
+    assert_eq!(
+        fs::read_to_string(target.join(".claude/rules/general.md")).unwrap(),
+        "installed rule"
+    );
+    fs::remove_dir_all(fixture).unwrap();
+}
+
+#[test]
 fn sync_prints_the_install_report_when_the_record_write_fails() {
     let fixture = fixture_dir("ekko-cfg-record-write-fails");
     let releases = serve_releases(&fixture);
