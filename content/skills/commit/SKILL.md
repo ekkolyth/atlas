@@ -1,6 +1,6 @@
 ---
 name: commit
-description: "[atlas] use when the user says 'commit this' or invokes /commit — lint, format, stage, commit; never push"
+description: "[atlas] use when a requested change is finished and its checks pass, or the user says commit — lint, format, stage; never push"
 ---
 
 # Commit
@@ -11,7 +11,7 @@ One-shot, no prompts: take the files you changed this session, format them, comp
 
 - `git status --porcelain` must report changes. Empty working tree → say so and stop.
 - Commit to whatever branch you (the agent) are currently on — `git rev-parse --abbrev-ref HEAD`. In a worktree → that worktree's branch. On `main` → `main`. Never switch branches, never create one, never warn about `main`/`master`/`production`, never ask. Push is manual, so any direct commit is trivially reversible; if the user wanted isolation they'd have put you in a worktree.
-- Tools used per extension below must be installed; if a needed tool is missing, surface the install command and stop.
+- The project's linter and formatter must be installed; if one is missing, surface the install command and stop.
 
 ## Steps
 
@@ -29,19 +29,15 @@ Use `git status --porcelain` only to confirm the exact paths of files already in
 
 Strip anything in _your_ set that looks like a secret (`.env*`, `*.pem`, `*.p8`, `*credentials*`) — flag those to the user instead of staging.
 
-### 2. Lint + format per extension
+### 2. Lint + format
 
-| Extension                                       | Action                                                                                                   |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `.ts`, `.tsx`, `.js`, `.jsx`, `.json`, `.jsonc` | `biome check --write <file>`                                                                             |
-| `.go`                                           | `goimports -w <file>` then `gofmt -w <file>` (fall back to `gofmt -w` alone if goimports is unavailable) |
-| other                                           | no-op                                                                                                    |
+Every file in your set gets the project's own linter and formatter. Resolve which ones from the atlas `tools/linting.md` entry, then the project's rules, then its config — `lint` / `format` scripts in the package manifest, a pre-commit config, a formatter config at the root. A file type with no configured tool gets none; don't bring one.
 
 Formatters rewrite the **whole file** — reflowed imports, re-wrapped tables, re-indented blocks you never touched. That reformatting is the _point_ of this step and ships with the commit. Do not revert it, `git checkout` it, `git stash` it, or `git add -p` around it to keep only the lines you typed. The user asked for the file formatted — commit it formatted, whole. A big diff after formatting is expected, not a mistake to undo.
 
 Pass only your files to the formatter — never a directory, never `.`. Formatting someone else's file makes it look modified and drags it toward your commit.
 
-`--write` auto-fixes what it can. Fix whatever survives by hand — errors and warnings alike. The gate is the exit code: **`biome check` must exit `0`** on every file you're committing. Diagnostics in files outside your set are not yours: don't fix them, don't report them, don't let them stop the commit.
+`--write` auto-fixes what it can. Fix whatever survives by hand — errors and warnings alike. The gate is the exit code: **the linter must exit `0`** on every file you're committing. Diagnostics in files outside your set are not yours: don't fix them, don't report them, don't let them stop the commit.
 
 Never clear a diagnostic by disabling the rule or adding an ignore comment. Anything you genuinely can't fix → surface to the user, stop. Don't commit lint-broken code.
 
@@ -120,7 +116,7 @@ Nothing else. Don't list, count, or comment on other changes left in the tree.
 - `--no-verify` / `--no-gpg-sign` / `-c commit.gpgsign=false` — never bypass hooks or signing.
 - `Co-Authored-By` trailers — never, regardless of who or what helped.
 - Force-push of any kind — never even propose it.
-- Committing while `biome check` exits non-zero on a file in your set, or while typecheck reports an error in a file in your set — fix first.
+- Committing while the linter exits non-zero on a file in your set, or while typecheck reports an error in a file in your set — fix first.
 - Staging a file you didn't edit this session, or picking files from `git status`.
 - Mentioning, asking about, or stopping over other changes in the tree, or lint and typecheck failures in files outside your set. Ignore them and commit your work.
 - **Asking the user to confirm** the message, the branch, or which files are yours. `/commit` is the go-ahead — stage your own work and commit. Surfacing a "here's my plan, proceed?" instead of committing defeats the entire point of the skill.

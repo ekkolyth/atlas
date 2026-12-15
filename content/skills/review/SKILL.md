@@ -10,7 +10,7 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context. Each reports its findings as [`investigate`](../investigate/SKILL.md) threads; this skill aggregates the two thread sets.
 
-**Track this run on the task surface.** Seed it with this skill's steps before the first one and keep exactly one in progress, per `general-behavior.md` → Put the plan on the task surface. A user watching a long run should never have to read the transcript to find out where you are.
+**Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
 ## Process
 
@@ -56,14 +56,14 @@ Anything in the repo that documents how code should be written, such as `CODING_
 
 The router-resolved `contract-first.md` and `verification.md` rules are standards
 sources when the diff adds or changes a model, boundary, or verification. Check
-for a preserved approved model agreement where applicable, and for evidence that
+for the recorded shape agreement where applicable, and for evidence that
 reaches the claimed behavior; do not duplicate those rules in the review brief.
 
 **Done when** every standards-source file in the repo has been located, or their absence confirmed.
 
 ### 4. Size the tier and spawn both sub-agents in parallel
 
-Use compatible review roles at `frontier` per the [dispatch policy](../investigate/references/model-tiers.md). Assign report paths in the run folder the [logs layout](../atlas-log/references/logs.md) defines, whose path `../atlas-log/scripts/workspace review <run>` prints, and use compact returns. `/implement` uses its group reviewer during work and `/pr-review` once at the end; this standalone skill is not an additional automatic finishing pass.
+Use compatible review roles at `frontier` per the [dispatch policy](../investigate/references/model-tiers.md). Assign report paths in the run folder the [logs layout](../atlas-log/references/logs.md) defines, whose path `../atlas-log/scripts/workspace review <run>` prints, and use compact returns. `/implement` runs `/pr-review` once at the end; this standalone skill is not an additional automatic finishing pass.
 
 Send a single message with two `Agent` tool calls, one per axis, each at the chosen tier.
 

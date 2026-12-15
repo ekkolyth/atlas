@@ -40,24 +40,9 @@ which one. Read it before opening any connection. A check against the wrong host
 reports the container missing, which is indistinguishable from a failed deploy
 and sends `/diagnose` after a phantom.
 
-### Shared workflows — one run, several deployables
+### Shared workflows, parked rows, skipped builds
 
-A workflow may cover several deployables, building each conditionally and
-shipping them in one job. Dispatch one subagent per **run**, not per deployable,
-or several subagents will repair the same log tail into conflicting fixes. See
-[manifest.md](manifest.md#shared-workflows).
-
-### Parked workflows produce no run
-
-A workflow whose jobs are gated off starts nothing when its paths are touched.
-Skip those rows at enumeration; waiting on them just ages into a false
-`gh-queue-stuck`.
-
-### A skipped push-deploy is a success
-
-Where hosting gates builds per project, most pushes legitimately produce no new
-deployment for most projects. Absence is not a hang. See
-[verify.md](verify.md#vercel).
+One subagent per shared run, parked rows skipped at enumeration: see [manifest.md](manifest.md#shared-workflows). A skipped push-deploy is a pass: see [verify.md](verify.md#vercel).
 
 ### `vercel ls --json` is broken on some CLI versions
 

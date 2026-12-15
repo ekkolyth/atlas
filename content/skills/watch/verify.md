@@ -109,7 +109,3 @@ Applied at the subagent level.
 - Any single `ssh` invocation: 20s hard timeout via `ssh -o ConnectTimeout=20`.
 - Any CLI poll: 30s hard timeout via `timeout 30 …`.
 - Command timeout = treat surface as unknown, retry next poll cycle.
-
-A parked deployable never produces a run — skip it at enumeration rather than
-letting it age into `gh-queue-stuck`. See
-[manifest.md](manifest.md#parked-rows).

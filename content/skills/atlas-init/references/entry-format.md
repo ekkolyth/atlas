@@ -81,6 +81,40 @@ One file per domain (`forms`, `orm`, `validation`, `http-client`, `environment`,
 documents why the alternatives lost, not why the approved pick is good — that's
 what the usage notes are for.
 
+### Required tools entries
+
+```yaml
+# .agents/atlas/tools/issue-tracker.md  (extends the existing schema)
+domain: issue-tracker
+approved: ekkoos             # ekkoos | linear | jira | github-issues | none
+alternatives: [linear, github-issues]
+reason: why the alternatives lost
+project: EKK                 # project key new tickets are filed under; omitted when approved: none
+keyFormat: "EKK-<n>"         # how a ticket key looks in branches and commits; omitted when approved: none
+access:                      # how an agent connects, tried in order; [] when approved: none
+  - kind: mcp                # mcp | cli | api
+    server: ekkoos           # kind mcp: the MCP server name
+  # - kind: cli
+  #   command: jira          # kind cli: the command to run
+  # - kind: api
+  #   url: https://…         # kind api: base URL; the token lives in the
+  #   credential: jira       #   atlas credentials/ directory under this name
+```
+
+```yaml
+# .agents/atlas/tools/branch-naming.md  (new; every atlas has one)
+domain: branch-naming
+approved: "<key>/<slug>"     # pattern when the work has a ticket
+withoutTicket: "<slug>"      # pattern when it doesn't; never contains <key>
+slug:
+  case: kebab                # kebab | snake
+  words: 2-5                 # word count range for <slug>
+alternatives: ["ekko/ekk-<n>-<slug>"]
+reason: why the alternatives lost
+```
+
+Every atlas has both files, and `atlas-init` seeds them.
+
 ## Kind taxonomy
 
 ```
@@ -93,7 +127,7 @@ reference  — pointer to external system + purpose
 Each value is also the name of the folder its entries live in under `context/`.
 
 Deliberately absent: `fact`, `convention`, `doc`, `dependency`, `stakeholder`.
-Facts are visible from code. Conventions live in the rules layer. Docs are body
+Facts are visible from code. Conventions live in the rules layer, except branch naming, which every atlas records in `tools/branch-naming.md` because the harness and several skills need it per repo. Docs are body
 links. Dependencies split into `reference` (external service) and `tools/`
 (approved tool per domain — a CLI or workflow tool owns a domain just as an
 importable library does). `stakeholder` retired outright — ownership has no use

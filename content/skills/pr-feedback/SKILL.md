@@ -12,7 +12,7 @@ Never model-invoke this. It runs because the user typed it.
 
 One pass per invocation. A push often triggers a fresh review; the comments it leaves are the next invocation's work, not this one's.
 
-**Track this run on the task surface.** Seed it with this skill's steps before the first one and keep exactly one in progress, per `general-behavior.md` → Put the plan on the task surface.
+**Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
 ## 1. Find the PR
 

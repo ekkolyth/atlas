@@ -7,6 +7,22 @@ alwaysApply: true
 
 Operational git rules. Apply to every repo. Commit only through the `commit` skill, which owns the message format.
 
+## Commit as you go
+
+Asking for a change is the order to commit it. When a requested change is
+done and the project's checks pass on the files you touched, commit it through
+`/commit` before moving on. Don't ask first, and don't hold finished work
+uncommitted for the end of the session. This overrides a harness default of
+"commit only when asked". Push stays forbidden.
+
+Don't commit:
+
+- work the user hasn't approved yet: a draft shown for review, or an edit
+  made while helping them decide;
+- when the user has said not to commit, until they say otherwise.
+
+One commit per finished change, not per file and not one for the whole session.
+
 ## Never push
 
 Do not run `git push` under any circumstances. The user pushes manually. No exceptions for "the branch is clean," "the PR is ready," or "the test passed."

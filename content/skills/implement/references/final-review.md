@@ -1,12 +1,12 @@
 # Final review and repair
 
-The parent run owns this finish stage. Read the ledger first. After all implementation tasks and group gates complete, invoke `/pr-review` **once**, at `frontier`, against the intended merge base and committed implementation head, passing the run's scale. Do not also invoke `/review` on the whole branch.
+The parent run owns this finish stage. Read the ledger first. After all implementation tasks complete, invoke `/pr-review` **once**, at `frontier`, against the intended merge base and committed implementation head, passing the run's scale. Do not also invoke `/review` on the whole branch.
 
 Before dispatch, append one ledger line with `final-review: started`, pinned base/head SHAs, and report path. On completion mark `completed` with that path. On resume, retrieve the report or inspect the running agent; never restart the full review. If it failed partway, resume only missing dimensions or verification from saved artifacts. If recovery is impossible, report the incomplete review and seek direction rather than claiming success or silently launching another.
 
 ## Route findings
 
-Combine final findings with unresolved minor/nit findings retained from group reports; deduplicate and check they still apply to the pinned head. Category and severity are separate: Important/Critical always take the serious route, including naming or consistency findings. Refuted findings are not repair tasks; `NEEDS_EVIDENCE` stays unresolved.
+Combine final findings with unresolved minor concerns retained from task reports; deduplicate and check they still apply to the pinned head. Category and severity are separate: Important/Critical always take the serious route, including naming or consistency findings. Refuted findings are not repair tasks; `NEEDS_EVIDENCE` stays unresolved.
 
 Serious findings — Important/Critical, including unresolved serious evidence — first go to `frontier` judgment, by the orchestrator or a bounded decision delegate. Require the mechanism, inspected working precedent, evidence its assumptions apply here, exact scope, and verification. If existing patterns fully determine the solution without changing approved contracts, the fix joins the repair work below with that evidence. Otherwise return a numbered list to the human: failure, evidence, unresolved decision, and concrete options. Confidence alone is not evidence. Do not patch an unexplained failure or invent a new contract.
 

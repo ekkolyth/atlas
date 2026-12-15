@@ -5,7 +5,7 @@ description: "[atlas] use when unknowns, unexplained symptoms, or unsettled choi
 
 A **thread** is one question, the evidence gathered against it, and a resolution slot — still open, or filled by an answer. Threads are the unit: work is blocked by a countable set of them, and it unblocks as the slots fill.
 
-**Track this run on the task surface.** Seed it with this skill's steps before the first one and keep exactly one in progress, per `general-behavior.md` → Put the plan on the task surface. A user watching a long run should never have to read the transcript to find out where you are.
+**Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
 ## 1. Name the threads
 

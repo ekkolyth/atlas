@@ -11,18 +11,15 @@ Turn an approved spec into a plan an engineer executes without re-deriving contr
 Read the approved spec, and save the plan, wherever [the artifact contract](../investigate/references/artifacts.md) resolves the location — don't hardcode a path.
 
 Apply the router-resolved `contract-first.md` rule before planning dependent
-work. Reuse the spec’s agreed model and evidence; a missing agreement blocks the
-plan, while an evidence-backed no-change conclusion proceeds without a new file
-or repeated approval. Schedule observed passing authoritative model/type checks,
-and for a wire boundary its IDL or sample/schema check, after whole-design
-approval and before dependent behavior. A failed or unresolved check blocks that
-behavior; do not claim runtime proof until it exists.
+work. Reuse the spec’s agreed shape or no-change evidence; a missing agreement
+blocks the plan. Schedule the Part 1 step 5 checks ahead of the tasks that
+depend on them.
 
 The plan below is **feature-shaped**: every task derives from the spec's requirements. `diagnose` produces the other shape, **fix-shaped**, deriving from a root cause instead — same Plan schema either way, per the artifact contract.
 
 `blueprint` is the middle of the chain: `/dream` produces the design, `/spec` writes it up as a spec, `blueprint` turns it into tasks, `/implement` executes them. It writes the plan and stops — it does not invoke `/implement`.
 
-**Track this run on the task surface.** Seed it with this skill's steps before the first one and keep exactly one in progress, per `general-behavior.md` → Put the plan on the task surface. A user watching a long run should never have to read the transcript to find out where you are.
+**Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
 ## File structure first
 
@@ -142,14 +139,14 @@ and the implementer escalates on the first failing build anyway.
 Every step holds the actual content the engineer needs. These are plan failures — never write them:
 
 - "TBD", "TODO", "implement later", "fill in details"
-- "add appropriate error handling" / "add validation" / "handle edge cases"
+- "add appropriate error handling" / "add validation" / "handle edge cases" — name the case the design requires, or leave the line out
 - "write tests for the above" with no concrete cases, expected results, or inspected test pattern
 - "similar to Task N" without an exact reference and applicable contract
 - a step that says what to do but supplies neither a grounded implementation pattern nor enough explicit behavior and interfaces to implement it
 - invented code — a plausible abstract illustration written to satisfy the line above
 - references to types, functions, or methods defined in no task
 
-**Provenance.** Open every cited file and confirm the pattern. Existing examples are real inspected code, preferably referenced rather than pasted. New code is labeled proposed implementation of the stated contract; never invent illustrative examples just to fill a code block. Explain the invariant and applicability of each pattern. Workers may adapt mechanics inside the approved contract, but must escalate a mismatch, new interface, or behavior change instead of improvising. A reference does not substitute for concrete error cases and expected results.
+**Provenance.** Open every cited file and confirm the pattern. Existing examples are real inspected code, preferably referenced rather than pasted. New code is labeled proposed implementation of the stated contract; never invent illustrative examples just to fill a code block. Explain the invariant and applicability of each pattern. Workers may adapt mechanics inside the approved contract, but must escalate a mismatch, new interface, or behavior change instead of improvising. A reference does not substitute for concrete error cases and expected results where the design names them.
 
 **Done when** none of the above appear anywhere in the plan, and every code block is either code the task creates or a citation whose file and line range you opened and confirmed.
 

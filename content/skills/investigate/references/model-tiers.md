@@ -6,7 +6,7 @@ Choose **role and tier independently** for every dispatch. Minimize repeated con
 |---|---|---|---|
 | `fast` | Haiku | Luna | Bounded searches, evidence collection, exact mechanical edits |
 | `mid` | Sonnet | Sol | General implementation and repair within a decided contract |
-| `frontier` | Opus | Sol | Diagnosis, design, plan review, group/general review, final `/pr-review` and its serious-finding decisions |
+| `frontier` | Opus | Sol | Diagnosis, design, plan review, general review, final `/pr-review` and its serious-finding decisions |
 
 ## Resolve once per run
 
@@ -45,7 +45,6 @@ Frontend briefs must include the resolved installed `design/SKILL.md` path as re
 - **Never paste plan text or a prior task's summary into a brief.** Point at the artifact. Pasted context is stale the moment it is pasted, and the subagent cannot tell your paraphrase from the source.
 - **Cap the reply, not the work.** Successful workers return status, report path, and one verification line. Reviewers write findings to their assigned report path and return `no findings` plus that path when clean; otherwise counts, severity, and path. Do not repeat reports in chat or create a dispatch timeline.
 - **Know the expected return and the fallback before dispatching.** Name what the subagent must hand back and what you will do if it hands back nothing. A dispatch whose failure mode is undefined turns an empty result into a silent gap.
-- **Give every dispatch an off-channel proof of life.** Workers create their report at startup and retain verification evidence there. A silent reply is not proof that work stopped: inspect the report and host status before retrying; never duplicate a live worker. Read completed-but-lost reports; retry a confirmed failed dispatch once, then report failure.
 
 For each cited pattern, explain the invariant and assumptions that make it applicable. Examples must be inspected code or labeled proposed new code, never illustrative placeholders. Contracts govern; examples do not mandate line-for-line copying. If the pattern does not fit, escalate rather than invent a substitute.
 

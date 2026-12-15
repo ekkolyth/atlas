@@ -20,8 +20,8 @@ Behavioral changes need meaningful acceptance cases and use red/green when it
 helps establish the change. A bug fix reproduces the real defect at a seam that
 preserves the triggering interaction, then verifies the original scenario after
 the fix. If an environment or adequate seam is unavailable, record the exact
-limit in your report; absence is not a waiver. A dev server is never the
-alternative — don't ask to boot one.
+limit in your report; absence is not a waiver. Boot the app only through the
+dev-stack commands; with none mapped, record the limit.
 
 Mechanical, formatting, and content-only work uses the relevant existing
 reference, lint, type, build, or focused checks. Do not manufacture a behavioral
@@ -32,10 +32,10 @@ invalidates it.
 
 ## Workspace / dependency changes
 
-When the change touches `package.json`, lockfiles, workspace layout, tsconfig paths, build config, env loading, or anything else that affects how the dev environment boots — the environment has to actually boot, and the user does that.
+When the change touches `package.json`, lockfiles, workspace layout, tsconfig paths, build config, env loading, or anything else that affects how the dev environment boots — the environment has to actually boot: run the dev-stack `up`, and with no `up` mapped, the user boots it.
 
-- Never start the dev environment yourself and never ask to (`general-behavior` → FORBIDDEN Commands).
-- Typecheck + build + tests passing is NOT verification for environment changes. They run in different contexts than the dev server, so don't call the change verified — say in one line that the boot is unchecked.
+- Boot it only through the dev-stack commands (`general-behavior` → Running the app and its services).
+- Typecheck + build + tests passing is NOT verification for environment changes. They run in different contexts than the dev server, so unless `up` ran and succeeded, don't call the change verified — say in one line that the boot is unchecked.
 
 ## Lockfile changes
 
