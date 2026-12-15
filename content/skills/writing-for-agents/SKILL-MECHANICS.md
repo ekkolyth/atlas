@@ -24,11 +24,6 @@ Split off a model-invoked skill when a distinct leading word you actually use in
 
 When user-invoked skills multiply past what you can remember, one user-invoked **router skill** names the others and when to reach for each. It can only hint, never fire them.
 
-## Surface fences
-
-Some skills also ship as web prompts (`web: true`, or a sibling `SKILL.web.md`). Where a section is only actionable with a checkout — build commands a web reader cannot run — wrap it in `<!-- repo-only -->` … `<!-- /repo-only -->` rather than forking the skill. Readers in a repo see the section and never the marker; the prompt build drops the block. Fence only what the other surface cannot act on; a genuine difference in behaviour earns a separate variant.
-
-<!-- repo-only -->
 ## Shipping an edit
 
 Skills are authored in the repo holding the skill **source** and compiled to a build output, which is what agents load. Every write or edit ends in the source repo with:
@@ -42,4 +37,3 @@ That rebuilds the output into `packages/atlas/dist/` and nothing else.
 The build no longer maintains any checkout. `ekko cfg agents` installs skills and sub-agents under `~`, and `ekko cfg atlas` installs rules into a repo, both from the newest `atlas-*` release.
 
 Other repos receive the release snapshot through those commands, so an edit reaches them only after an `atlas-*` release is published and the command runs there.
-<!-- /repo-only -->

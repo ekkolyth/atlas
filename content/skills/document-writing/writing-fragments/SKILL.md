@@ -1,7 +1,6 @@
 ---
 name: writing-fragments
 description: "[atlas] use when the user wants to ideate — mine fragments of raw writing material before imposing structure"
-web: true
 ---
 
 <what-to-do>

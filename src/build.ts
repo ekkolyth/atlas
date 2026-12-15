@@ -12,7 +12,6 @@ import { dirname, join, relative } from 'node:path'
 import { agentToCodexToml } from './lib/agent-to-codex-toml'
 import { agentToOpencodeMd } from './lib/agent-to-opencode-md'
 import { buildOpencodeCommands } from './lib/build-opencode-commands'
-import { buildPrompts } from './lib/build-prompts'
 import { emitClaude } from './lib/emit-claude'
 import { emitCopilot } from './lib/emit-copilot'
 import { emitCursor } from './lib/emit-cursor'
@@ -27,7 +26,6 @@ import {
     contentRoot,
     distRoot,
     opencodeCommandsRoot,
-    promptsRoot,
     skillsRoot,
 } from './paths'
 
@@ -243,11 +241,6 @@ async function main(): Promise<void> {
         outDir: skillsRoot,
     })
 
-    const prompts = buildPrompts({
-        contentDir: join(contentRoot, 'skills'),
-        outDir: promptsRoot,
-    })
-
     // opencode's `/name` palette gets one thin command wrapper per skill in
     // the same set buildSkills already flattens for it.
     const opencodeCommands = buildOpencodeCommands({
@@ -280,7 +273,7 @@ async function main(): Promise<void> {
     }
 
     console.log(
-        `built ${rules.length} rules, ${skills.copied} skills, ${agents.copied} agents, ${prompts.emitted} prompts, ` +
+        `built ${rules.length} rules, ${skills.copied} skills, ${agents.copied} agents, ` +
             `${opencodeCommands.emitted} opencode commands ` +
             `(${codexAgents.converted} → codex TOML, ${opencodeAgents.converted} → opencode MD, ` +
             `${opencodeAgents.skipped} non-agents skipped, ${malformed.length} malformed, ` +

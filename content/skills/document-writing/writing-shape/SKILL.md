@@ -1,7 +1,6 @@
 ---
 name: writing-shape
 description: "[atlas] use when shaping a file of notes or a rough draft into a publishable article through a conversational session"
-web: true
 ---
 
 <what-to-do>

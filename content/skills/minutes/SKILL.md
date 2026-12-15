@@ -1,7 +1,6 @@
 ---
 name: minutes
 description: "[atlas] use when the user pastes a meeting transcript and wants decisions, actions, and risks written up"
-web: true
 ---
 
 # Minutes

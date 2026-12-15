@@ -1,7 +1,6 @@
 ---
 name: writing-for-agents
 description: "[atlas] use when writing or editing anything an agent reads — a skill, a rule, AGENTS.md or CLAUDE.md, a doc behind a pointer"
-web: true
 ---
 
 Reference for writing any document an agent consumes: a skill, a rule, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not. A document exists to wrangle determinism out of a stochastic system. **Predictability** — the agent taking the same _process_ every run, not producing the same output — is the root virtue; every lever below serves it.

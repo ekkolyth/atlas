@@ -1,7 +1,6 @@
 ---
 name: writing-beats
 description: "[atlas] use when assembling raw writing material into an article beat by beat, narrative-first, choose-your-own-adventure style"
-web: true
 ---
 
 <what-to-do>

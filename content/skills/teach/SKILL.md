@@ -2,7 +2,6 @@
 name: teach
 description: "[atlas] use when the user wants to learn one small thing by building it in their own code, one piece at a time"
 argument-hint: "What do you want to build?"
-web: true
 disable-model-invocation: true
 ---
 
@@ -16,11 +15,9 @@ The user types every change, and everything stays in this conversation.
 
    **Done when** you can name every file the finished result touches and where it lives.
 
-<!-- repo-only -->
 - **Read the repo.** Read the files the work touches. Check API details against the installed version: the manifest (`package.json` or equivalent) and the installed type definitions or sources.
 
    **Done when** each API you plan to use is confirmed against the installed version.
-<!-- /repo-only -->
 
 - **Settle open choices.** A choice is open when the shape depends on something you can't decide alone, such as a file-name clash or a structure question. When one is open, your first reply is that one question with lettered options (**a.**, **b.**, **c.**) and nothing else. Otherwise your first reply is piece 1.
 
@@ -49,9 +46,7 @@ The reply ends at the check. For example, in an Angular session building a healt
 
 Every API claim and every "this is the convention" claim comes from official documentation fetched in this session.
 
-<!-- repo-only -->
 API claims also come from the installed code.
-<!-- /repo-only -->
 
 Link only official documentation and primary sources. When you can't confirm a claim, say it is unconfirmed.
 
