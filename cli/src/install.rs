@@ -1,9 +1,10 @@
 use crate::config::{self, AtlasConfig};
 use crate::global::{self, GlobalFailure, GlobalReport};
 use crate::home;
-use crate::release::{self, agent_style, HarnessFlags};
+use crate::release::{self, HarnessFlags};
 use crate::releases::Releases;
 use crate::swap::Agent;
+use crate::theme;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -29,7 +30,7 @@ fn run_with_home(args: &AgentsArgs, releases: &Releases, home: &Path) -> Result<
         agents => agents,
     };
     if agents.is_empty() {
-        println!("nothing selected");
+        println!("{}", theme::muted().apply_to("nothing selected"));
         return Ok(());
     }
 
@@ -133,10 +134,13 @@ fn report_lines(tag: &str, agents: &[Agent], report: &GlobalReport) -> Vec<Strin
         .map(|agent| format!("[{}]", agent.name()))
         .collect();
     let width = labels.iter().map(String::len).max().unwrap_or(0);
-    let dim = console::Style::new().dim();
-    let mut lines = vec![format!("installed {}", console::style(tag).green().bold())];
+    let mut lines = vec![format!(
+        "{} {}",
+        theme::success().apply_to("installed"),
+        theme::accent().bold().apply_to(tag)
+    )];
     for (agent, label) in agents.iter().zip(&labels) {
-        let styled = agent_style(*agent).apply_to(label);
+        let styled = theme::agent(*agent).apply_to(label);
         let destinations = global::labels(*agent);
         if destinations.is_empty() {
             lines.push(format!("  {styled}"));
@@ -145,18 +149,18 @@ fn report_lines(tag: &str, agents: &[Agent], report: &GlobalReport) -> Vec<Strin
         let padding = " ".repeat(width - label.len());
         lines.push(format!(
             "  {styled}{padding}   {}",
-            dim.apply_to(destinations.join("  "))
+            theme::muted().apply_to(destinations.join("  "))
         ));
     }
     let indent = " ".repeat(2 + width + 3);
     for path in &report.removed {
         lines.push(format!(
             "{indent}{}",
-            dim.apply_to(format!("removed {path} (retired)"))
+            theme::muted().apply_to(format!("removed {path} (retired)"))
         ));
     }
     for warning in &report.warnings {
-        lines.push(format!("{indent}{}", dim.apply_to(warning)));
+        lines.push(format!("{indent}{}", theme::warning().apply_to(warning)));
     }
     lines
 }

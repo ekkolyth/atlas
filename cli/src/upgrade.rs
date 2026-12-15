@@ -1,4 +1,5 @@
 use crate::releases::{Releases, REPO};
+use crate::theme;
 use sha2::{Digest, Sha256};
 use std::path::Path;
 
@@ -13,7 +14,10 @@ fn run_with_target(releases: &Releases, target: &Path) -> Result<(), String> {
 
     let installed = installed_tag();
     if installed == latest {
-        println!("already up to date ({latest})");
+        println!(
+            "{}",
+            theme::success().apply_to(format!("already up to date ({latest})"))
+        );
         return Ok(());
     }
 
@@ -30,7 +34,12 @@ fn run_with_target(releases: &Releases, target: &Path) -> Result<(), String> {
     let _ = std::fs::remove_dir_all(&download_dir);
     result?;
 
-    println!("{installed} → {latest} (from {REPO})");
+    println!(
+        "{} → {} {}",
+        theme::muted().apply_to(&installed),
+        theme::accent().bold().apply_to(&latest),
+        theme::muted().apply_to(format!("(from {REPO})"))
+    );
     Ok(())
 }
 
