@@ -1,5 +1,16 @@
 # @ekkolyth/atlas
 
+## 0.2.0
+
+### Minor Changes
+
+- 17744e0: `atlas init` is replaced by `atlas sync`, which records the repo's release and harnesses in `.atlas.config.json`
+
+### Patch Changes
+
+- c3dc61b: The atlas CLI colors its output consistently: a teal accent for prompts, versions, and help headers, green for success, yellow for warnings, red for the error prefix, and a colored agent picker that keeps its `> [x]` layout
+- 39c475d: `atlas install`, `atlas init`, and `atlas upgrade` download releases over HTTPS from GitHub directly, so they no longer need the gh CLI installed or signed in
+
 ## 0.1.5
 
 ### Patch Changes
