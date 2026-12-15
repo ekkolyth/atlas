@@ -1,19 +1,15 @@
-use crate::gh::{Gh, REPO};
+use crate::releases::{Releases, REPO};
 use sha2::{Digest, Sha256};
 use std::path::Path;
 
-pub fn run(gh: &Gh) -> Result<(), String> {
+pub fn run(releases: &Releases) -> Result<(), String> {
     let exe = std::env::current_exe()
         .map_err(|error| format!("failed to locate the running binary: {error}"))?;
-    run_with_target(gh, &exe)
+    run_with_target(releases, &exe)
 }
 
-fn run_with_target(gh: &Gh, target: &Path) -> Result<(), String> {
-    gh.ensure_ready()?;
-
-    let tags = gh.release_tags()?;
-    let latest = latest_tag(&tags, "v")
-        .ok_or("no v* release found on ekkolyth/atlas — cut one with the release workflow")?;
+fn run_with_target(releases: &Releases, target: &Path) -> Result<(), String> {
+    let latest = releases.latest_tag()?;
 
     let installed = installed_tag();
     if installed == latest {
@@ -30,7 +26,7 @@ fn run_with_target(gh: &Gh, target: &Path) -> Result<(), String> {
     std::fs::create_dir(&download_dir)
         .map_err(|error| format!("failed to create download directory: {error}"))?;
 
-    let result = download_verify_swap(gh, latest, asset, &download_dir, target);
+    let result = download_verify_swap(releases, &latest, asset, &download_dir, target);
     let _ = std::fs::remove_dir_all(&download_dir);
     result?;
 
@@ -39,14 +35,14 @@ fn run_with_target(gh: &Gh, target: &Path) -> Result<(), String> {
 }
 
 fn download_verify_swap(
-    gh: &Gh,
+    releases: &Releases,
     tag: &str,
     asset: &str,
     download_dir: &Path,
     target: &Path,
 ) -> Result<(), String> {
-    gh.download_release(tag, asset, download_dir)?;
-    gh.download_release(tag, "checksums.txt", download_dir)?;
+    releases.download_release(tag, asset, download_dir)?;
+    releases.download_release(tag, "checksums.txt", download_dir)?;
 
     let data = std::fs::read(download_dir.join(asset))
         .map_err(|error| format!("failed to read downloaded binary: {error}"))?;
@@ -69,13 +65,6 @@ fn download_verify_swap(
 // release.yml tags each release with the Cargo version it built
 fn installed_tag() -> String {
     format!("v{}", env!("CARGO_PKG_VERSION"))
-}
-
-pub fn latest_tag<'a>(tags: &'a [String], prefix: &str) -> Option<&'a str> {
-    // releases list is newest-first, so the first matching tag is the latest
-    tags.iter()
-        .map(String::as_str)
-        .find(|tag| tag.starts_with(prefix))
 }
 
 pub fn verify_checksum(checksums: &str, asset: &str, data: &[u8]) -> Result<(), String> {
@@ -114,7 +103,9 @@ pub fn asset_name() -> Result<&'static str, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{latest_tag, verify_checksum};
+    use super::verify_checksum;
+    use crate::releases::Releases;
+    use crate::test_server::serve;
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -125,70 +116,32 @@ mod tests {
     fn fixture_dir() -> PathBuf {
         let counter = FIXTURE_COUNTER.fetch_add(1, Ordering::Relaxed);
         let fixture = std::env::temp_dir().join(format!(
-            "ekko-cli-update-test-{}-{counter}",
+            "atlas-update-test-{}-{counter}",
             std::process::id()
         ));
         std::fs::create_dir(&fixture).unwrap();
         fixture
     }
 
-    #[cfg(unix)]
-    fn write_shim(dir: &std::path::Path, body: &str) -> PathBuf {
-        use std::os::unix::fs::PermissionsExt;
-        let path = dir.join("gh");
-        std::fs::write(&path, format!("#!/bin/sh\n{body}")).unwrap();
-        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
-        path
-    }
-
     #[test]
-    #[cfg(unix)]
     fn update_swaps_the_target_after_verification() {
         let fixture = fixture_dir();
-
-        // fixtures the fake gh will "download"
-        let fixtures = fixture.join("fixtures");
-        std::fs::create_dir(&fixtures).unwrap();
+        let assets = fixture.join("assets");
+        std::fs::create_dir(&assets).unwrap();
         let asset = super::asset_name().unwrap();
-        std::fs::write(fixtures.join(asset), "abc").unwrap();
+        std::fs::write(assets.join(asset), "abc").unwrap();
         std::fs::write(
-            fixtures.join("checksums.txt"),
-            format!("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  {asset}\n"),
+            assets.join("checksums.txt"),
+            format!("{ABC_SHA256}  {asset}\n"),
         )
         .unwrap();
+        let releases = Releases::at(&serve(assets, Some("v2099.0.0")));
 
-        // fake gh: answers release_tags with one v tag; copies fixtures on
-        // download, and fails any download not aimed at ekkolyth/atlas
-        let shim = write_shim(
-            &fixture,
-            r#"if [ "$1" = "api" ]; then echo "v2099.0.0"; exit 0; fi
-if [ "$1" = "release" ]; then
-    case "$*" in *"--repo ekkolyth/atlas"*) ;; *) exit 1 ;; esac
-    dir=""; pattern=""
-    while [ $# -gt 0 ]; do
-        case "$1" in
-            --dir) dir="$2"; shift 2 ;;
-            --pattern) pattern="$2"; shift 2 ;;
-            *) shift ;;
-        esac
-    done
-    cp "$ATLAS_TEST_FIXTURES/$pattern" "$dir/"
-    exit 0
-fi
-exit 0"#,
-        );
-
-        let target = fixture.join("ekko");
+        let target = fixture.join("atlas");
         std::fs::write(&target, "old binary").unwrap();
-
-        let gh = crate::gh::Gh::with_program_and_env(
-            shim,
-            vec![("ATLAS_TEST_FIXTURES".into(), fixtures.display().to_string())],
-        );
-        super::run_with_target(&gh, &target).unwrap();
+        super::run_with_target(&releases, &target).unwrap();
 
         assert_eq!(std::fs::read_to_string(&target).unwrap(), "abc");
-        // temp download dir cleaned up
         let leftovers: Vec<_> = std::fs::read_dir(&fixture)
             .unwrap()
             .filter_map(|entry| {
@@ -201,62 +154,47 @@ exit 0"#,
     }
 
     #[test]
-    #[cfg(unix)]
     fn update_leaves_the_target_alone_when_the_latest_tag_is_this_version() {
         let fixture = fixture_dir();
-
-        // fake gh: the newest v tag is this build's own; any download fails
+        let assets = fixture.join("assets");
+        std::fs::create_dir(&assets).unwrap();
         let tag = format!("v{}", env!("CARGO_PKG_VERSION"));
-        let shim = write_shim(
-            &fixture,
-            &format!(
-                r#"if [ "$1" = "api" ]; then echo "{tag}"; exit 0; fi
-if [ "$1" = "release" ]; then exit 1; fi
-exit 0"#
-            ),
-        );
+        let releases = Releases::at(&serve(assets, Some(&tag)));
 
-        let target = fixture.join("ekko");
+        let target = fixture.join("atlas");
         std::fs::write(&target, "current binary").unwrap();
-
-        let gh = crate::gh::Gh::with_program_and_env(shim, Vec::new());
-        super::run_with_target(&gh, &target).unwrap();
+        super::run_with_target(&releases, &target).unwrap();
 
         assert_eq!(std::fs::read_to_string(&target).unwrap(), "current binary");
         std::fs::remove_dir_all(fixture).unwrap();
     }
 
     #[test]
-    fn latest_tag_selects_only_its_own_prefix() {
-        let tags: Vec<String> = [
-            "extension-20260812-161630",
-            "dvcfg-20260814-100000",
-            "cli-20260813-090000",
-            "extension-20260810-174824",
-            "dvcfg-20260801-000000",
-            "cli-20260801-000000",
-        ]
-        .map(String::from)
-        .to_vec();
+    fn update_keeps_the_target_when_the_checksum_does_not_match() {
+        let fixture = fixture_dir();
+        let assets = fixture.join("assets");
+        std::fs::create_dir(&assets).unwrap();
+        let asset = super::asset_name().unwrap();
+        std::fs::write(assets.join(asset), "tampered").unwrap();
+        std::fs::write(
+            assets.join("checksums.txt"),
+            format!("{ABC_SHA256}  {asset}\n"),
+        )
+        .unwrap();
+        let releases = Releases::at(&serve(assets, Some("v2099.0.0")));
 
-        assert_eq!(latest_tag(&tags, "cli-"), Some("cli-20260813-090000"));
-        assert_eq!(latest_tag(&tags, "dvcfg-"), Some("dvcfg-20260814-100000"));
-        assert_eq!(
-            latest_tag(&tags, "extension-"),
-            Some("extension-20260812-161630")
-        );
+        let target = fixture.join("atlas");
+        std::fs::write(&target, "old binary").unwrap();
+        let error = super::run_with_target(&releases, &target).unwrap_err();
+
+        assert!(error.contains("checksum mismatch"), "{error}");
+        assert_eq!(std::fs::read_to_string(&target).unwrap(), "old binary");
+        std::fs::remove_dir_all(fixture).unwrap();
     }
 
     #[test]
     fn asset_name_is_an_atlas_binary() {
         assert!(super::asset_name().unwrap().starts_with("atlas-"));
-    }
-
-    #[test]
-    fn latest_tag_is_none_without_a_match() {
-        let tags = vec!["extension-20260812-161630".to_string()];
-        assert_eq!(latest_tag(&tags, "cli-"), None);
-        assert_eq!(latest_tag(&[], "dvcfg-"), None);
     }
 
     #[test]

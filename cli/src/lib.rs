@@ -2,14 +2,18 @@ use clap::{Parser, Subcommand};
 
 mod atomic;
 mod config;
-mod gh;
 mod global;
 pub mod home;
 mod init;
 mod install;
 mod release;
+mod releases;
 mod swap;
 mod upgrade;
+
+#[cfg(test)]
+#[path = "../tests/support/server.rs"]
+mod test_server;
 
 #[derive(Parser)]
 #[command(name = "atlas", version, about = "Atlas CLI")]
@@ -30,11 +34,11 @@ enum Commands {
 
 pub fn run_cli() {
     let cli = Cli::parse();
-    let gh = gh::Gh::new();
+    let releases = releases::Releases::new();
     let result = match cli.command {
-        Commands::Install(args) => install::run(&args, &gh),
-        Commands::Init(args) => init::run(&args, &gh),
-        Commands::Upgrade => upgrade::run(&gh),
+        Commands::Install(args) => install::run(&args, &releases),
+        Commands::Init(args) => init::run(&args, &releases),
+        Commands::Upgrade => upgrade::run(&releases),
     };
     if let Err(error) = result {
         eprintln!("atlas: {error}");
