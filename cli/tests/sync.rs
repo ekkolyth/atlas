@@ -13,27 +13,32 @@ struct Releases {
 }
 
 fn serve_releases(fixture: &Path) -> Releases {
-    let bundle = fixture.join("bundle");
     let assets = fixture.join("assets");
-    fs::create_dir_all(bundle.join("rules")).unwrap();
     fs::create_dir(&assets).unwrap();
-    fs::write(bundle.join("rules/general.md"), "installed rule").unwrap();
-    let archive = assets.join("claude.tar.gz");
-    assert!(Command::new("tar")
-        .arg("-czf")
-        .arg(&archive)
-        .arg("-C")
-        .arg(&bundle)
-        .arg("rules")
-        .status()
-        .unwrap()
-        .success());
-    let hash = format!("{:x}", Sha256::digest(fs::read(&archive).unwrap()));
-    fs::write(
-        assets.join("checksums.txt"),
-        format!("{hash}  claude.tar.gz\n"),
-    )
-    .unwrap();
+    let claude = fixture.join("bundle");
+    fs::create_dir_all(claude.join("rules")).unwrap();
+    fs::write(claude.join("rules/general.md"), "installed rule").unwrap();
+    // zed nests its rules under the router, as the release bundles do
+    let zed = fixture.join("zed-bundle");
+    fs::create_dir_all(zed.join("rules/rules")).unwrap();
+    fs::write(zed.join("rules/AGENTS.md"), "router").unwrap();
+    fs::write(zed.join("rules/rules/general.md"), "installed rule").unwrap();
+    let mut checksums = String::new();
+    for (name, bundle) in [("claude", &claude), ("zed", &zed)] {
+        let archive = assets.join(format!("{name}.tar.gz"));
+        assert!(Command::new("tar")
+            .arg("-czf")
+            .arg(&archive)
+            .arg("-C")
+            .arg(bundle)
+            .arg("rules")
+            .status()
+            .unwrap()
+            .success());
+        let hash = format!("{:x}", Sha256::digest(fs::read(&archive).unwrap()));
+        checksums.push_str(&format!("{hash}  {name}.tar.gz\n"));
+    }
+    fs::write(assets.join("checksums.txt"), checksums).unwrap();
     let server = server::serve(assets.clone(), Some("v2099.0.0"));
     Releases { server }
 }
@@ -211,6 +216,46 @@ fn sync_without_flags_installs_when_the_record_is_current_but_rules_are_missing(
         fs::read_to_string(target.join(".claude/rules/general.md")).unwrap(),
         "installed rule"
     );
+    fs::remove_dir_all(fixture).unwrap();
+}
+
+#[test]
+fn sync_without_flags_installs_when_only_the_committed_local_layer_is_present() {
+    let fixture = fixture_dir("ekko-cfg-fresh-clone-local");
+    let releases = serve_releases(&fixture);
+    let home = fixture.join("home");
+    for (flag, installed_rule) in [
+        ("--zed", ".agents/rules/general.md"),
+        ("--claude", ".claude/rules/general.md"),
+    ] {
+        let target = fixture.join(&flag[2..]);
+        fs::create_dir(&target).unwrap();
+        assert!(
+            run_atlas_with(&["sync", flag], &releases, &target, Some(&home))
+                .status
+                .success()
+        );
+        fs::remove_file(target.join(installed_rule)).unwrap();
+        let local = Path::new(installed_rule).parent().unwrap().join("local");
+        fs::create_dir_all(target.join(&local)).unwrap();
+        fs::write(target.join(local.join("mine.md")), "committed").unwrap();
+
+        let output = run_atlas_with(&["sync"], &releases, &target, Some(&home));
+
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert!(
+            !String::from_utf8_lossy(&output.stdout).contains("already up to date"),
+            "{flag}"
+        );
+        assert_eq!(
+            fs::read_to_string(target.join(installed_rule)).unwrap(),
+            "installed rule"
+        );
+    }
     fs::remove_dir_all(fixture).unwrap();
 }
 
