@@ -35,10 +35,28 @@ pub fn load<T: Config>(dir: &Path) -> Result<Option<T>, String> {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(error) => return Err(format!("failed to read {}/{FILE_NAME}: {error}", T::DIR)),
     };
-    let config: T = serde_json::from_str(&contents)
-        .map_err(|error| format!("failed to parse {}/{FILE_NAME}: {error}", T::DIR))?;
+    let config: T = serde_json::from_str(&contents).map_err(|error| {
+        format!(
+            "failed to parse {}/{FILE_NAME}: {}",
+            T::DIR,
+            escape_control_characters(&error.to_string())
+        )
+    })?;
     config.validate()?;
     Ok(Some(config))
+}
+
+// parse errors echo key names from the file, which may carry terminal escapes
+fn escape_control_characters(text: &str) -> String {
+    text.chars()
+        .map(|character| {
+            if character.is_control() {
+                character.escape_default().to_string()
+            } else {
+                character.to_string()
+            }
+        })
+        .collect()
 }
 
 pub fn save<T: Config>(dir: &Path, config: &T) -> Result<(), String> {
@@ -106,6 +124,12 @@ impl Config for RepoConfig {
     fn validate(&self) -> Result<(), String> {
         if self.harnesses.is_empty() {
             return Err(format!("invalid {}/{FILE_NAME}: no harnesses", Self::DIR));
+        }
+        if self.release.chars().any(char::is_control) {
+            return Err(format!(
+                "invalid {}/{FILE_NAME}: release contains control characters",
+                Self::DIR
+            ));
         }
         if let Some(name) = self
             .harnesses
@@ -365,6 +389,44 @@ mod tests {
 
         assert!(error.contains("./.atlas.config.json"), "{error}");
         assert!(!error.contains(&dir.display().to_string()), "{error}");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn repo_load_rejects_a_release_with_control_characters() {
+        let dir = fixture_dir();
+        std::fs::write(
+            dir.join(FILE_NAME),
+            r#"{"release":"v1\u001b[2K","harnesses":["claude"]}"#,
+        )
+        .unwrap();
+
+        let error = load::<RepoConfig>(&dir).unwrap_err();
+
+        assert_eq!(
+            error,
+            "invalid ./.atlas.config.json: release contains control characters"
+        );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn load_escapes_control_characters_in_parse_errors() {
+        let dir = fixture_dir();
+        std::fs::write(
+            dir.join(FILE_NAME),
+            r#"{"release":"x","harnesses":["claude"],"\u001b[2Kevil":1}"#,
+        )
+        .unwrap();
+
+        let error = load::<RepoConfig>(&dir).unwrap_err();
+
+        assert!(
+            error.starts_with("failed to parse ./.atlas.config.json"),
+            "{error}"
+        );
+        assert!(!error.contains('\u{1b}'), "{error:?}");
+        assert!(error.contains("\\u{1b}"), "{error:?}");
         std::fs::remove_dir_all(dir).unwrap();
     }
 }
