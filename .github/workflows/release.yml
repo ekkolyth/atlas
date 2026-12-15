@@ -1,0 +1,268 @@
+name: Release
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+# "Latest release" is resolved as the first v* tag in GitHub's newest-first
+# /releases list, which orders by creation time, not by version. Overlapping
+# runs could create releases out of version order. Serialize; never drop a
+# queued release.
+concurrency:
+    group: release
+    cancel-in-progress: false
+
+permissions:
+    contents: read
+
+jobs:
+    # Pending changesets are versioned here, after the merge, and committed
+    # straight to main by the bot. The push it makes starts another run of
+    # this workflow, which finds nothing to version and the tag already cut.
+    version:
+        # A manual run from another branch would otherwise version and push
+        # that branch's commits to main.
+        if: github.ref == 'refs/heads/main'
+        runs-on: [self-hosted, lab]
+        permissions:
+            contents: write
+        steps:
+            # Minted before checkout so the checkout persists the app token and
+            # the version commit pushed to main below is authored by the bot.
+            - uses: actions/create-github-app-token@v2
+              id: app-token
+              with:
+                  app-id: ${{ vars.EKKOLYTH_BOT_APP_ID }}
+                  private-key: ${{ secrets.EKKOLYTH_BOT_PRIVATE_KEY }}
+
+            - uses: actions/checkout@v7
+              with:
+                  ref: main
+                  fetch-depth: 0
+                  token: ${{ steps.app-token.outputs.token }}
+
+            # The lab runners share $HOME with whatever else they are running.
+            - name: Scope caches to this runner
+              run: |
+                  base="$HOME/.cache/ci/$RUNNER_NAME"
+                  mkdir -p "$base/bun"
+                  echo "BUN_INSTALL_CACHE_DIR=$base/bun" >> "$GITHUB_ENV"
+
+            - uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version-file: package.json
+
+            - run: bun install --no-save
+
+            # The noreply email has to carry the bot's numeric user id or GitHub
+            # won't link the commit to the app's profile and avatar. Read over
+            # the API rather than through gh: the lab runners are self-hosted,
+            # so gh isn't preinstalled the way it is on GitHub-hosted ones.
+            - name: Version on main
+              env:
+                  GH_TOKEN: ${{ steps.app-token.outputs.token }}
+                  APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+              run: |
+                  user_id=$(curl -fsS \
+                      -H "Authorization: Bearer $GH_TOKEN" \
+                      -H "Accept: application/vnd.github+json" \
+                      "https://api.github.com/users/${APP_SLUG}%5Bbot%5D" |
+                      sed -n 's/.*"id": *\([0-9][0-9]*\).*/\1/p' | head -1)
+                  if [ -z "$user_id" ]; then
+                      echo "could not resolve ${APP_SLUG}[bot] user id" >&2
+                      exit 1
+                  fi
+                  export RELEASE_BOT_NAME="${APP_SLUG}[bot]"
+                  export RELEASE_BOT_EMAIL="$user_id+${APP_SLUG}[bot]@users.noreply.github.com"
+                  bash scripts/version-on-main.sh
+
+    # Reads the tip of main after the version push; a version that already has
+    # its tag releases nothing.
+    prep:
+        needs: version
+        runs-on: [self-hosted, lab]
+        outputs:
+            version: ${{ steps.version.outputs.version }}
+            tag: ${{ steps.version.outputs.tag }}
+            release: ${{ steps.version.outputs.release }}
+            sha: ${{ steps.version.outputs.sha }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: main
+            - id: version
+              run: |
+                  cargo_version=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' cli/Cargo.toml | head -n 1)
+                  package_version=$(sed -n 's/^ *"version": "\([^"]*\)".*/\1/p' package.json | head -n 1)
+                  if [ "$cargo_version" != "$package_version" ]; then
+                      echo "cli/Cargo.toml is $cargo_version but package.json is $package_version; run bun scripts/sync-cargo-version.ts" >&2
+                      exit 1
+                  fi
+                  tag="v$package_version"
+                  echo "version=$package_version" >>"$GITHUB_OUTPUT"
+                  echo "tag=$tag" >>"$GITHUB_OUTPUT"
+                  echo "sha=$(git rev-parse HEAD)" >>"$GITHUB_OUTPUT"
+                  # 2 is "no such tag"; anything else is a failed lookup, which
+                  # must not read as an unreleased version
+                  status=0
+                  git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null || status=$?
+                  case $status in
+                      0) echo "$tag is already released"; echo "release=false" >>"$GITHUB_OUTPUT" ;;
+                      2) echo "release=true" >>"$GITHUB_OUTPUT" ;;
+                      *) exit "$status" ;;
+                  esac
+
+    content:
+        needs: prep
+        if: needs.prep.outputs.release == 'true'
+        runs-on: [self-hosted, lab]
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ needs.prep.outputs.sha }}
+            - name: Scope caches to this runner
+              run: |
+                  base="$HOME/.cache/ci/$RUNNER_NAME"
+                  mkdir -p "$base/bun"
+                  echo "BUN_INSTALL_CACHE_DIR=$base/bun" >> "$GITHUB_ENV"
+            - uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version-file: package.json
+            - run: bun install --no-save
+            - run: bun run build
+            - name: Build tarballs
+              run: |
+                  bun run src/tarball.ts \
+                      --out /tmp/atlas-assets \
+                      --agents claude,cursor,opencode,codex,copilot,zed
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: content
+                  path: /tmp/atlas-assets
+
+    build-macos:
+        needs: prep
+        if: needs.prep.outputs.release == 'true'
+        runs-on: [self-hosted, lab]
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ needs.prep.outputs.sha }}
+            # build-macos and build-linux both start the moment prep finishes,
+            # on two lab runners that share one $HOME — so they race each other
+            # over ~/.cargo and ~/.rustup. Must precede the toolchain step,
+            # which installs rustup into CARGO_HOME and the toolchain into
+            # RUSTUP_HOME.
+            - name: Scope cargo and rustup homes to this runner
+              run: |
+                  base="$HOME/.cache/ci/$RUNNER_NAME"
+                  mkdir -p "$base/cargo" "$base/rustup"
+                  echo "CARGO_HOME=$base/cargo" >> "$GITHUB_ENV"
+                  echo "RUSTUP_HOME=$base/rustup" >> "$GITHUB_ENV"
+            - uses: dtolnay/rust-toolchain@stable
+              with:
+                  targets: aarch64-apple-darwin
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  workspaces: cli
+            - name: Install cargo-zigbuild
+              run: |
+                  python3 -m venv /tmp/zigvenv
+                  /tmp/zigvenv/bin/pip install --quiet cargo-zigbuild==0.23.0 ziglang==0.16.0
+                  echo "/tmp/zigvenv/bin" >> "$GITHUB_PATH"
+            - name: Build
+              run: cargo zigbuild --release --target aarch64-apple-darwin
+              working-directory: cli
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: atlas-aarch64-apple-darwin
+                  path: cli/target/aarch64-apple-darwin/release/atlas
+
+    build-linux:
+        needs: prep
+        if: needs.prep.outputs.release == 'true'
+        runs-on: [self-hosted, lab]
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ needs.prep.outputs.sha }}
+            # See build-macos: same shared-$HOME race over ~/.cargo and
+            # ~/.rustup, same ordering requirement against the toolchain step.
+            - name: Scope cargo and rustup homes to this runner
+              run: |
+                  base="$HOME/.cache/ci/$RUNNER_NAME"
+                  mkdir -p "$base/cargo" "$base/rustup"
+                  echo "CARGO_HOME=$base/cargo" >> "$GITHUB_ENV"
+                  echo "RUSTUP_HOME=$base/rustup" >> "$GITHUB_ENV"
+            - uses: dtolnay/rust-toolchain@stable
+              with:
+                  targets: x86_64-unknown-linux-musl
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  workspaces: cli
+            - name: Install cargo-zigbuild
+              run: |
+                  python3 -m venv /tmp/zigvenv
+                  /tmp/zigvenv/bin/pip install --quiet cargo-zigbuild==0.23.0 ziglang==0.16.0
+                  echo "/tmp/zigvenv/bin" >> "$GITHUB_PATH"
+            - name: Build
+              run: cargo zigbuild --release --target x86_64-unknown-linux-musl
+              working-directory: cli
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: atlas-x86_64-unknown-linux-musl
+                  path: cli/target/x86_64-unknown-linux-musl/release/atlas
+
+    release:
+        needs: [prep, content, build-macos, build-linux]
+        runs-on: [self-hosted, lab]
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/create-github-app-token@v2
+              id: app-token
+              with:
+                  app-id: ${{ vars.EKKOLYTH_BOT_APP_ID }}
+                  private-key: ${{ secrets.EKKOLYTH_BOT_PRIVATE_KEY }}
+
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ needs.prep.outputs.sha }}
+            - uses: actions/download-artifact@v8
+              with:
+                  path: artifacts
+            - name: Assemble assets
+              run: |
+                  mkdir -p assets
+                  mv artifacts/atlas-aarch64-apple-darwin/atlas assets/atlas-aarch64-apple-darwin
+                  mv artifacts/atlas-x86_64-unknown-linux-musl/atlas assets/atlas-x86_64-unknown-linux-musl
+                  cp artifacts/content/* assets/
+                  cd assets && sha256sum *.tar.gz atlas-* > checksums.txt
+            # The changesets entry for this version, then the install lines. A
+            # version cut without a changeset has no entry and gets only those.
+            - name: Release notes
+              env:
+                  VERSION: ${{ needs.prep.outputs.version }}
+                  SHA: ${{ needs.prep.outputs.sha }}
+              run: |
+                  if [ -f CHANGELOG.md ]; then
+                      awk -v heading="## $VERSION" '$0 == heading { found = 1; next } found && /^## / { exit } found' CHANGELOG.md >notes.md
+                  fi
+                  cat >>notes.md <<EOF
+
+                  Built from \`$SHA\`.
+
+                  Targets: \`aarch64-apple-darwin\`, \`x86_64-unknown-linux-musl\`.
+                  Install: \`curl -fsSL https://kenway.me/install/atlas | sh\` — Upgrade: \`atlas upgrade\`
+                  EOF
+            - name: Release
+              uses: softprops/action-gh-release@v3
+              with:
+                  token: ${{ steps.app-token.outputs.token }}
+                  tag_name: ${{ needs.prep.outputs.tag }}
+                  name: "atlas ${{ needs.prep.outputs.version }}"
+                  target_commitish: ${{ needs.prep.outputs.sha }}
+                  make_latest: true
+                  body_path: notes.md
+                  files: assets/*

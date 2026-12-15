@@ -1,0 +1,42 @@
+name: Test
+
+on:
+    pull_request:
+
+jobs:
+    test:
+        runs-on: [self-hosted, lab]
+        steps:
+            - uses: actions/checkout@v7
+
+            # The lab runners share $HOME with whatever else they are running,
+            # so each one gets its own bun store and cargo/rustup homes. The
+            # cargo and rustup homes must be set before the toolchain step.
+            - name: Scope caches to this runner
+              run: |
+                  base="$HOME/.cache/ci/$RUNNER_NAME"
+                  mkdir -p "$base/bun" "$base/cargo" "$base/rustup"
+                  echo "BUN_INSTALL_CACHE_DIR=$base/bun" >> "$GITHUB_ENV"
+                  echo "CARGO_HOME=$base/cargo" >> "$GITHUB_ENV"
+                  echo "RUSTUP_HOME=$base/rustup" >> "$GITHUB_ENV"
+
+            - uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version-file: package.json
+            - run: bun install --no-save
+            - run: bun run test
+            - run: bun run typecheck
+            - run: bun run lint
+
+            - uses: dtolnay/rust-toolchain@stable
+              with:
+                  components: clippy, rustfmt
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  workspaces: cli
+            - run: cargo fmt --check
+              working-directory: cli
+            - run: cargo clippy --all-targets -- -D warnings
+              working-directory: cli
+            - run: cargo test
+              working-directory: cli
