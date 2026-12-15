@@ -1,7 +1,7 @@
 use crate::config::{self, AtlasConfig};
-use crate::gh::Gh;
 use crate::home;
 use crate::release::{self, agent_style, with_completed, HarnessFlags};
+use crate::releases::Releases;
 use crate::swap::{self, Agent, LocalLayer, SwapReport};
 use std::path::Path;
 
@@ -25,19 +25,19 @@ pub struct AtlasArgs {
     pub harnesses: HarnessFlags,
 }
 
-pub fn run(args: &AtlasArgs, gh: &Gh) -> Result<(), String> {
+pub fn run(args: &AtlasArgs, releases: &Releases) -> Result<(), String> {
     let root = std::env::current_dir()
         .map_err(|error| format!("failed to read current directory: {error}"))?;
     // an unset HOME or unreadable config reads as "no config", never a failure
     let global_config = home::home_dir()
         .ok()
         .and_then(|home| config::load(&home).ok().flatten());
-    run_with_root(args, gh, &root, global_config.as_ref())
+    run_with_root(args, releases, &root, global_config.as_ref())
 }
 
 fn run_with_root(
     args: &AtlasArgs,
-    gh: &Gh,
+    releases: &Releases,
     root: &Path,
     global_config: Option<&AtlasConfig>,
 ) -> Result<(), String> {
@@ -54,19 +54,19 @@ fn run_with_root(
     let downloads = root.join(format!(".ekko-cfg-atlas-{}", std::process::id()));
     std::fs::create_dir(&downloads)
         .map_err(|error| format!("failed to create download directory: {error}"))?;
-    let result = acquire_and_install(gh, &agents, &downloads, root, global_config);
+    let result = acquire_and_install(releases, &agents, &downloads, root, global_config);
     let _ = std::fs::remove_dir_all(&downloads);
     result.map(|(tag, reports)| report(&tag, &agents, &reports))
 }
 
 fn acquire_and_install(
-    gh: &Gh,
+    releases: &Releases,
     agents: &[Agent],
     downloads: &Path,
     root: &Path,
     global_config: Option<&AtlasConfig>,
 ) -> Result<(String, Vec<SwapReport>), String> {
-    let tag = release::download(gh, agents, downloads)?;
+    let tag = release::download(releases, agents, downloads)?;
 
     let mut reports = Vec::new();
     let mut completed: Vec<&str> = Vec::new();
@@ -183,15 +183,6 @@ mod tests {
         fixture
     }
 
-    #[cfg(unix)]
-    fn write_shim(dir: &Path, body: &str) -> PathBuf {
-        use std::os::unix::fs::PermissionsExt;
-        let path = dir.join("gh");
-        std::fs::write(&path, format!("#!/bin/sh\n{body}")).unwrap();
-        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
-        path
-    }
-
     fn sha256_hex(data: &[u8]) -> String {
         use sha2::{Digest, Sha256};
         Sha256::digest(data)
@@ -261,7 +252,7 @@ mod tests {
     }
 
     #[cfg(unix)]
-    fn claude_rules_gh(fixture: &Path) -> crate::gh::Gh {
+    fn claude_rules_releases(fixture: &Path) -> crate::releases::Releases {
         // fixture bundle → claude.tar.gz with the top-level kinds layout
         let bundle = fixture.join("bundle");
         std::fs::create_dir_all(bundle.join("rules")).unwrap();
@@ -284,29 +275,7 @@ mod tests {
         )
         .unwrap();
 
-        let shim = write_shim(
-            fixture,
-            r#"if [ "$1" = "api" ]; then echo "v2099.0.0"; exit 0; fi
-if [ "$1" = "release" ]; then
-    dir=""; pattern=""
-    while [ $# -gt 0 ]; do
-        case "$1" in
-            --dir) dir="$2"; shift 2 ;;
-            --pattern) pattern="$2"; shift 2 ;;
-            *) shift ;;
-        esac
-    done
-    cp "$ATLAS_TEST_FIXTURES/$pattern" "$dir/"
-    exit 0
-fi
-exit 0"#,
-        );
-        let gh = crate::gh::Gh::with_program_and_env(
-            shim,
-            vec![("ATLAS_TEST_FIXTURES".into(), fixtures.display().to_string())],
-        );
-
-        gh
+        crate::releases::Releases::at(&crate::test_server::serve(fixtures, Some("v2099.0.0")))
     }
 
     #[cfg(unix)]
@@ -317,7 +286,7 @@ exit 0"#,
         std::fs::create_dir_all(root.join(".claude/rules/local")).unwrap();
         std::fs::write(root.join(".claude/rules/local/mine.md"), "precious").unwrap();
 
-        let gh = claude_rules_gh(&fixture);
+        let releases = claude_rules_releases(&fixture);
 
         let args = AtlasArgs {
             harnesses: HarnessFlags {
@@ -325,7 +294,7 @@ exit 0"#,
                 ..Default::default()
             },
         };
-        run_with_root(&args, &gh, &root, None).unwrap();
+        run_with_root(&args, &releases, &root, None).unwrap();
 
         assert_eq!(
             std::fs::read_to_string(root.join(".claude/rules/general.md")).unwrap(),
@@ -355,10 +324,11 @@ exit 0"#,
         let downloads = fixture.join("downloads");
         std::fs::create_dir_all(&root).unwrap();
         std::fs::create_dir(&downloads).unwrap();
-        let gh = claude_rules_gh(&fixture);
+        let releases = claude_rules_releases(&fixture);
 
         let (tag, reports) =
-            super::acquire_and_install(&gh, &[Agent::Claude], &downloads, &root, None).unwrap();
+            super::acquire_and_install(&releases, &[Agent::Claude], &downloads, &root, None)
+                .unwrap();
 
         assert_eq!(tag, "v2099.0.0");
         assert!(
@@ -388,27 +358,10 @@ exit 0"#,
         )
         .unwrap();
 
-        let shim = write_shim(
-            &fixture,
-            r#"if [ "$1" = "api" ]; then echo "v2099.0.0"; exit 0; fi
-if [ "$1" = "release" ]; then
-    dir=""; pattern=""
-    while [ $# -gt 0 ]; do
-        case "$1" in
-            --dir) dir="$2"; shift 2 ;;
-            --pattern) pattern="$2"; shift 2 ;;
-            *) shift ;;
-        esac
-    done
-    cp "$ATLAS_TEST_FIXTURES/$pattern" "$dir/"
-    exit 0
-fi
-exit 0"#,
-        );
-        let gh = crate::gh::Gh::with_program_and_env(
-            shim,
-            vec![("ATLAS_TEST_FIXTURES".into(), fixtures.display().to_string())],
-        );
+        let releases = crate::releases::Releases::at(&crate::test_server::serve(
+            fixtures.clone(),
+            Some("v2099.0.0"),
+        ));
 
         let args = AtlasArgs {
             harnesses: HarnessFlags {
@@ -416,7 +369,7 @@ exit 0"#,
                 ..Default::default()
             },
         };
-        let error = run_with_root(&args, &gh, &root, None).unwrap_err();
+        let error = run_with_root(&args, &releases, &root, None).unwrap_err();
         assert!(error.contains("checksum mismatch"), "{error}");
         // repo untouched
         assert!(root.join(".claude/rules/old.md").exists());
@@ -462,27 +415,10 @@ exit 0"#,
         )
         .unwrap();
 
-        let shim = write_shim(
-            &fixture,
-            r#"if [ "$1" = "api" ]; then echo "v2099.0.0"; exit 0; fi
-if [ "$1" = "release" ]; then
-    dir=""; pattern=""
-    while [ $# -gt 0 ]; do
-        case "$1" in
-            --dir) dir="$2"; shift 2 ;;
-            --pattern) pattern="$2"; shift 2 ;;
-            *) shift ;;
-        esac
-    done
-    cp "$ATLAS_TEST_FIXTURES/$pattern" "$dir/"
-    exit 0
-fi
-exit 0"#,
-        );
-        let gh = crate::gh::Gh::with_program_and_env(
-            shim,
-            vec![("ATLAS_TEST_FIXTURES".into(), fixtures.display().to_string())],
-        );
+        let releases = crate::releases::Releases::at(&crate::test_server::serve(
+            fixtures.clone(),
+            Some("v2099.0.0"),
+        ));
 
         let args = AtlasArgs {
             harnesses: HarnessFlags {
@@ -491,7 +427,7 @@ exit 0"#,
                 ..Default::default()
             },
         };
-        let error = run_with_root(&args, &gh, &root, None).unwrap_err();
+        let error = run_with_root(&args, &releases, &root, None).unwrap_err();
 
         assert!(error.contains("claude installed"), "{error}");
         assert!(

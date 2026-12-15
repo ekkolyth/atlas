@@ -1,7 +1,7 @@
 use crate::config::AtlasConfig;
-use crate::gh::Gh;
+use crate::releases::Releases;
 use crate::swap::{Agent, ALL};
-use crate::upgrade::{latest_tag, verify_checksum};
+use crate::upgrade::verify_checksum;
 use std::path::{Path, PathBuf};
 
 #[derive(clap::Args, Default, Clone)]
@@ -92,26 +92,22 @@ pub(crate) fn preselection(config: Option<&AtlasConfig>) -> Vec<Agent> {
         .unwrap_or_default()
 }
 
-pub(crate) fn agent_release(tags: &[String]) -> Option<&str> {
-    latest_tag(tags, "v")
-}
-
 /// fetches and checksum-verifies each tarball into `downloads`, which must
 /// already exist; the ok value is the release tag
-pub(crate) fn download(gh: &Gh, agents: &[Agent], downloads: &Path) -> Result<String, String> {
-    gh.ensure_ready()?;
-    let tags = gh.release_tags()?;
-    let tag = agent_release(&tags)
-        .ok_or("no v* release found on ekkolyth/atlas — cut one with the release workflow")?
-        .to_string();
+pub(crate) fn download(
+    releases: &Releases,
+    agents: &[Agent],
+    downloads: &Path,
+) -> Result<String, String> {
+    let tag = releases.latest_tag()?;
 
-    gh.download_release(&tag, "checksums.txt", downloads)?;
+    releases.download_release(&tag, "checksums.txt", downloads)?;
     let checksums = std::fs::read_to_string(downloads.join("checksums.txt"))
         .map_err(|error| format!("failed to read checksums.txt: {error}"))?;
 
     for agent in agents {
         let tarball = agent.tarball();
-        gh.download_release(&tag, &tarball, downloads)?;
+        releases.download_release(&tag, &tarball, downloads)?;
         let data = std::fs::read(downloads.join(&tarball))
             .map_err(|error| format!("failed to read {tarball}: {error}"))?;
         verify_checksum(&checksums, &tarball, &data)?;
@@ -142,27 +138,10 @@ pub(crate) fn extract_one(
 
 #[cfg(test)]
 mod tests {
-    use super::{agent_release, preselection, HarnessFlags};
+    use super::{preselection, HarnessFlags};
     use crate::config::AtlasConfig;
     use crate::swap::Agent;
     use std::collections::BTreeMap;
-
-    fn tags(names: &[&str]) -> Vec<String> {
-        names.iter().map(|name| name.to_string()).collect()
-    }
-
-    #[test]
-    fn agent_release_picks_the_newest_v_tag() {
-        let tags = tags(&["v0.2.0", "v0.1.9"]);
-        assert_eq!(agent_release(&tags), Some("v0.2.0"));
-    }
-
-    #[test]
-    fn agent_release_ignores_ekko_os_era_tags() {
-        let found = tags(&["atlas-v0.1.4", "dvcfg-20260814-100000"]);
-        assert_eq!(agent_release(&found), None);
-        assert_eq!(agent_release(&[]), None);
-    }
 
     #[test]
     fn preselection_maps_recorded_harnesses() {
