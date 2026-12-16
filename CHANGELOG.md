@@ -1,5 +1,11 @@
 # @ekkolyth/atlas
 
+## 0.2.2
+
+### Patch Changes
+
+- 5e368f1: Make dream present the design as behaviors with one decision each, in the user's own words, and keep file, function and field detail for the spec; approval is asked once for the whole design instead of after each section
+
 ## 0.2.1
 
 ### Patch Changes
