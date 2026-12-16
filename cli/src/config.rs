@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 pub const FILE_NAME: &str = ".atlas.config.json";
+pub const REPO_DIR: &str = ".agents/atlas";
 
 pub trait Config: Serialize + DeserializeOwned {
     // printed in errors in place of the absolute directory
@@ -119,7 +120,7 @@ impl Config for AtlasConfig {
 }
 
 impl Config for RepoConfig {
-    const DIR: &'static str = ".";
+    const DIR: &'static str = "./.agents/atlas";
 
     fn validate(&self) -> Result<(), String> {
         if self.harnesses.is_empty() {
@@ -329,7 +330,7 @@ mod tests {
         let error = load::<RepoConfig>(&dir).unwrap_err();
 
         assert!(
-            error.starts_with("failed to parse ./.atlas.config.json"),
+            error.starts_with("failed to parse ./.agents/atlas/.atlas.config.json"),
             "{error}"
         );
         std::fs::remove_dir_all(dir).unwrap();
@@ -348,7 +349,7 @@ mod tests {
 
         assert_eq!(
             error,
-            r#"invalid ./.atlas.config.json: unknown harness "vim""#
+            r#"invalid ./.agents/atlas/.atlas.config.json: unknown harness "vim""#
         );
         std::fs::remove_dir_all(dir).unwrap();
     }
@@ -360,7 +361,10 @@ mod tests {
 
         let error = load::<RepoConfig>(&dir).unwrap_err();
 
-        assert_eq!(error, "invalid ./.atlas.config.json: no harnesses");
+        assert_eq!(
+            error,
+            "invalid ./.agents/atlas/.atlas.config.json: no harnesses"
+        );
         std::fs::remove_dir_all(dir).unwrap();
     }
 
@@ -372,7 +376,7 @@ mod tests {
         let error = load::<RepoConfig>(&dir).unwrap_err();
 
         assert!(
-            error.starts_with("failed to read ./.atlas.config.json"),
+            error.starts_with("failed to read ./.agents/atlas/.atlas.config.json"),
             "{error}"
         );
         assert!(!error.contains(&dir.display().to_string()), "{error}");
@@ -387,7 +391,10 @@ mod tests {
 
         let error = save(&dir, &config).unwrap_err();
 
-        assert!(error.contains("./.atlas.config.json"), "{error}");
+        assert!(
+            error.contains("./.agents/atlas/.atlas.config.json"),
+            "{error}"
+        );
         assert!(!error.contains(&dir.display().to_string()), "{error}");
         std::fs::remove_dir_all(dir).unwrap();
     }
@@ -405,7 +412,7 @@ mod tests {
 
         assert_eq!(
             error,
-            "invalid ./.atlas.config.json: release contains control characters"
+            "invalid ./.agents/atlas/.atlas.config.json: release contains control characters"
         );
         std::fs::remove_dir_all(dir).unwrap();
     }
@@ -422,7 +429,7 @@ mod tests {
         let error = load::<RepoConfig>(&dir).unwrap_err();
 
         assert!(
-            error.starts_with("failed to parse ./.atlas.config.json"),
+            error.starts_with("failed to parse ./.agents/atlas/.atlas.config.json"),
             "{error}"
         );
         assert!(!error.contains('\u{1b}'), "{error:?}");

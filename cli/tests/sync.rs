@@ -126,22 +126,27 @@ fn atlas_installs_without_a_home_variable() {
 }
 
 #[test]
-fn sync_refuses_the_home_directory() {
-    let fixture = fixture_dir("ekko-cfg-home-refused");
+fn sync_in_the_home_directory_leaves_the_global_record_untouched() {
+    let fixture = fixture_dir("ekko-cfg-home-sync");
     let releases = serve_releases(&fixture);
-    let target = fixture.join("home");
-    fs::create_dir(&target).unwrap();
+    let home = fixture.join("home");
+    fs::create_dir(&home).unwrap();
+    let global_record =
+        "{\n  \"release\": \"v2099.0.0\",\n  \"harnesses\": [],\n  \"installed\": {}\n}\n";
+    fs::write(home.join(".atlas.config.json"), global_record).unwrap();
 
-    let output = run_atlas(&releases, &target, Some(&target));
+    let output = run_atlas(&releases, &home, Some(&home));
 
-    assert!(!output.status.success());
-    let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
-        stderr.contains("atlas: refusing to sync into the home directory; ~/.atlas.config.json is the global install's record"),
-        "{stderr}"
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
     );
-    assert!(!target.join(".atlas.config.json").exists());
-    assert!(!target.join(".claude").exists());
+    assert_eq!(
+        fs::read_to_string(home.join(".atlas.config.json")).unwrap(),
+        global_record
+    );
+    assert!(home.join(".agents/atlas/.atlas.config.json").exists());
     fs::remove_dir_all(fixture).unwrap();
 }
 
@@ -271,8 +276,13 @@ fn sync_prints_the_install_report_when_the_record_write_fails() {
         "{\n  \"release\": \"v2000.0.0\",\n  \"harnesses\": [\n    \"claude\"\n  ]\n}\n",
     )
     .unwrap();
+    fs::create_dir_all(target.join(".agents/atlas")).unwrap();
     // load follows the link but the atomic write refuses it, so only the save fails
-    std::os::unix::fs::symlink(&real_record, target.join(".atlas.config.json")).unwrap();
+    std::os::unix::fs::symlink(
+        &real_record,
+        target.join(".agents/atlas/.atlas.config.json"),
+    )
+    .unwrap();
 
     let output = run_atlas(&releases, &target, Some(&fixture.join("home")));
 

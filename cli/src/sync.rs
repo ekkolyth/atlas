@@ -29,27 +29,11 @@ pub struct AtlasArgs {
 pub fn run(args: &AtlasArgs, releases: &Releases) -> Result<(), String> {
     let root = std::env::current_dir()
         .map_err(|error| format!("failed to read current directory: {error}"))?;
-    let home = home::home_dir().ok();
-    refuse_home(&root, home.as_deref())?;
     // an unset HOME or unreadable config reads as "no config", never a failure
-    let global_config = home
-        .as_deref()
-        .and_then(|home| config::load(home).ok().flatten());
+    let global_config = home::home_dir()
+        .ok()
+        .and_then(|home| config::load(&home).ok().flatten());
     run_with_root(args, releases, &root, global_config.as_ref())
-}
-
-// the repo and global records share a file name, so a sync here would overwrite the global one
-fn refuse_home(root: &Path, home: Option<&Path>) -> Result<(), String> {
-    let is_home = home.is_some_and(|home| {
-        matches!(
-            (std::fs::canonicalize(root), std::fs::canonicalize(home)),
-            (Ok(root), Ok(home)) if root == home
-        )
-    });
-    if is_home {
-        return Err("refusing to sync into the home directory; ~/.atlas.config.json is the global install's record".into());
-    }
-    Ok(())
 }
 
 fn run_with_root(
@@ -58,7 +42,7 @@ fn run_with_root(
     root: &Path,
     global_config: Option<&AtlasConfig>,
 ) -> Result<(), String> {
-    let recorded: Option<RepoConfig> = config::load(root)?;
+    let recorded: Option<RepoConfig> = config::load(&root.join(config::REPO_DIR))?;
     let flagged = args.harnesses.selected();
     let flagged_any = !flagged.is_empty();
     let agents = match (flagged_any, &recorded) {
@@ -98,7 +82,7 @@ fn run_with_root(
     let reports = result?;
 
     let save_error = config::save(
-        root,
+        &root.join(config::REPO_DIR),
         &RepoConfig {
             release: tag.clone(),
             harnesses: agents
@@ -228,7 +212,7 @@ fn report(tag: &str, previous: Option<&str>, agents: &[Agent], reports: &[SwapRe
 
 #[cfg(test)]
 mod tests {
-    use super::{refuse_home, repo_warnings, report_lines, run_with_root, AtlasArgs};
+    use super::{repo_warnings, report_lines, run_with_root, AtlasArgs};
     use crate::config::{self, AtlasConfig, RepoConfig};
     use crate::release::HarnessFlags;
     use crate::swap::{Agent, LocalLayer, SwapReport};
@@ -531,7 +515,11 @@ mod tests {
         let root = fixture.join("repo");
         std::fs::create_dir_all(root.join(".claude/rules")).unwrap();
         std::fs::write(root.join(".claude/rules/general.md"), "mine").unwrap();
-        config::save(&root, &recorded("v2099.0.0", &["claude"])).unwrap();
+        config::save(
+            &root.join(config::REPO_DIR),
+            &recorded("v2099.0.0", &["claude"]),
+        )
+        .unwrap();
         root
     }
 
@@ -540,7 +528,7 @@ mod tests {
     fn sync_does_nothing_when_the_record_is_current() {
         let fixture = fixture_dir();
         let root = current_repo(&fixture);
-        let before = std::fs::read(root.join(config::FILE_NAME)).unwrap();
+        let before = std::fs::read(root.join(config::REPO_DIR).join(config::FILE_NAME)).unwrap();
         let releases = claude_rules_releases(&fixture);
         let args = AtlasArgs {
             harnesses: HarnessFlags::default(),
@@ -552,7 +540,10 @@ mod tests {
             std::fs::read_to_string(root.join(".claude/rules/general.md")).unwrap(),
             "mine"
         );
-        assert_eq!(std::fs::read(root.join(config::FILE_NAME)).unwrap(), before);
+        assert_eq!(
+            std::fs::read(root.join(config::REPO_DIR).join(config::FILE_NAME)).unwrap(),
+            before
+        );
         let leftovers: Vec<_> = std::fs::read_dir(&root)
             .unwrap()
             .filter_map(|entry| {
@@ -578,7 +569,7 @@ mod tests {
             "new rule"
         );
         assert_eq!(
-            config::load::<RepoConfig>(&root).unwrap(),
+            config::load::<RepoConfig>(&root.join(config::REPO_DIR)).unwrap(),
             Some(recorded("v2099.0.0", &["claude"]))
         );
         std::fs::remove_dir_all(fixture).unwrap();
@@ -595,7 +586,7 @@ mod tests {
         run_with_root(&claude_only(), &releases, &root, None).unwrap();
 
         assert_eq!(
-            config::load::<RepoConfig>(&root).unwrap(),
+            config::load::<RepoConfig>(&root.join(config::REPO_DIR)).unwrap(),
             Some(recorded("v2099.0.0", &["claude"]))
         );
         std::fs::remove_dir_all(fixture).unwrap();
@@ -607,7 +598,11 @@ mod tests {
         let fixture = fixture_dir();
         let root = fixture.join("repo");
         std::fs::create_dir_all(&root).unwrap();
-        config::save(&root, &recorded("v2000.0.0", &["claude"])).unwrap();
+        config::save(
+            &root.join(config::REPO_DIR),
+            &recorded("v2000.0.0", &["claude"]),
+        )
+        .unwrap();
         let releases = claude_rules_releases(&fixture);
         let args = AtlasArgs {
             harnesses: HarnessFlags::default(),
@@ -620,7 +615,7 @@ mod tests {
             "new rule"
         );
         assert_eq!(
-            config::load::<RepoConfig>(&root).unwrap(),
+            config::load::<RepoConfig>(&root.join(config::REPO_DIR)).unwrap(),
             Some(recorded("v2099.0.0", &["claude"]))
         );
         std::fs::remove_dir_all(fixture).unwrap();
@@ -632,12 +627,18 @@ mod tests {
         let fixture = fixture_dir();
         let root = fixture.join("repo");
         std::fs::create_dir_all(&root).unwrap();
-        config::save(&root, &recorded("v2000.0.0", &["claude", "codex"])).unwrap();
+        config::save(
+            &root.join(config::REPO_DIR),
+            &recorded("v2000.0.0", &["claude", "codex"]),
+        )
+        .unwrap();
         let releases = claude_rules_releases(&fixture);
 
         run_with_root(&claude_only(), &releases, &root, None).unwrap();
 
-        let saved = config::load::<RepoConfig>(&root).unwrap().unwrap();
+        let saved = config::load::<RepoConfig>(&root.join(config::REPO_DIR))
+            .unwrap()
+            .unwrap();
         assert_eq!(saved.harnesses, ["claude"]);
         std::fs::remove_dir_all(fixture).unwrap();
     }
@@ -648,8 +649,12 @@ mod tests {
         let fixture = fixture_dir();
         let root = fixture.join("repo");
         std::fs::create_dir_all(&root).unwrap();
-        config::save(&root, &recorded("v2000.0.0", &["claude"])).unwrap();
-        let before = std::fs::read(root.join(config::FILE_NAME)).unwrap();
+        config::save(
+            &root.join(config::REPO_DIR),
+            &recorded("v2000.0.0", &["claude"]),
+        )
+        .unwrap();
+        let before = std::fs::read(root.join(config::REPO_DIR).join(config::FILE_NAME)).unwrap();
         let fixtures = fixture.join("assets");
         std::fs::create_dir(&fixtures).unwrap();
         std::fs::write(fixtures.join("claude.tar.gz"), "tampered bytes").unwrap();
@@ -664,7 +669,10 @@ mod tests {
         let error = run_with_root(&claude_only(), &releases, &root, None).unwrap_err();
 
         assert!(error.contains("checksum mismatch"), "{error}");
-        assert_eq!(std::fs::read(root.join(config::FILE_NAME)).unwrap(), before);
+        assert_eq!(
+            std::fs::read(root.join(config::REPO_DIR).join(config::FILE_NAME)).unwrap(),
+            before
+        );
         std::fs::remove_dir_all(fixture).unwrap();
     }
 
@@ -674,8 +682,12 @@ mod tests {
         let fixture = fixture_dir();
         let root = fixture.join("repo");
         std::fs::create_dir_all(&root).unwrap();
-        config::save(&root, &recorded("v2000.0.0", &["claude"])).unwrap();
-        let before = std::fs::read(root.join(config::FILE_NAME)).unwrap();
+        config::save(
+            &root.join(config::REPO_DIR),
+            &recorded("v2000.0.0", &["claude"]),
+        )
+        .unwrap();
+        let before = std::fs::read(root.join(config::REPO_DIR).join(config::FILE_NAME)).unwrap();
 
         let bundle = fixture.join("bundle");
         std::fs::create_dir_all(bundle.join("rules")).unwrap();
@@ -721,7 +733,10 @@ mod tests {
             error.contains("tar extraction failed for cursor.tar.gz"),
             "{error}"
         );
-        assert_eq!(std::fs::read(root.join(config::FILE_NAME)).unwrap(), before);
+        assert_eq!(
+            std::fs::read(root.join(config::REPO_DIR).join(config::FILE_NAME)).unwrap(),
+            before
+        );
         std::fs::remove_dir_all(fixture).unwrap();
     }
 
@@ -731,11 +746,23 @@ mod tests {
         let fixture = fixture_dir();
         let root = fixture.join("repo");
         std::fs::create_dir_all(&root).unwrap();
-        config::save(&root, &recorded("v2000.0.0", &["claude"])).unwrap();
+        config::save(
+            &root.join(config::REPO_DIR),
+            &recorded("v2000.0.0", &["claude"]),
+        )
+        .unwrap();
         let real_record = fixture.join("real-record.json");
-        std::fs::rename(root.join(config::FILE_NAME), &real_record).unwrap();
+        std::fs::rename(
+            root.join(config::REPO_DIR).join(config::FILE_NAME),
+            &real_record,
+        )
+        .unwrap();
         // load follows the link but the atomic write refuses it, so only the save fails
-        std::os::unix::fs::symlink(&real_record, root.join(config::FILE_NAME)).unwrap();
+        std::os::unix::fs::symlink(
+            &real_record,
+            root.join(config::REPO_DIR).join(config::FILE_NAME),
+        )
+        .unwrap();
         let releases = claude_rules_releases(&fixture);
 
         let error = run_with_root(&claude_only(), &releases, &root, None).unwrap_err();
@@ -753,8 +780,12 @@ mod tests {
     fn sync_fails_on_a_malformed_record_before_the_network() {
         let fixture = fixture_dir();
         let root = fixture.join("repo");
-        std::fs::create_dir_all(&root).unwrap();
-        std::fs::write(root.join(config::FILE_NAME), "{ not json").unwrap();
+        std::fs::create_dir_all(root.join(config::REPO_DIR)).unwrap();
+        std::fs::write(
+            root.join(config::REPO_DIR).join(config::FILE_NAME),
+            "{ not json",
+        )
+        .unwrap();
         let empty = fixture.join("empty");
         std::fs::create_dir(&empty).unwrap();
         let releases = crate::releases::Releases::at(&crate::test_server::serve(empty, None));
@@ -762,56 +793,10 @@ mod tests {
         let error = run_with_root(&claude_only(), &releases, &root, None).unwrap_err();
 
         assert!(
-            error.starts_with("failed to parse ./.atlas.config.json"),
+            error.starts_with("failed to parse ./.agents/atlas/.atlas.config.json"),
             "{error}"
         );
         std::fs::remove_dir_all(fixture).unwrap();
-    }
-
-    const HOME_REFUSAL: &str = "refusing to sync into the home directory; ~/.atlas.config.json is the global install's record";
-
-    #[test]
-    fn refuse_home_rejects_the_home_directory() {
-        let dir = fixture_dir();
-
-        assert_eq!(refuse_home(&dir, Some(&dir)).unwrap_err(), HOME_REFUSAL);
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn refuse_home_rejects_a_symlink_to_home() {
-        let dir = fixture_dir();
-        let link = dir.join("link");
-        std::os::unix::fs::symlink(&dir, &link).unwrap();
-
-        assert_eq!(refuse_home(&link, Some(&dir)).unwrap_err(), HOME_REFUSAL);
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-
-    #[test]
-    fn refuse_home_allows_a_subdirectory_of_home() {
-        let dir = fixture_dir();
-        std::fs::create_dir(dir.join("sub")).unwrap();
-
-        assert_eq!(refuse_home(&dir.join("sub"), Some(&dir)), Ok(()));
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-
-    #[test]
-    fn refuse_home_allows_an_unset_home() {
-        let dir = fixture_dir();
-
-        assert_eq!(refuse_home(&dir, None), Ok(()));
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-
-    #[test]
-    fn refuse_home_allows_an_unresolvable_home() {
-        let dir = fixture_dir();
-
-        assert_eq!(refuse_home(&dir, Some(&dir.join("missing"))), Ok(()));
-        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
