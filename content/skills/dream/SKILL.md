@@ -59,16 +59,26 @@ Two or three genuinely different approaches, with their trade-offs. Lead with yo
 
 ## 5. Present the design
 
-In sections, each scaled to its complexity per `writing.md`, in a peer's voice — most get a few sentences; length follows how nuanced the section actually is, never a default. Ask after each whether it reads right, and go back when it doesn't. Cover architecture, components, data flow, and testing. Cover error handling only for failures the feature can actually hit in the way it's used. Where the design adds or changes an interface, present the caller's usage first — two or three realistic call sites — and derive the components and types from it.
+Work the design out in full before presenting any of it: architecture, components, data flow, testing, and error handling for failures the feature can actually hit in the way it's used. Where the design adds or changes an interface, start from the caller's usage — two or three realistic call sites — and derive the components and types from it.
 
-Two things the sections must get right:
+Two things the design must get right:
 
 - **Isolation.** Break the system into units with one clear purpose each, talking through defined interfaces. For every unit: what it does, how it's used, what it depends on. If a consumer has to read a unit's internals to use it, or its internals can't change without breaking consumers, the boundary is wrong.
 - **Existing code.** Where the design touches code that exists, read that area first and follow its patterns. Problems there that genuinely obstruct the work — a file grown too large, tangled responsibilities — belong in the design as targeted improvements. Unrelated refactoring does not.
 
+Present the design to the user as **behaviors**, one per message. A behavior is one thing the system does once this is built, said in one or two sentences, in the words the user has used in this conversation.
+
+Each behavior you ask about carries one **decision**: a choice that changes what the system does or what it costs, and that evidence could not settle. Put the decision in the question. Describe each option by what happens, with a concrete example, and lead with your recommendation.
+
+A behavior with no decision is stated, not asked. Collect those and list them, one line each, in the last message, then ask for approval of the design as a whole.
+
+Name a file, function, field, or pattern when the user used that name first, when the name is the decision, or when the user asks for the detail. Everything else you worked out goes into `/spec`, where the user reviews it in writing.
+
+Before sending, check the message: the user can answer it from the message alone, without opening the repo.
+
 Cut ruthlessly as you go: a feature nobody asked for is cheaper to leave out than to design.
 
-**Done when** every section has been presented and approved, with no section still carrying an unresolved objection.
+**Done when** every decision has been answered, the behaviors with no decision have been listed, and the user has approved the design as a whole.
 
 ## 6. Fork
 
