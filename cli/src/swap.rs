@@ -477,8 +477,10 @@ fn install_opencode_config(shipped: &Path, destination: &Path) -> Result<Option<
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
         Err(error) => return Err(format!("failed to read {}: {error}", destination.display())),
     }
-    let temporary =
-        destination.with_file_name(format!(".ekko-cfg-{}-opencode.json", std::process::id()));
+    let temporary = destination.with_file_name(format!(
+        ".atlas-staging-{}-opencode.json",
+        std::process::id()
+    ));
     fs::write(&temporary, &wanted)
         .map_err(|error| format!("failed to stage opencode.json: {error}"))?;
     fs::rename(&temporary, destination)
@@ -703,7 +705,7 @@ fn sync_dir_except(
                 })?;
             }
             let temporary = destination_path.with_file_name(format!(
-                ".ekko-cfg-{}-{}",
+                ".atlas-staging-{}-{}",
                 std::process::id(),
                 entry.file_name().to_string_lossy()
             ));

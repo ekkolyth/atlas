@@ -74,7 +74,7 @@ fn run_with_root(
     }
 
     // acquire + verify everything before any swap
-    let downloads = root.join(format!(".ekko-cfg-atlas-{}", std::process::id()));
+    let downloads = root.join(format!(".atlas-sync-{}", std::process::id()));
     std::fs::create_dir(&downloads)
         .map_err(|error| format!("failed to create download directory: {error}"))?;
     let result = acquire_and_install(releases, &tag, &agents, &downloads, root, global_config);
@@ -138,11 +138,14 @@ pub fn repo_warnings(
     if has_repo_local {
         warnings.push("repo-local skills, agents, or commands found; run /atlas-migrate".into());
     }
-    if config.map(|config| config.release.as_str()) != Some(installed_tag) {
-        warnings.push(format!(
-            "global agents at {}; run atlas install",
-            config.map_or("none", |config| config.release.as_str())
-        ));
+    match config {
+        // upgrade only refreshes agents that install already put in place
+        None => warnings.push("global agents at none; run atlas install".into()),
+        Some(config) if config.release != installed_tag => warnings.push(format!(
+            "global agents at {}; run atlas upgrade",
+            config.release
+        )),
+        Some(_) => {}
     }
     warnings
 }
@@ -168,6 +171,7 @@ fn report_lines(
     // a warning about it belongs under the first harness only
     let mut seen_warnings: Vec<&String> = Vec::new();
     for ((agent, label), swap) in agents.iter().zip(&labels).zip(reports) {
+        lines.push(String::new());
         // pad the plain label so escape codes never skew the column
         let padding = " ".repeat(width - label.len());
         lines.push(format!(
@@ -279,11 +283,14 @@ mod tests {
             lines,
             vec![
                 "installed dvcfg-20260906-183548",
+                "",
                 "  [claude]   .claude/rules  .claude/skills  .claude/agents",
                 "             .agents/rules/local preserved",
                 "             creds.json left as-is",
+                "",
                 "  [codex]    AGENTS.md  .codex/rules  .agents/skills  .codex/agents",
                 "             .agents/rules/local scaffolded",
+                "",
                 "  [zed]      AGENTS.md  .agents/rules  .agents/skills",
                 "             .agents/rules/local scaffolded",
                 "             AGENTS.md shadowed by .cursorrules — Zed reads that first",
@@ -296,7 +303,7 @@ mod tests {
         console::set_colors_enabled(false);
         let reports = [swap(&[".agents/rules"], LocalLayer::Scaffolded, &[])];
         let lines = report_lines("dvcfg-1", None, &[Agent::Zed], &reports);
-        assert_eq!(lines[1], "  [zed]   .agents/rules");
+        assert_eq!(lines[2], "  [zed]   .agents/rules");
     }
 
     #[cfg(unix)]
@@ -357,7 +364,7 @@ mod tests {
             .unwrap()
             .filter_map(|entry| {
                 let name = entry.unwrap().file_name().to_string_lossy().into_owned();
-                name.starts_with(".ekko-cfg-atlas-").then_some(name)
+                name.starts_with(".atlas-sync-").then_some(name)
             })
             .collect();
         assert!(leftovers.is_empty(), "{leftovers:?}");
@@ -548,7 +555,7 @@ mod tests {
             .unwrap()
             .filter_map(|entry| {
                 let name = entry.unwrap().file_name().to_string_lossy().into_owned();
-                name.starts_with(".ekko-cfg-atlas-").then_some(name)
+                name.starts_with(".atlas-sync-").then_some(name)
             })
             .collect();
         assert!(leftovers.is_empty(), "{leftovers:?}");
@@ -897,7 +904,7 @@ mod tests {
 
         let warnings = repo_warnings(&root, "atlas-2", Some(&config));
 
-        assert_eq!(warnings, ["global agents at atlas-1; run atlas install"]);
+        assert_eq!(warnings, ["global agents at atlas-1; run atlas upgrade"]);
         std::fs::remove_dir_all(root).unwrap();
     }
 
