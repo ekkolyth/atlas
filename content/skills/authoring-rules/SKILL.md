@@ -12,7 +12,7 @@ when the thing in your hands isn't a rule at all.
 
 | Layer | Location | Owner |
 |---|---|---|
-| Shipped (cross-project) | harness-native rules dir, such as `.claude/rules/**` or `.codex/rules/**`, excluding `local/` | `atlas sync` — overwritten whenever sync installs (a new release, or harness flags), which records its release in the committed `.atlas.config.json` at the repo root |
+| Shipped (cross-project) | harness-native rules dir, such as `.claude/rules/**` or `.codex/rules/**`, excluding `local/` | `atlas sync` — overwritten whenever sync installs (a new release, or harness flags), which records its release in the committed `.agents/atlas/.atlas.config.json` |
 | Local (repo-specific) | `.agents/rules/local/**` | the repo — `atlas sync` preserves it |
 
 Claude, Cursor, and Copilot receive native `rules/local/` mirrors. Edit the shared source, not a mirror.
