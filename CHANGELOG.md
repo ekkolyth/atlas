@@ -1,5 +1,11 @@
 # @ekkolyth/atlas
 
+## 0.2.1
+
+### Patch Changes
+
+- e73dafc: A plain `atlas sync` reinstalls when the record is current but the harness rules are missing, so a fresh clone or worktree no longer reports up to date with nothing installed
+
 ## 0.2.0
 
 ### Minor Changes
