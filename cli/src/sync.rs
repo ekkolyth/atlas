@@ -72,7 +72,15 @@ fn run_with_root(
     }
 
     let tag = releases.latest_tag()?;
+    // the record is committed but the installed rules are gitignored, so a fresh
+    // clone or worktree has a current record and nothing on disk; the committed
+    // local layer can sit inside the rules folder, so it doesn't count
+    let installed = agents.iter().all(|agent| {
+        std::fs::read_dir(root.join(agent.rules_dir()))
+            .is_ok_and(|entries| entries.flatten().any(|entry| entry.file_name() != "local"))
+    });
     if !flagged_any
+        && installed
         && recorded
             .as_ref()
             .is_some_and(|record| record.release == tag)
