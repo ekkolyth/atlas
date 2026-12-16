@@ -1,0 +1,74 @@
+---
+name: merge-config
+description: "[atlas] use when merging a tool's config from several machines into one agreed file, then backing it up and syncing it"
+argument-hint: "<tool> — whose config to merge, e.g. claude, codex, zed"
+---
+
+Merge one tool's config from every machine the user runs it on, plus the backup copy kept in a repo, into one agreed **shared file**. Then write the shared file to this machine and to the backup. The user decides every key. You bring a complete diff, the documented meaning of each key, and one question per difference.
+
+## Steps
+
+### 1. Find the sources
+
+- **Live file:** the tool's config on this machine. Read the whole file.
+- **Backup:** the repo copy. Look for its path in the atlas `context/reference/` entries first. If there is no entry, run `git ls-files | grep -i <tool>`, confirm the match with the user, and offer to record the path as a `reference` entry with `atlas-update`. Read every backup file for the tool, and run `git log` on each to see when it last changed.
+- **Apply path:** whatever copies the backup onto a machine. If nothing does, tell the user that syncing is a manual copy.
+- **Other machines:** ask the user to paste each machine's file (`cat <path>`). Redact secrets before you quote any of it back.
+
+**Done when** you have read every source in full and the user confirms no machine is missing.
+
+### 2. Look up each key
+
+Fetch the tool's own settings docs and look up every key that appears in any source. Take each meaning from the docs. Mark a key the docs don't cover as `not stated`. For each key, note its default, its allowed values, the minimum version it needs, and whether it belongs in this file.
+
+**Done when** every key in every source has a meaning from the docs or is marked `not stated`.
+
+### 3. Lay out the diff
+
+Build one table with a row for every key where the sources differ, including keys that only one source has:
+
+| Key | <one column per machine> | Backup | Recommended |
+|---|---|---|---|
+
+Give each recommendation a one-clause reason. Mark the **machine-local** keys: absolute paths, versioned cache paths, commands for tools installed on only one machine, and blocks the tool generated for this host. The recommendation for a machine-local key is usually to leave it out of the shared file. The user can still choose to share it.
+
+Under the table, list the keys every source already agrees on. Then list documented settings that no source uses but would help the user. Tie each one to something concrete, like a rule the user keeps or a problem from this session, and make sure it changes behaviour from the default.
+
+**Done when** every key that differs has a row with a recommendation.
+
+### 4. Ask about each row
+
+Ask one question per call with the harness's question tool, in table order, then ask about the suggested settings. Number the questions per `list-nesting.md`. Make each question complete on its own: name the key, give each source's value, and put the recommended option first.
+
+- If the answer is free text, a question, or a value you didn't offer, respond to it, then ask again under the same number until the key is settled.
+- If a key needs a minimum version, say what an older version does with it. Some tools ignore the whole file.
+- If the shared file leaves out a key that one machine needs, say that the machine keeps the key only if the shared file is merged in rather than copied over.
+
+**Done when** every row and every suggested setting has an answer.
+
+### 5. Confirm the shared file
+
+Show the complete file as a preview in one final question. Next to it, list every value you interpreted from a free-text answer and every key you dropped. Write files only after the user approves.
+
+**Done when** the user approves the exact file.
+
+### 6. Write it
+
+1. Write the shared file to the live path on this machine. Parse it with the format's own parser, for example `jq -e .` for JSON.
+2. Ask which branch the backup change goes on, unless that is already settled.
+3. Copy the live file to the backup path so the two are byte-identical. Delete any backup files the user chose to delete.
+4. Run the project's linter on the backup, then commit with `/commit`.
+
+**Done when** the commit exists, `diff` shows the live file and the backup are identical, and the linter exits `0`.
+
+### 7. Give steps for the other machines
+
+For each other machine, give the user:
+
+- **A version check** for every key that needs a minimum version.
+- **A merge command**, so the machine-local keys survive. For JSON: `jq -s '.[0] * .[1]' <live> <backup> > <tmp> && mv <tmp> <live>`. The backup wins every conflict. The merge only adds and overwrites keys, so it removes nothing. For JSONC, TOML, or YAML, give the equivalent for that format, or a list of manual edits.
+- **Leftovers:** keys the merge keeps that the user chose to drop, to delete by hand.
+
+New settings usually apply only to new sessions. Tell the user which settings you could not check in this session.
+
+**Done when** each machine has its version check, merge command, and list of leftovers.
