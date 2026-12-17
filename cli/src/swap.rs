@@ -503,12 +503,14 @@ fn stage_codex_policies(existing: &Path, staged: &Path) -> Result<(), String> {
         }
         let target = staged.join(entry.file_name());
         if kind.is_dir() {
-            fs::create_dir_all(&target).map_err(|error| error.to_string())?;
             stage_codex_policies(&entry.path(), &target)?;
         } else if kind.is_file()
             && entry.path().extension().is_some_and(|ext| ext == "rules")
             && !target.exists()
         {
+            // a directory is staged only when it holds a file to keep, so a retired
+            // ecosystem's emptied directory is not recreated
+            fs::create_dir_all(staged).map_err(|error| error.to_string())?;
             fs::copy(entry.path(), target).map_err(|error| error.to_string())?;
         }
     }
@@ -1477,6 +1479,26 @@ mod tests {
         assert!(!root.join(".codex/agents").exists());
         assert_eq!(
             std::fs::read_to_string(root.join(".codex/rules/exec.rules")).unwrap(),
+            "allow"
+        );
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[test]
+    fn codex_swap_recreates_only_directories_holding_user_rules_files() {
+        let fixture = fixture_dir();
+        let root = fixture.join("repo");
+        std::fs::create_dir_all(root.join(".codex/rules/empty")).unwrap();
+        write(&root.join(".codex/rules/golang/style.md"), "old rule");
+        write(&root.join(".codex/rules/nested/deep/exec.rules"), "allow");
+        let stage = codex_stage(&fixture);
+
+        install_agent(Agent::Codex, &stage, &root).unwrap();
+
+        assert!(!root.join(".codex/rules/empty").exists());
+        assert!(!root.join(".codex/rules/golang").exists());
+        assert_eq!(
+            std::fs::read_to_string(root.join(".codex/rules/nested/deep/exec.rules")).unwrap(),
             "allow"
         );
         std::fs::remove_dir_all(fixture).unwrap();
