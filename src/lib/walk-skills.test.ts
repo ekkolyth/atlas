@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { walkSkillsFlat } from './walk-skills'
+import { skillEcosystems, walkSkillsFlat } from './walk-skills'
 
 function fixture(): string {
     const root = mkdtempSync(join(tmpdir(), 'walk-skills-'))
@@ -48,5 +48,27 @@ describe('walkSkillsFlat', () => {
         const root = fixture()
         const out = walkSkillsFlat(root)
         expect(out.find((f) => f.relPath === 'README.md')).toBeUndefined()
+    })
+})
+
+describe('skillEcosystems', () => {
+    it('maps tagged skills by installed name', () => {
+        const root = fixture()
+        writeFileSync(
+            join(root, 'domain-knowledge', 'establish', 'SKILL.md'),
+            '---\nname: establish\necosystem: go\n---\nbody'
+        )
+        expect(skillEcosystems(root)).toEqual(new Map([['establish', 'go']]))
+    })
+
+    it('rejects an unknown ecosystem in SKILL.md', () => {
+        const root = fixture()
+        writeFileSync(
+            join(root, 'commit', 'SKILL.md'),
+            '---\nname: commit\necosystem: cobol\n---\nbody'
+        )
+        expect(() => skillEcosystems(root)).toThrow(
+            /commit\/SKILL\.md: unknown ecosystem "cobol"/
+        )
     })
 })
