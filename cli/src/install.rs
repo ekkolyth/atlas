@@ -33,16 +33,24 @@ fn run_with_home(args: &AgentsArgs, releases: &Releases, home: &Path) -> Result<
         println!("{}", theme::muted().apply_to("nothing selected"));
         return Ok(());
     }
+    install_agents(releases, &agents, home, previous)
+}
 
+pub(crate) fn install_agents(
+    releases: &Releases,
+    agents: &[Agent],
+    home: &Path,
+    previous: Option<AtlasConfig>,
+) -> Result<(), String> {
     let downloads = std::env::temp_dir().join(format!(
-        "ekko-cfg-agents-{}-{}",
+        "atlas-install-{}-{}",
         std::process::id(),
         RUN_COUNTER.fetch_add(1, Ordering::Relaxed)
     ));
-    let result = acquire_and_install(releases, &agents, &downloads, home, previous);
+    let result = acquire_and_install(releases, agents, &downloads, home, previous);
     let _ = std::fs::remove_dir_all(&downloads);
     let (tag, report, save_error) = result?;
-    for line in report_lines(&tag, &agents, &report) {
+    for line in report_lines(&tag, agents, &report) {
         println!("{line}");
     }
     save_error.map_or(Ok(()), Err)
@@ -134,11 +142,14 @@ fn report_lines(tag: &str, agents: &[Agent], report: &GlobalReport) -> Vec<Strin
         .map(|agent| format!("[{}]", agent.name()))
         .collect();
     let width = labels.iter().map(String::len).max().unwrap_or(0);
-    let mut lines = vec![format!(
-        "{} {}",
-        theme::success().apply_to("installed"),
-        theme::accent().bold().apply_to(tag)
-    )];
+    let mut lines = vec![
+        format!(
+            "{} {}",
+            theme::success().apply_to("installed"),
+            theme::accent().bold().apply_to(tag)
+        ),
+        String::new(),
+    ];
     for (agent, label) in agents.iter().zip(&labels) {
         let styled = theme::agent(*agent).apply_to(label);
         let destinations = global::labels(*agent);
@@ -153,6 +164,9 @@ fn report_lines(tag: &str, agents: &[Agent], report: &GlobalReport) -> Vec<Strin
         ));
     }
     let indent = " ".repeat(2 + width + 3);
+    if !report.removed.is_empty() || !report.warnings.is_empty() {
+        lines.push(String::new());
+    }
     for path in &report.removed {
         lines.push(format!(
             "{indent}{}",
@@ -287,8 +301,10 @@ mod tests {
             lines,
             vec![
                 "installed atlas-20261026-120000",
+                "",
                 "  [claude]   ~/.claude/skills  ~/.claude/agents",
                 "  [codex]    ~/.agents/skills  ~/.codex/agents",
+                "",
                 "             removed ~/.claude/skills/old-skill (retired)",
                 "             ~/.claude/skills/theirs is now a symlink; left in place and no longer tracked",
             ]
@@ -554,6 +570,6 @@ mod tests {
 
         let lines = report_lines("atlas-1", &[Agent::Claude, Agent::Copilot], &report);
 
-        assert_eq!(lines[2], "  [copilot]");
+        assert_eq!(lines[3], "  [copilot]");
     }
 }

@@ -6,7 +6,9 @@ use crate::config::valid_entry_name;
 use crate::home::tilde;
 use crate::swap::{sync_dir, Agent};
 
-const STAGING_PREFIX: &str = ".ekko-cfg-";
+const STAGING_PREFIX: &str = ".atlas-staging-";
+// left behind by interrupted installs from before the rename
+const LEGACY_STAGING_PREFIX: &str = ".ekko-cfg-";
 
 pub struct Destination {
     pub payload: &'static str,
@@ -203,11 +205,9 @@ fn write_and_retire(
 fn remove_leftover_staging(target: &Path) -> std::io::Result<()> {
     for entry in fs::read_dir(target)? {
         let entry = entry?;
-        if entry
-            .file_name()
-            .to_string_lossy()
-            .starts_with(STAGING_PREFIX)
-        {
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        if name.starts_with(STAGING_PREFIX) || name.starts_with(LEGACY_STAGING_PREFIX) {
             remove_staging(&entry.path())?;
         }
     }
@@ -566,10 +566,15 @@ mod tests {
             "stale",
         );
         write(&home.join(".claude/agents/.ekko-cfg-9-bar.md"), "stale");
+        write(
+            &home.join(".claude/agents/.atlas-staging-7-baz.md"),
+            "stale",
+        );
         write(&home.join(".claude/skills/mine/SKILL.md"), "mine");
         install_global(&[(Agent::Claude, stage)], &home, &BTreeMap::new()).unwrap();
         assert!(!home.join(".claude/skills/.ekko-cfg-123-foo").exists());
         assert!(!home.join(".claude/agents/.ekko-cfg-9-bar.md").exists());
+        assert!(!home.join(".claude/agents/.atlas-staging-7-baz.md").exists());
         assert!(home.join(".claude/skills/mine/SKILL.md").is_file());
     }
 

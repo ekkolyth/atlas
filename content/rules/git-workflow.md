@@ -52,6 +52,12 @@ git merge -s ours origin/<branch> # when local should win and history must remai
 
 Don't create `git worktree add` setups unless explicitly asked. Work on the current branch. If isolation is needed, ask first.
 
+When a worktree is created, it goes in a `.worktrees/` folder at the repo root, and `.worktrees/` must be gitignored. Never put one in a folder next to the repo, such as `../<repo>-feature` or `../worktrees/<branch>`. If `.worktrees/` isn't in `.gitignore` yet, add it before creating the worktree.
+
+```sh
+git worktree add .worktrees/<branch> <branch>
+```
+
 ## No destructive shortcuts
 
 `git reset --hard`, `git checkout .`, `git restore .`, `git clean -fd`, `git branch -D` — never used to "get around" an obstacle. Investigate the obstacle first.

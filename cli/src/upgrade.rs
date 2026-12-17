@@ -1,3 +1,7 @@
+use crate::config::{self, AtlasConfig};
+use crate::home;
+use crate::install;
+use crate::release;
 use crate::releases::{Releases, REPO};
 use crate::theme;
 use sha2::{Digest, Sha256};
@@ -6,14 +10,21 @@ use std::path::Path;
 pub fn run(releases: &Releases) -> Result<(), String> {
     let exe = std::env::current_exe()
         .map_err(|error| format!("failed to locate the running binary: {error}"))?;
-    run_with_target(releases, &exe)
+    run_with_target(releases, &exe, home::home_dir().ok().as_deref())
 }
 
-fn run_with_target(releases: &Releases, target: &Path) -> Result<(), String> {
+fn run_with_target(releases: &Releases, target: &Path, home: Option<&Path>) -> Result<(), String> {
     let latest = releases.latest_tag()?;
-
     let installed = installed_tag();
-    if installed == latest {
+    // a broken config must not block the binary swap that might fix it
+    let global = home.map_or(Ok(None), config::load::<AtlasConfig>);
+    let agents_current = global.as_ref().map_or(true, |config| {
+        config
+            .as_ref()
+            .is_none_or(|config| config.release == latest)
+    });
+
+    if installed == latest && agents_current {
         println!(
             "{}",
             theme::success().apply_to(format!("already up to date ({latest})"))
@@ -21,6 +32,34 @@ fn run_with_target(releases: &Releases, target: &Path) -> Result<(), String> {
         return Ok(());
     }
 
+    if installed != latest {
+        upgrade_binary(releases, &latest, target)?;
+        println!(
+            "{} → {} {}",
+            theme::muted().apply_to(&installed),
+            theme::accent().bold().apply_to(&latest),
+            theme::muted().apply_to(format!("(from {REPO})"))
+        );
+    }
+
+    // with no config, install has never run and there is nothing to refresh
+    let (Some(home), Some(previous)) = (home, global?) else {
+        return Ok(());
+    };
+    if previous.release == latest {
+        return Ok(());
+    }
+    let agents = release::agents_named(&previous.harnesses);
+    if agents.is_empty() {
+        return Ok(());
+    }
+    if installed != latest {
+        println!();
+    }
+    install::install_agents(releases, &agents, home, Some(previous))
+}
+
+fn upgrade_binary(releases: &Releases, latest: &str, target: &Path) -> Result<(), String> {
     let asset = asset_name()?;
     let parent = target
         .parent()
@@ -30,17 +69,9 @@ fn run_with_target(releases: &Releases, target: &Path) -> Result<(), String> {
     std::fs::create_dir(&download_dir)
         .map_err(|error| format!("failed to create download directory: {error}"))?;
 
-    let result = download_verify_swap(releases, &latest, asset, &download_dir, target);
+    let result = download_verify_swap(releases, latest, asset, &download_dir, target);
     let _ = std::fs::remove_dir_all(&download_dir);
-    result?;
-
-    println!(
-        "{} → {} {}",
-        theme::muted().apply_to(&installed),
-        theme::accent().bold().apply_to(&latest),
-        theme::muted().apply_to(format!("(from {REPO})"))
-    );
-    Ok(())
+    result
 }
 
 fn download_verify_swap(
@@ -113,9 +144,11 @@ pub fn asset_name() -> Result<&'static str, String> {
 #[cfg(test)]
 mod tests {
     use super::verify_checksum;
+    use crate::config::{self, AtlasConfig};
     use crate::releases::Releases;
     use crate::test_server::serve;
-    use std::path::PathBuf;
+    use std::collections::BTreeMap;
+    use std::path::{Path, PathBuf};
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     const ABC_SHA256: &str = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
@@ -148,7 +181,7 @@ mod tests {
 
         let target = fixture.join("atlas");
         std::fs::write(&target, "old binary").unwrap();
-        super::run_with_target(&releases, &target).unwrap();
+        super::run_with_target(&releases, &target, None).unwrap();
 
         assert_eq!(std::fs::read_to_string(&target).unwrap(), "abc");
         let leftovers: Vec<_> = std::fs::read_dir(&fixture)
@@ -172,9 +205,89 @@ mod tests {
 
         let target = fixture.join("atlas");
         std::fs::write(&target, "current binary").unwrap();
-        super::run_with_target(&releases, &target).unwrap();
+        super::run_with_target(&releases, &target, None).unwrap();
 
         assert_eq!(std::fs::read_to_string(&target).unwrap(), "current binary");
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    fn sha256_hex(data: &[u8]) -> String {
+        use sha2::{Digest, Sha256};
+        Sha256::digest(data)
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect()
+    }
+
+    // claude.tar.gz shipping one skill, served as the current version's release
+    fn current_release_with_a_skill(fixture: &Path) -> Releases {
+        let bundle = fixture.join("bundle");
+        std::fs::create_dir_all(bundle.join("skills/foo")).unwrap();
+        std::fs::write(bundle.join("skills/foo/SKILL.md"), "foo").unwrap();
+        let assets = fixture.join("assets");
+        std::fs::create_dir(&assets).unwrap();
+        let status = std::process::Command::new("tar")
+            .arg("-czf")
+            .arg(assets.join("claude.tar.gz"))
+            .arg("-C")
+            .arg(&bundle)
+            .arg("skills")
+            .status()
+            .unwrap();
+        assert!(status.success());
+        let bytes = std::fs::read(assets.join("claude.tar.gz")).unwrap();
+        std::fs::write(
+            assets.join("checksums.txt"),
+            format!("{}  claude.tar.gz\n", sha256_hex(&bytes)),
+        )
+        .unwrap();
+        let tag = format!("v{}", env!("CARGO_PKG_VERSION"));
+        Releases::at(&serve(assets, Some(&tag)))
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn update_refreshes_global_agents_behind_the_latest_release() {
+        let fixture = fixture_dir();
+        let releases = current_release_with_a_skill(&fixture);
+        let home = fixture.join("home");
+        std::fs::create_dir(&home).unwrap();
+        config::save(
+            &home,
+            &AtlasConfig {
+                release: "v0.0.1".into(),
+                harnesses: vec!["claude".into()],
+                installed: BTreeMap::new(),
+            },
+        )
+        .unwrap();
+
+        let target = fixture.join("atlas");
+        std::fs::write(&target, "current binary").unwrap();
+        super::run_with_target(&releases, &target, Some(&home)).unwrap();
+
+        assert_eq!(std::fs::read_to_string(&target).unwrap(), "current binary");
+        assert!(home.join(".claude/skills/foo/SKILL.md").is_file());
+        let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
+        assert_eq!(saved.release, format!("v{}", env!("CARGO_PKG_VERSION")));
+        assert_eq!(saved.harnesses, ["claude"]);
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn update_installs_no_global_agents_without_a_config() {
+        let fixture = fixture_dir();
+        let releases = current_release_with_a_skill(&fixture);
+        let home = fixture.join("home");
+        std::fs::create_dir(&home).unwrap();
+
+        let target = fixture.join("atlas");
+        std::fs::write(&target, "current binary").unwrap();
+        super::run_with_target(&releases, &target, Some(&home)).unwrap();
+
+        assert!(!home.join(".claude").exists());
+        assert!(config::load::<AtlasConfig>(&home).unwrap().is_none());
         std::fs::remove_dir_all(fixture).unwrap();
     }
 
@@ -194,7 +307,7 @@ mod tests {
 
         let target = fixture.join("atlas");
         std::fs::write(&target, "old binary").unwrap();
-        let error = super::run_with_target(&releases, &target).unwrap_err();
+        let error = super::run_with_target(&releases, &target, None).unwrap_err();
 
         assert!(error.contains("checksum mismatch"), "{error}");
         assert_eq!(std::fs::read_to_string(&target).unwrap(), "old binary");
