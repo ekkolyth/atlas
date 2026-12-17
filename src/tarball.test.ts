@@ -1,11 +1,19 @@
 import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import {
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    rmSync,
+    writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { extract } from 'tar-stream'
 import { describe, expect, it } from 'vitest'
-import { type AtlasAgent, buildTarball } from './tarball'
+import { emptyByEcosystem } from './lib/ecosystems'
+import { pkgRoot } from './paths'
+import { ATLAS_AGENTS, type AtlasAgent, buildTarball } from './tarball'
 
 // Build a fake `dist/` layout (matches what the atlas build produces):
 //   dist/rules/<agent>/<files>
@@ -38,6 +46,53 @@ function fixtureDist(): string {
     writeFileSync(
         join(root, 'skills', 'establish', 'SKILL.md'),
         'establish body'
+    )
+    const e = emptyByEcosystem
+    writeFileSync(
+        join(root, 'ecosystems.json'),
+        JSON.stringify({
+            rules: {
+                claude: e(),
+                cursor: e(),
+                opencode: e(),
+                codex: e(),
+                copilot: e(),
+                zed: e(),
+            },
+            skills: e(),
+        })
+    )
+    return root
+}
+
+function ecosystemDist(): string {
+    const root = fixtureDist()
+    const files = [
+        'rules/opencode/rules/typescript/style.md',
+        'rules/claude/typescript/style.md',
+        'rules/copilot/typescript-style.instructions.md',
+        'skills/nextjs/SKILL.md',
+        'commands-opencode/nextjs.md',
+    ]
+    for (const file of files) {
+        mkdirSync(join(root, file, '..'), { recursive: true })
+        writeFileSync(join(root, file), 'body')
+    }
+    const e = emptyByEcosystem
+    const rules = {
+        claude: { ...e(), typescript: ['typescript/style.md'] },
+        cursor: e(),
+        opencode: { ...e(), typescript: ['rules/typescript/style.md'] },
+        codex: e(),
+        copilot: {
+            ...e(),
+            typescript: ['typescript-style.instructions.md'],
+        },
+        zed: e(),
+    }
+    writeFileSync(
+        join(root, 'ecosystems.json'),
+        JSON.stringify({ rules, skills: { ...e(), react: ['nextjs'] } })
     )
     return root
 }
@@ -98,12 +153,13 @@ describe('buildTarball', () => {
         })
         const paths = [...(await entries(tarGz)).keys()].sort()
         expect(paths).toEqual([
+            'ecosystems.json',
             'rules/style.md',
             'skills/commit/SKILL.md',
             'skills/establish/SKILL.md',
         ])
         expect(manifest.agent).toBe('claude')
-        expect(manifest.fileCount).toBe(3)
+        expect(manifest.fileCount).toBe(4)
         expect(manifest.totalBytes).toBe(tarGz.byteLength)
         expect(manifest.files.map((f) => f.path).sort()).toEqual(paths)
     })
@@ -116,13 +172,14 @@ describe('buildTarball', () => {
         })
         const paths = [...(await entries(tarGz)).keys()].sort()
         expect(paths).toEqual([
+            'ecosystems.json',
             'rules/AGENTS.md',
             'rules/rules/style.md',
             'skills/commit/SKILL.md',
             'skills/establish/SKILL.md',
         ])
         expect(manifest.agent).toBe('zed')
-        expect(manifest.fileCount).toBe(4)
+        expect(manifest.fileCount).toBe(5)
     })
 
     it('cursor tarball includes rules + skills, skills flattened', async () => {
@@ -133,11 +190,12 @@ describe('buildTarball', () => {
         })
         const paths = [...(await entries(tarGz)).keys()].sort()
         expect(paths).toEqual([
+            'ecosystems.json',
             'rules/style.md',
             'skills/commit/SKILL.md',
             'skills/establish/SKILL.md',
         ])
-        expect(manifest.fileCount).toBe(3)
+        expect(manifest.fileCount).toBe(4)
     })
 
     it('cursor and zed tarballs carry no sub-agents', async () => {
@@ -178,7 +236,7 @@ describe('buildTarball', () => {
             distFrom: dist,
         })
         const paths = [...(await entries(tarGz)).keys()]
-        expect(paths).toEqual(['rules/style.md'])
+        expect(paths).toEqual(['ecosystems.json', 'rules/style.md'])
     })
 
     it('opencode tarball includes the AGENTS.md root rule', async () => {
@@ -286,5 +344,65 @@ describe('buildTarball', () => {
                 distFrom: fixtureDist(),
             })
         ).rejects.toThrow()
+    })
+
+    it('writes the manifest contract for opencode', async () => {
+        const { tarGz } = await buildTarball({
+            agent: 'opencode',
+            distFrom: ecosystemDist(),
+        })
+        const contract = readFileSync(
+            join(
+                pkgRoot,
+                'cli',
+                'tests',
+                'testdata',
+                'contracts',
+                'ecosystems.json'
+            ),
+            'utf8'
+        )
+        expect((await entries(tarGz)).get('ecosystems.json')).toBe(contract)
+    })
+
+    it('lists only payloads the agent ships', async () => {
+        const dist = ecosystemDist()
+        const listed = async (agent: AtlasAgent) => {
+            const { tarGz } = await buildTarball({ agent, distFrom: dist })
+            const tarEntries = await entries(tarGz)
+            const manifest = JSON.parse(tarEntries.get('ecosystems.json') ?? '')
+            const paths = Object.values(manifest.ecosystems).flat().map(String)
+            return { names: [...tarEntries.keys()], paths }
+        }
+
+        const claude = await listed('claude')
+        expect(claude.paths).toContain('skills/nextjs')
+        expect(claude.paths.some((p) => p.startsWith('commands/'))).toBe(false)
+
+        const copilot = await listed('copilot')
+        expect(copilot.paths).toContain(
+            'rules/typescript-style.instructions.md'
+        )
+        expect(copilot.paths.some((p) => p.startsWith('skills/'))).toBe(false)
+
+        for (const agent of ATLAS_AGENTS) {
+            const { names, paths } = await listed(agent)
+            for (const path of paths) {
+                expect(
+                    names.some(
+                        (name) => name === path || name.startsWith(`${path}/`)
+                    ),
+                    `${agent}: ${path}`
+                ).toBe(true)
+            }
+        }
+    })
+
+    it('fails without dist/ecosystems.json', async () => {
+        const dist = fixtureDist()
+        rmSync(join(dist, 'ecosystems.json'))
+        await expect(
+            buildTarball({ agent: 'claude', distFrom: dist })
+        ).rejects.toThrow(/ecosystems\.json/)
     })
 })

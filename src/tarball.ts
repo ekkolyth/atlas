@@ -10,6 +10,7 @@ import { join, relative, sep } from 'node:path'
 import { promisify } from 'node:util'
 import { gzip } from 'node:zlib'
 import { pack } from 'tar-stream'
+import { ECOSYSTEMS, parseBuildEcosystems } from './lib/ecosystems'
 import { distRoot } from './paths'
 
 const gzipAsync = promisify(gzip)
@@ -21,7 +22,7 @@ export type AtlasAgent =
     | 'codex'
     | 'copilot'
     | 'zed'
-const AGENTS: AtlasAgent[] = [
+export const ATLAS_AGENTS: AtlasAgent[] = [
     'claude',
     'cursor',
     'opencode',
@@ -148,18 +149,47 @@ function collectConfig(distFrom: string, agent: AtlasAgent): Entry[] {
     }
 }
 
-function collectEntries(distFrom: string, agent: AtlasAgent): Entry[] {
-    // Cursor reads SKILL.md natively out of .cursor/skills/, so it takes the
-    // skills payload — but not the sub-agents one: it discovers those from flat
-    // .md files in .cursor/agents/ under its own frontmatter dialect, and the
-    // nested Claude-shape tree we emit is not that shape. Zed is excluded for a
-    // blunter reason: Zed Agent has no sub-agent surface at all.
-    const wantsSkills =
+// Cursor reads SKILL.md natively out of .cursor/skills/, so it takes the
+// skills payload — but not the sub-agents one: it discovers those from flat
+// .md files in .cursor/agents/ under its own frontmatter dialect, and the
+// nested Claude-shape tree we emit is not that shape. Zed is excluded for a
+// blunter reason: Zed Agent has no sub-agent surface at all.
+function shipsSkills(agent: AtlasAgent): boolean {
+    return (
         agent === 'claude' ||
         agent === 'zed' ||
         agent === 'opencode' ||
         agent === 'codex' ||
         agent === 'cursor'
+    )
+}
+
+// dist/ecosystems.json lists payload paths per ecosystem for every agent. The
+// tarball keeps only what this agent ships, as paths relative to the tarball
+// root, so the installer can skip an ecosystem's files.
+function collectEcosystemManifest(distFrom: string, agent: AtlasAgent): Entry {
+    const membership = parseBuildEcosystems(
+        JSON.parse(readFileSync(join(distFrom, 'ecosystems.json'), 'utf8'))
+    )
+    const ecosystems: Record<string, string[]> = {}
+    for (const key of ECOSYSTEMS) {
+        const paths = membership.rules[agent][key].map((p) => `rules/${p}`)
+        if (shipsSkills(agent)) {
+            paths.push(...membership.skills[key].map((n) => `skills/${n}`))
+        }
+        if (agent === 'opencode') {
+            paths.push(...membership.skills[key].map((n) => `commands/${n}.md`))
+        }
+        ecosystems[key] = paths.sort((a, b) => a.localeCompare(b))
+    }
+    return {
+        body: Buffer.from(`${JSON.stringify({ ecosystems }, null, 2)}\n`),
+        path: 'ecosystems.json',
+    }
+}
+
+function collectEntries(distFrom: string, agent: AtlasAgent): Entry[] {
+    const wantsSkills = shipsSkills(agent)
     const wantsAgents = wantsSkills && agent !== 'cursor' && agent !== 'zed'
     const out = [
         ...collectRules(distFrom, agent),
@@ -167,6 +197,7 @@ function collectEntries(distFrom: string, agent: AtlasAgent): Entry[] {
         ...(wantsAgents ? collectAgents(distFrom, agent) : []),
         ...collectCommands(distFrom, agent),
         ...collectConfig(distFrom, agent),
+        collectEcosystemManifest(distFrom, agent),
     ]
     out.sort((a, b) => a.path.localeCompare(b.path))
     return out
@@ -216,7 +247,8 @@ export async function buildTarball({
     // Built dist root (contains rules/<agent>/, skills/<skill>/, agents/).
     distFrom: string
 }): Promise<{ manifest: TarballManifest; tarGz: Buffer }> {
-    if (!AGENTS.includes(agent)) throw new Error(`unknown agent: ${agent}`)
+    if (!ATLAS_AGENTS.includes(agent))
+        throw new Error(`unknown agent: ${agent}`)
     const entries = collectEntries(distFrom, agent)
     const tarBytes = await packEntries(entries)
     const tarGz = await gzipAsync(tarBytes, { level: 9 })
@@ -252,7 +284,7 @@ async function main() {
     const outDir = args.out
     if (!outDir) throw new Error('--out <dir> required')
     const distFrom = args.dist ?? distRoot
-    const agents = (args.agents?.split(',') ?? AGENTS) as AtlasAgent[]
+    const agents = (args.agents?.split(',') ?? ATLAS_AGENTS) as AtlasAgent[]
     mkdirSync(outDir, { recursive: true })
     for (const agent of agents) {
         const { tarGz, manifest } = await buildTarball({ agent, distFrom })
