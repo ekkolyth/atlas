@@ -49,7 +49,7 @@ Then ask about each row in table order, then ask about the suggested settings. N
 
 - If the answer is free text, a question, or a value you didn't offer, respond to it, then ask again under the same number until the key is settled.
 - If a key needs a minimum version, say what an older version does with it. Some tools ignore the whole file.
-- If the shared file leaves out a key that one machine needs, say that the machine keeps the key only if the shared file is merged in rather than copied over.
+- If the shared file leaves out a key that one machine needs, say that the machine keeps the key, because steps 6 and 7 merge the shared file in rather than copying it over.
 
 **Done when** every row and every suggested setting has an answer.
 
@@ -61,13 +61,13 @@ Show the complete file as a preview in one final question. Next to it, list ever
 
 ### 6. Write it
 
-1. Write the shared file to the live path on this machine. Parse it with the format's own parser, for example `jq -e .` for JSON.
-2. Ask which branch the backup change goes on, unless that is already settled.
-3. Copy the live file to the backup path so the two are byte-identical. Delete any backup files the user chose to delete.
+1. Ask which branch the backup change goes on, unless that is already settled.
+2. Write the approved shared file to the backup path. Parse it with the format's own parser, for example `jq -e .` for JSON. Delete any backup files the user chose to delete.
+3. Merge the backup into the live file on this machine with the merge command from step 7, so this machine keeps its machine-local and secret keys the same way the other machines do. Parse the live file afterwards. Then delete by hand, from the live file, the keys and array entries the user chose to drop.
 4. Before you commit, search the backup diff for secret-shaped values: known token prefixes such as `ghp_`, `github_pat_`, `sk-`, `xox`, and `AKIA`, and long base64 or hex strings. If one appears, stop and remove it. Do not commit.
 5. Run the project's linter on the backup, then commit with `/commit`.
 
-**Done when** the commit exists, the backup holds no secret value, `diff` shows the live file and the backup differ only in the secret keys, and the linter exits `0`.
+**Done when** the commit exists, the backup is the approved shared file and holds no secret value, the live file parses and has the backup's value for every shared key, and the linter exits `0`.
 
 ### 7. Give steps for the other machines
 
