@@ -14,8 +14,9 @@ Merge one tool's config from every machine the user runs it on, plus the backup 
 - **Backup:** the repo copy. Look for its path in the atlas `context/reference/` entries first. If there is no entry, run `git ls-files | grep -i <tool>`, confirm the match with the user, and offer to record the path as a `reference` entry with `atlas-update`. Read every backup file for the tool, and run `git log` on each to see when it last changed.
 - **Apply path:** whatever copies the backup onto a machine. If nothing does, tell the user that syncing is a manual copy.
 - **Other machines:** ask the user to paste each machine's file (`cat <path>`), with every token, API key, and password replaced by `<redacted:LAST4>`, where `LAST4` is the value's last four characters. The last four characters let you tell two values apart without seeing either one. Never quote a secret value back, and never print one from the live file.
+- **Operating system:** record the operating system of this machine (`uname -s`) and ask for the operating system of each other machine.
 
-**Done when** you have read every source in full and the user confirms no machine is missing.
+**Done when** you have read every source in full, every machine has a recorded operating system, and the user confirms no machine is missing.
 
 ### 2. Look up each key
 
@@ -34,13 +35,17 @@ Show every secret value as `<redacted:LAST4>`, in this table, in the questions i
 
 Mark the **secret** keys too: tokens, API keys, passwords, and any `env` or header value under an MCP or server entry. A secret key is always machine-local, even when every source agrees on it. It never goes into the shared file or the backup, and the user cannot choose to share it. List the secret keys under the table so the user knows each machine keeps its own.
 
+Mark the **OS-specific** keys: keys whose value differs because the machines run different operating systems, such as path formats, shells, keybindings, fonts, and platform-only settings. Machines on the same operating system usually agree on these.
+
 Under the table, list the keys every source already agrees on. Then list documented settings that no source uses but would help the user. Tie each one to something concrete, like a rule the user keeps or a problem from this session, and make sure it changes behaviour from the default.
 
 **Done when** every key that differs has a row with a recommendation.
 
 ### 4. Ask about each row
 
-Ask one question per call with the harness's question tool, in table order, then ask about the suggested settings. Number the questions per `list-nesting.md`. Make each question complete on its own: name the key, give each source's value, and put the recommended option first.
+Ask every question in this step with the harness's question tool, one question per call. If any key is OS-specific, ask first whether to keep one shared file for every machine, or one shared file per operating system. Name the OS-specific keys and each operating system's values in the question. With one file per operating system, ask the user for each file's backup path, and settle each OS-specific key once per operating system. Every later step then applies to each shared file, and each machine uses the file for its own operating system.
+
+Then ask about each row in table order, then ask about the suggested settings. Number the questions per `list-nesting.md`. Make each question complete on its own: name the key, give each source's value, and put the recommended option first.
 
 - If the answer is free text, a question, or a value you didn't offer, respond to it, then ask again under the same number until the key is settled.
 - If a key needs a minimum version, say what an older version does with it. Some tools ignore the whole file.
