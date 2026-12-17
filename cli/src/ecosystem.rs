@@ -71,6 +71,7 @@ impl Members {
 }
 
 pub(crate) fn filter_stage(stage: &Path, selected: &[Ecosystem]) -> Result<(), String> {
+    refuse_symlinks(stage)?;
     let text = std::fs::read_to_string(stage.join(MANIFEST))
         .map_err(|error| format!("failed to read {MANIFEST}: {error}"))?;
     let manifest: Manifest = serde_json::from_str(&text)
@@ -95,6 +96,27 @@ pub(crate) fn filter_stage(stage: &Path, selected: &[Ecosystem]) -> Result<(), S
     if let Some(router) = router {
         std::fs::write(stage.join(ROUTER), router)
             .map_err(|error| format!("failed to write {ROUTER}: {error}"))?;
+    }
+    Ok(())
+}
+
+// a valid stage never holds a symlink, and removing or rewriting through one would
+// reach files outside the stage
+fn refuse_symlinks(directory: &Path) -> Result<(), String> {
+    for entry in std::fs::read_dir(directory)
+        .map_err(|error| format!("failed to read {}: {error}", directory.display()))?
+    {
+        let entry = entry.map_err(|error| format!("failed to read directory entry: {error}"))?;
+        let path = entry.path();
+        let file_type = entry
+            .file_type()
+            .map_err(|error| format!("failed to inspect {}: {error}", path.display()))?;
+        if file_type.is_symlink() {
+            return Err(format!("refusing symlink in stage: {}", path.display()));
+        }
+        if file_type.is_dir() {
+            refuse_symlinks(&path)?;
+        }
     }
     Ok(())
 }
@@ -376,6 +398,52 @@ mod tests {
 
         assert!(error.contains("unsafe path"), "{error}");
         assert!(dir.join("skills/nextjs/SKILL.md").exists());
+    }
+
+    #[test]
+    fn fails_on_a_symlinked_directory_before_removing_anything() {
+        let dir = fixture_dir();
+        let outside = fixture_dir();
+        stage_from_samples(&dir);
+        write(&outside, "secret", "keep");
+        std::os::unix::fs::symlink(&outside, dir.join("escape")).unwrap();
+        write(
+            &dir,
+            "ecosystems.json",
+            &manifest_with("rust", "[\"escape/secret\"]"),
+        );
+
+        let error = filter_stage(&dir, &[]).unwrap_err();
+
+        assert!(error.contains("refusing symlink"), "{error}");
+        assert_eq!(
+            std::fs::read_to_string(outside.join("secret")).unwrap(),
+            "keep"
+        );
+        assert!(dir.join("skills/nextjs/SKILL.md").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+        std::fs::remove_dir_all(&outside).unwrap();
+    }
+
+    #[test]
+    fn fails_on_a_symlinked_router_before_rewriting_it() {
+        let dir = fixture_dir();
+        let outside = fixture_dir();
+        stage_from_samples(&dir);
+        write(&outside, "notes.md", ROUTER_SAMPLE);
+        std::fs::remove_file(dir.join("rules/AGENTS.md")).unwrap();
+        std::os::unix::fs::symlink(outside.join("notes.md"), dir.join("rules/AGENTS.md")).unwrap();
+
+        let error = filter_stage(&dir, &[]).unwrap_err();
+
+        assert!(error.contains("refusing symlink"), "{error}");
+        assert_eq!(
+            std::fs::read_to_string(outside.join("notes.md")).unwrap(),
+            ROUTER_SAMPLE
+        );
+        assert!(dir.join("skills/nextjs/SKILL.md").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+        std::fs::remove_dir_all(&outside).unwrap();
     }
 
     #[test]
