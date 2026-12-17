@@ -508,7 +508,7 @@ fn stage_codex_policies(existing: &Path, staged: &Path) -> Result<(), String> {
             && entry.path().extension().is_some_and(|ext| ext == "rules")
             && !target.exists()
         {
-            // a directory is staged only when it holds a file to keep, so a retired
+            // a directory is staged only when it holds a file to keep, so a deselected
             // ecosystem's emptied directory is not recreated
             fs::create_dir_all(staged).map_err(|error| error.to_string())?;
             fs::copy(entry.path(), target).map_err(|error| error.to_string())?;

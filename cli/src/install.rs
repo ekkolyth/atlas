@@ -630,6 +630,7 @@ mod tests {
         assert_eq!(saved.harnesses, ["codex"]);
         assert_eq!(saved.installed["~/.claude/skills"], ["foo"]);
         assert_eq!(saved.installed["~/.claude/agents"], ["old.md"]);
+        assert_eq!(saved.ecosystems, None);
         std::fs::remove_dir_all(fixture).unwrap();
     }
 

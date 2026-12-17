@@ -143,7 +143,8 @@ fn deselecting_an_ecosystem_retires_its_skills() {
         "{}",
         String::from_utf8_lossy(&second.stderr)
     );
-    assert!(String::from_utf8_lossy(&second.stdout).contains("skills/rust (retired)"));
+    let stdout = String::from_utf8_lossy(&second.stdout);
+    assert!(stdout.contains("skills/rust (retired)"), "{stdout}");
     assert!(!home.join(".claude/skills/rust").exists());
     assert!(home.join(".claude/skills/postgres").exists());
     fs::remove_dir_all(fixture).unwrap();

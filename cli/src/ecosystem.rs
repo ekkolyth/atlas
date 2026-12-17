@@ -91,7 +91,7 @@ pub(crate) fn filter_stage(stage: &Path, selected: &[Ecosystem]) -> Result<(), S
     let router = filtered_router(stage, selected)?;
     for path in &unselected {
         remove(path)?;
-        prune_empty_parents(stage, path);
+        prune_empty_parents(stage, path)?;
     }
     if let Some(router) = router {
         std::fs::write(stage.join(ROUTER), router)
@@ -181,7 +181,7 @@ fn remove(path: &Path) -> Result<(), String> {
 
 // swap::sync_dir_except recreates every source directory, so an emptied one would
 // otherwise survive in the user's tree
-fn prune_empty_parents(stage: &Path, removed: &Path) {
+fn prune_empty_parents(stage: &Path, removed: &Path) -> Result<(), String> {
     let mut directory: Option<PathBuf> = removed.parent().map(Path::to_path_buf);
     while let Some(current) = directory {
         if current == stage || !current.starts_with(stage) {
@@ -189,9 +189,13 @@ fn prune_empty_parents(stage: &Path, removed: &Path) {
         }
         match std::fs::remove_dir(&current) {
             Ok(()) => directory = current.parent().map(Path::to_path_buf),
-            Err(_) => break,
+            Err(error) if error.kind() == std::io::ErrorKind::DirectoryNotEmpty => break,
+            Err(error) => {
+                return Err(format!("failed to remove {}: {error}", current.display()));
+            }
         }
     }
+    Ok(())
 }
 
 pub(crate) fn names(ecosystems: &[Ecosystem]) -> Vec<String> {
@@ -230,10 +234,11 @@ pub(crate) fn resolve(
         return Ok(flagged);
     }
     let previous = recorded.map(|record| match record {
-        Some(names) => ALL
-            .into_iter()
-            .filter(|ecosystem| names.iter().any(|name| name == ecosystem.name()))
-            .collect(),
+        Some(names) => with_implied(
+            &ALL.into_iter()
+                .filter(|ecosystem| names.iter().any(|name| name == ecosystem.name()))
+                .collect::<Vec<_>>(),
+        ),
         None => ALL.to_vec(),
     });
     let ask = interactive
@@ -331,9 +336,10 @@ mod tests {
         assert!(!dir.join("commands/nextjs.md").exists());
         assert!(dir.join("rules/rules/general.md").exists());
         let router = std::fs::read_to_string(dir.join("rules/AGENTS.md")).unwrap();
-        assert!(!router.contains("atlas:ecosystem="));
-        assert!(router.contains("`<rules>/general-behavior.md`"));
-        assert!(router.contains("`<rules>/frontend/colors.md`"));
+        assert!(!router.contains("atlas:ecosystem="), "{router}");
+        assert!(router.contains("`<rules>/general-behavior.md`"), "{router}");
+        assert!(router.contains("`<rules>/frontend/colors.md`"), "{router}");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
@@ -348,6 +354,7 @@ mod tests {
         assert!(dir.join("commands/nextjs.md").exists());
         let router = std::fs::read_to_string(dir.join("rules/AGENTS.md")).unwrap();
         assert_eq!(router, ROUTER_SAMPLE.replace(GO_LINE, ""));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
@@ -358,8 +365,12 @@ mod tests {
         filter_stage(&dir, &[Ecosystem::Go]).unwrap();
 
         let router = std::fs::read_to_string(dir.join("rules/AGENTS.md")).unwrap();
-        assert!(router.contains("`<rules>/golang/style.md` <!-- atlas:ecosystem=go -->"));
-        assert!(!router.contains("atlas:ecosystem=react"));
+        assert!(
+            router.contains("`<rules>/golang/style.md` <!-- atlas:ecosystem=go -->"),
+            "{router}"
+        );
+        assert!(!router.contains("atlas:ecosystem=react"), "{router}");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
@@ -369,6 +380,7 @@ mod tests {
         let error = filter_stage(&dir, &[]).unwrap_err();
 
         assert!(error.contains("ecosystems.json"), "{error}");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
@@ -382,6 +394,7 @@ mod tests {
         );
 
         assert!(filter_stage(&dir, &[]).is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
@@ -398,6 +411,7 @@ mod tests {
 
         assert!(error.contains("unsafe path"), "{error}");
         assert!(dir.join("skills/nextjs/SKILL.md").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
@@ -460,6 +474,7 @@ mod tests {
 
         assert!(error.contains("missing path"), "{error}");
         assert!(dir.join("skills/nextjs/SKILL.md").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
@@ -474,6 +489,39 @@ mod tests {
         assert!(error.contains("unknown ecosystem \"python\""), "{error}");
         assert!(dir.join("skills/nextjs/SKILL.md").exists());
         assert!(dir.join("rules/rules/typescript/style.md").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn fails_on_an_unterminated_router_marker_before_removing_anything() {
+        let dir = fixture_dir();
+        stage_from_samples(&dir);
+        let router = format!("{ROUTER_SAMPLE}- x <!-- atlas:ecosystem=go\n");
+        write(&dir, "rules/AGENTS.md", &router);
+
+        let error = filter_stage(&dir, &[]).unwrap_err();
+
+        assert!(error.contains("unterminated ecosystem marker"), "{error}");
+        assert!(dir.join("skills/nextjs/SKILL.md").exists());
+        assert!(dir.join("rules/rules/typescript/style.md").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn fails_on_an_unknown_top_level_manifest_key() {
+        let dir = fixture_dir();
+        stage_from_samples(&dir);
+        write(
+            &dir,
+            "ecosystems.json",
+            &MANIFEST_SAMPLE.replacen("{", "{\"extra\": [],", 1),
+        );
+
+        let error = filter_stage(&dir, &[]).unwrap_err();
+
+        assert!(error.contains("failed to parse ecosystems.json"), "{error}");
+        assert!(dir.join("skills/nextjs/SKILL.md").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
@@ -483,6 +531,7 @@ mod tests {
         std::fs::remove_file(dir.join("rules/AGENTS.md")).unwrap();
 
         filter_stage(&dir, &[]).unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
@@ -497,6 +546,7 @@ mod tests {
         assert!(!dir.join("commands").exists());
         assert!(dir.join("rules/rules").exists());
         assert!(dir.exists());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
@@ -513,6 +563,7 @@ mod tests {
         );
 
         filter_stage(&dir, &[]).unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     fn no_pick(_: &[Ecosystem]) -> Result<Vec<Ecosystem>, String> {
@@ -545,6 +596,19 @@ mod tests {
             no_pick,
         );
         assert_eq!(result, Ok(vec![Ecosystem::Go]));
+    }
+
+    #[test]
+    fn a_recorded_react_brings_typescript() {
+        let record = Some(vec!["react".to_string()]);
+        let result = resolve(
+            &EcosystemFlags::default(),
+            Some(&record),
+            Prompt::WithoutRecord,
+            false,
+            no_pick,
+        );
+        assert_eq!(result, Ok(vec![Ecosystem::Typescript, Ecosystem::React]));
     }
 
     #[test]

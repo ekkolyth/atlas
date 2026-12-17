@@ -170,7 +170,7 @@ pub(crate) fn extract_one(
 mod tests {
     use super::{agents_named, preselection, EcosystemFlags, HarnessFlags};
     use crate::config::AtlasConfig;
-    use crate::ecosystem::Ecosystem;
+    use crate::ecosystem::{Ecosystem, ALL};
     use crate::swap::Agent;
     use std::collections::BTreeMap;
 
@@ -225,5 +225,17 @@ mod tests {
             flags.selected(),
             vec![Ecosystem::Typescript, Ecosystem::React]
         );
+    }
+
+    #[test]
+    fn every_ecosystem_has_a_flag() {
+        let flags = EcosystemFlags {
+            typescript: true,
+            react: true,
+            go: true,
+            rust: true,
+            db: true,
+        };
+        assert_eq!(flags.selected(), ALL.to_vec());
     }
 }

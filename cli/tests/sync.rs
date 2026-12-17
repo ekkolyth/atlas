@@ -375,6 +375,8 @@ fn sync_deselecting_an_ecosystem_removes_its_rules_and_router_lines() {
 
     sync(&[]);
     assert!(target.join(".agents/rules/golang/style.md").exists());
+    let kept = fs::read_to_string(target.join(".agents/atlas/.atlas.config.json")).unwrap();
+    assert!(kept.contains("\"go\""), "{kept}");
 
     sync(&["--rust"]);
     assert!(!target.join(".agents/rules/golang").exists());

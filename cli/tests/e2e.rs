@@ -26,7 +26,7 @@ fn run_atlas(args: &[&str], releases_url: &str, home: &Path, work: &Path) -> Out
 
 #[test]
 #[ignore = "needs real tarballs: ATLAS_E2E_TARBALLS=<dir from `bun run tarball --out <dir>`>"]
-fn real_tarballs_install_and_retire_ecosystems() {
+fn real_tarballs_install_and_deselect_ecosystems() {
     let tarballs = PathBuf::from(
         std::env::var("ATLAS_E2E_TARBALLS")
             .expect("set ATLAS_E2E_TARBALLS to the directory `bun run tarball --out` wrote"),
@@ -58,7 +58,8 @@ fn real_tarballs_install_and_retire_ecosystems() {
     }
 
     let output = run_atlas(&["install", "--claude", "--go"], &url, &home, &work);
-    assert!(String::from_utf8_lossy(&output.stdout).contains("skills/rust (retired)"));
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("skills/rust (retired)"), "{stdout}");
     assert!(!skills.join("rust").exists());
 
     let golang_rules = work.join(".codex/rules/golang");
