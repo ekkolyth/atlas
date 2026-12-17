@@ -10,11 +10,20 @@ Merge one tool's config from every machine the user runs it on, plus the backup 
 
 ### 1. Find the sources
 
-- **Live file:** the tool's config on this machine. Read the whole file.
+- **Live file:** the tool's config on this machine. Read the whole file, but only through the redacting read below. Never read it with `cat` or a plain file read, because that puts every token into the transcript.
 - **Backup:** the repo copy. Look for its path in the atlas `context/reference/` entries first. If there is no entry, run `git ls-files | grep -i <tool>`, confirm the match with the user, and offer to record the path as a `reference` entry with `atlas-update`. Read every backup file for the tool, and run `git log` on each to see when it last changed.
 - **Apply path:** whatever copies the backup onto a machine. If nothing does, tell the user that syncing is a manual copy.
-- **Other machines:** ask the user to paste each machine's file (`cat <path>`), with every token, API key, and password replaced by `<redacted:LAST4>`, where `LAST4` is the value's last four characters. The last four characters let you tell two values apart without seeing either one. Never quote a secret value back, and never print one from the live file.
+- **Other machines:** give the user the redacting read command for each machine's file, and ask them to paste its output. Never ask for `cat <path>`. Before you use a paste, search it for secret-shaped values: known token prefixes such as `ghp_`, `github_pat_`, `sk-`, `xox`, and `AKIA`, and long base64 or hex strings. If one appears, do not quote it or use it. Tell the user which key leaked so they can rotate it, and ask for a new paste.
+- **Same file:** check whether the live file is the backup, or a symlink to it: `test <live> -ef <backup> && echo same`. Dotfiles managers such as GNU stow set this up. If it prints `same`, stop. Writing the backup would also write this machine's live file, so its secret and machine-local keys would be lost. Ask the user where those keys should live, for example in a separate untracked override file, and do not write the backup until that is settled.
 - **Operating system:** record the operating system of this machine (`uname -s`) and ask for the operating system of each other machine.
+
+The **redacting read** for JSON replaces every value under a secret-named key, an `env` key, or a `headers` key with `<redacted:LAST4>`, where `LAST4` is the value's last four characters. A value of eight characters or fewer shows as `<redacted>`. The last four characters let you tell two values apart without seeing either one.
+
+```sh
+jq 'def red: if type == "string" and (startswith("<redacted") | not) then (if length > 8 then "<redacted:\(.[-4:])>" else "<redacted>" end) elif type == "number" then "<redacted>" else . end; walk(if type == "object" then with_entries(if (.key | test("token|secret|passw|api[_-]?key|access[_-]?key|private[_-]?key|authorization|bearer|credential|cookie"; "i")) or .key == "env" or .key == "headers" then .value |= walk(red) else . end) else . end)' <path>
+```
+
+For TOML or YAML, convert the file to JSON with a tool the machine has, for example `yq -o json <path>`, and pipe that through the same filter. If no converter is available, ask the user before you read the file. Never quote a secret value back.
 
 **Done when** you have read every source in full, every machine has a recorded operating system, and the user confirms no machine is missing.
 
@@ -63,7 +72,7 @@ Show the complete file as a preview in one final question. Next to it, list ever
 
 1. Ask which branch the backup change goes on, unless that is already settled.
 2. Write the approved shared file to the backup path. Parse it with the format's own parser, for example `jq -e .` for JSON. Delete any backup files the user chose to delete.
-3. Merge the backup into the live file on this machine with the merge command from step 7, so this machine keeps its machine-local and secret keys the same way the other machines do. Parse the live file afterwards. Then delete by hand, from the live file, the keys and array entries the user chose to drop.
+3. Merge the backup into the live file on this machine with the merge command from step 7, so this machine keeps its machine-local and secret keys the same way the other machines do. Parse the live file afterwards. Then delete by hand, from the live file, the keys and array entries the user chose to drop, and the old version of every array entry the user edited.
 4. Before you commit, search the backup diff for secret-shaped values: known token prefixes such as `ghp_`, `github_pat_`, `sk-`, `xox`, and `AKIA`, and long base64 or hex strings. If one appears, stop and remove it. Do not commit.
 5. Run the project's linter on the backup, then commit with `/commit`.
 
@@ -80,8 +89,8 @@ For each other machine, give the user:
   cp <live> <live>.bak && jq -s 'def m($a; $b): if ($a|type) == "object" and ($b|type) == "object" then reduce (($a + $b) | keys_unsorted[]) as $k ($a; .[$k] = m($a[$k]; $b[$k])) elif ($a|type) == "array" and ($b|type) == "array" then $a + ($b - $a) elif $b == null then $a else $b end; m(.[0]; .[1])' <live> <backup> > <tmp> && mv <tmp> <live>
   ```
 
-  Objects merge key by key, and the backup wins every conflict between two plain values. Arrays merge as a union: the live entries stay and the backup's new entries go on the end. So the merge removes nothing. Do not use `jq -s '.[0] * .[1]'`, because it replaces whole arrays. For JSONC, TOML, or YAML, give the equivalent for that format, or a list of manual edits.
-- **Leftovers:** keys and array entries the merge keeps that the user chose to drop, to delete by hand.
+  Objects merge key by key, and the backup wins every conflict between two plain values. Arrays merge as a union: the live entries stay and the backup's new entries go on the end. So the merge removes nothing, and an array entry the user edited ends up twice: the old version from the live file and the new one from the backup. For example, a hook whose command changed from `old.sh` to `new.sh` keeps both, and both run. Do not use `jq -s '.[0] * .[1]'`, because it replaces whole arrays. For JSONC, TOML, or YAML, give the equivalent for that format, or a list of manual edits.
+- **Leftovers:** keys and array entries the merge keeps that the user chose to drop, and the old version of every array entry the user edited, to delete by hand.
 
 New settings usually apply only to new sessions. Tell the user which settings you could not check in this session.
 
