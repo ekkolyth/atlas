@@ -89,6 +89,7 @@ fn run_with_root(
                 .iter()
                 .map(|agent| agent.name().to_string())
                 .collect(),
+            ecosystems: None,
         },
     )
     .err();
@@ -506,6 +507,7 @@ mod tests {
         RepoConfig {
             release: release.into(),
             harnesses: harnesses.iter().map(|name| name.to_string()).collect(),
+            ecosystems: None,
         }
     }
 
@@ -830,6 +832,7 @@ mod tests {
         AtlasConfig {
             release: release.into(),
             harnesses: Vec::new(),
+            ecosystems: None,
             installed: Default::default(),
         }
     }

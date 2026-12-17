@@ -257,6 +257,7 @@ mod tests {
             &AtlasConfig {
                 release: "v0.0.1".into(),
                 harnesses: vec!["claude".into()],
+                ecosystems: None,
                 installed: BTreeMap::new(),
             },
         )

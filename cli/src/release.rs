@@ -141,6 +141,7 @@ mod tests {
         let config = AtlasConfig {
             release: "atlas-1".into(),
             harnesses: vec!["codex".into(), "vim".into(), "claude".into()],
+            ecosystems: None,
             installed: BTreeMap::new(),
         };
         assert_eq!(

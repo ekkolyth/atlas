@@ -86,6 +86,7 @@ fn acquire_and_install(
                         .iter()
                         .map(|agent| agent.name().to_string())
                         .collect(),
+                    ecosystems: None,
                     installed: merged(&previous_installed, &report),
                 },
             )
@@ -273,6 +274,7 @@ mod tests {
             &AtlasConfig {
                 release: release.into(),
                 harnesses: vec!["codex".into()],
+                ecosystems: None,
                 installed: installed(entries),
             },
         )

@@ -2,6 +2,7 @@ use clap::{Parser, Subcommand};
 
 mod atomic;
 mod config;
+mod ecosystem;
 mod global;
 pub mod home;
 mod install;
