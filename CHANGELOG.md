@@ -1,5 +1,13 @@
 # @ekkolyth/atlas
 
+## 0.2.4
+
+### Patch Changes
+
+- c2904d4: `atlas upgrade` now also reinstalls the global skills and sub-agents for the recorded harnesses when `~/.atlas.config.json` is behind the latest release, and `atlas sync` points at `atlas upgrade` for that case. Temporary and staging folders are named after atlas instead of `ekko-cfg`, and the sync and install reports put blank lines between sections.
+- 573093a: Adds the `merge-config` skill, which merges one tool's config from several machines and its repo backup into one agreed file, one question per difference, then backs it up and gives merge steps for the other machines
+- f99bc5e: Require worktrees to live in a gitignored `.worktrees/` folder at the repo root, never in a folder next to the repo
+
 ## 0.2.3
 
 ### Patch Changes
