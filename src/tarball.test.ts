@@ -13,7 +13,12 @@ import { extract } from 'tar-stream'
 import { describe, expect, it } from 'vitest'
 import { emptyByEcosystem } from './lib/ecosystems'
 import { pkgRoot } from './paths'
-import { ATLAS_AGENTS, type AtlasAgent, buildTarball } from './tarball'
+import {
+    ATLAS_AGENTS,
+    type AtlasAgent,
+    buildTarball,
+    entryCoversPath,
+} from './tarball'
 
 // Build a fake `dist/` layout (matches what the atlas build produces):
 //   dist/rules/<agent>/<files>
@@ -95,6 +100,16 @@ function ecosystemDist(): string {
         JSON.stringify({ rules, skills: { ...e(), react: ['nextjs'] } })
     )
     return root
+}
+
+function listedPaths(manifestText: string): string[] {
+    const manifest: unknown = JSON.parse(manifestText)
+    if (typeof manifest !== 'object' || manifest === null) return []
+    const ecosystems: unknown = Reflect.get(manifest, 'ecosystems')
+    if (typeof ecosystems !== 'object' || ecosystems === null) return []
+    return Object.values(ecosystems)
+        .flat()
+        .filter((path): path is string => typeof path === 'string')
 }
 
 async function entries(tarGz: Buffer): Promise<Map<string, string>> {
@@ -370,8 +385,7 @@ describe('buildTarball', () => {
         const listed = async (agent: AtlasAgent) => {
             const { tarGz } = await buildTarball({ agent, distFrom: dist })
             const tarEntries = await entries(tarGz)
-            const manifest = JSON.parse(tarEntries.get('ecosystems.json') ?? '')
-            const paths = Object.values(manifest.ecosystems).flat().map(String)
+            const paths = listedPaths(tarEntries.get('ecosystems.json') ?? '')
             return { names: [...tarEntries.keys()], paths }
         }
 
@@ -389,13 +403,33 @@ describe('buildTarball', () => {
             const { names, paths } = await listed(agent)
             for (const path of paths) {
                 expect(
-                    names.some(
-                        (name) => name === path || name.startsWith(`${path}/`)
-                    ),
+                    names.some((name) => entryCoversPath(name, path)),
                     `${agent}: ${path}`
                 ).toBe(true)
             }
         }
+    })
+
+    it('fails naming the agent and path when a listed path has no file', async () => {
+        const dist = ecosystemDist()
+        const e = emptyByEcosystem
+        writeFileSync(
+            join(dist, 'ecosystems.json'),
+            JSON.stringify({
+                rules: {
+                    claude: e(),
+                    cursor: e(),
+                    opencode: e(),
+                    codex: e(),
+                    copilot: e(),
+                    zed: { ...e(), go: ['rules/golang/style.md'] },
+                },
+                skills: e(),
+            })
+        )
+        await expect(
+            buildTarball({ agent: 'zed', distFrom: dist })
+        ).rejects.toThrow(/zed.*rules\/rules\/golang\/style\.md/)
     })
 
     it('fails without dist/ecosystems.json', async () => {

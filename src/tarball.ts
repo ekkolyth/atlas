@@ -164,10 +164,19 @@ function shipsSkills(agent: AtlasAgent): boolean {
     )
 }
 
+export function entryCoversPath(entryName: string, path: string): boolean {
+    return entryName === path || entryName.startsWith(`${path}/`)
+}
+
 // dist/ecosystems.json lists payload paths per ecosystem for every agent. The
 // tarball keeps only what this agent ships, as paths relative to the tarball
-// root, so the installer can skip an ecosystem's files.
-function collectEcosystemManifest(distFrom: string, agent: AtlasAgent): Entry {
+// root, so the installer can skip an ecosystem's files. A listed path with no
+// payload entry fails the build, since the installer would reject the stage.
+function collectEcosystemManifest(
+    distFrom: string,
+    agent: AtlasAgent,
+    payload: Entry[]
+): Entry {
     const membership = parseBuildEcosystems(
         JSON.parse(readFileSync(join(distFrom, 'ecosystems.json'), 'utf8'))
     )
@@ -180,6 +189,13 @@ function collectEcosystemManifest(distFrom: string, agent: AtlasAgent): Entry {
         if (agent === 'opencode') {
             paths.push(...membership.skills[key].map((n) => `commands/${n}.md`))
         }
+        for (const path of paths) {
+            if (!payload.some((entry) => entryCoversPath(entry.path, path))) {
+                throw new Error(
+                    `${agent}: ecosystems.json lists ${path}, which is not in the tarball`
+                )
+            }
+        }
         ecosystems[key] = paths.sort((a, b) => a.localeCompare(b))
     }
     return {
@@ -191,14 +207,14 @@ function collectEcosystemManifest(distFrom: string, agent: AtlasAgent): Entry {
 function collectEntries(distFrom: string, agent: AtlasAgent): Entry[] {
     const wantsSkills = shipsSkills(agent)
     const wantsAgents = wantsSkills && agent !== 'cursor' && agent !== 'zed'
-    const out = [
+    const payload = [
         ...collectRules(distFrom, agent),
         ...(wantsSkills ? collectSkills(distFrom) : []),
         ...(wantsAgents ? collectAgents(distFrom, agent) : []),
         ...collectCommands(distFrom, agent),
         ...collectConfig(distFrom, agent),
-        collectEcosystemManifest(distFrom, agent),
     ]
+    const out = [...payload, collectEcosystemManifest(distFrom, agent, payload)]
     out.sort((a, b) => a.path.localeCompare(b.path))
     return out
 }
