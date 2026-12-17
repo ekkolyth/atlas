@@ -13,7 +13,7 @@ Merge one tool's config from every machine the user runs it on, plus the backup 
 - **Live file:** the tool's config on this machine. Read the whole file.
 - **Backup:** the repo copy. Look for its path in the atlas `context/reference/` entries first. If there is no entry, run `git ls-files | grep -i <tool>`, confirm the match with the user, and offer to record the path as a `reference` entry with `atlas-update`. Read every backup file for the tool, and run `git log` on each to see when it last changed.
 - **Apply path:** whatever copies the backup onto a machine. If nothing does, tell the user that syncing is a manual copy.
-- **Other machines:** ask the user to paste each machine's file (`cat <path>`). Redact secrets before you quote any of it back.
+- **Other machines:** ask the user to paste each machine's file (`cat <path>`), with every token, API key, and password replaced by `<redacted:LAST4>`, where `LAST4` is the value's last four characters. The last four characters let you tell two values apart without seeing either one. Never quote a secret value back, and never print one from the live file.
 
 **Done when** you have read every source in full and the user confirms no machine is missing.
 
@@ -30,7 +30,7 @@ Build one table with a row for every key where the sources differ, including key
 | Key | <one column per machine> | Backup | Recommended |
 |---|---|---|---|
 
-Give each recommendation a one-clause reason. Mark the **machine-local** keys: absolute paths, versioned cache paths, commands for tools installed on only one machine, and blocks the tool generated for this host. The recommendation for a machine-local key is usually to leave it out of the shared file. The user can still choose to share it.
+Show every secret value as `<redacted:LAST4>`, in this table, in the questions in step 4, and in the preview in step 5. Give each recommendation a one-clause reason. Mark the **machine-local** keys: absolute paths, versioned cache paths, commands for tools installed on only one machine, and blocks the tool generated for this host. The recommendation for a machine-local key is usually to leave it out of the shared file. The user can still choose to share it.
 
 Under the table, list the keys every source already agrees on. Then list documented settings that no source uses but would help the user. Tie each one to something concrete, like a rule the user keeps or a problem from this session, and make sure it changes behaviour from the default.
 
