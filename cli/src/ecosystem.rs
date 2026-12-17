@@ -1,3 +1,5 @@
+use crate::release::EcosystemFlags;
+use crate::theme;
 use std::path::{Component, Path, PathBuf};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -181,9 +183,78 @@ pub(crate) fn names(ecosystems: &[Ecosystem]) -> Vec<String> {
         .collect()
 }
 
+// Task 8 adds the first non-test caller
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) enum Prompt {
+    Always,
+    WithoutRecord,
+}
+
+// ALL order, with Typescript added when React is picked
+pub(crate) fn with_implied(picked: &[Ecosystem]) -> Vec<Ecosystem> {
+    ALL.into_iter()
+        .filter(|ecosystem| {
+            picked.contains(ecosystem)
+                || (*ecosystem == Ecosystem::Typescript && picked.contains(&Ecosystem::React))
+        })
+        .collect()
+}
+
+// `recorded` is None without a config, Some(None) for a config from before ecosystems
+// existed (which installed everything), and Some(Some(names)) otherwise
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn resolve(
+    flags: &EcosystemFlags,
+    recorded: Option<&Option<Vec<String>>>,
+    prompt: Prompt,
+    interactive: bool,
+    pick: impl FnOnce(&[Ecosystem]) -> Result<Vec<Ecosystem>, String>,
+) -> Result<Vec<Ecosystem>, String> {
+    let flagged = flags.selected();
+    if !flagged.is_empty() {
+        return Ok(flagged);
+    }
+    let previous = recorded.map(|record| match record {
+        Some(names) => ALL
+            .into_iter()
+            .filter(|ecosystem| names.iter().any(|name| name == ecosystem.name()))
+            .collect(),
+        None => ALL.to_vec(),
+    });
+    let ask = interactive
+        && match prompt {
+            Prompt::Always => true,
+            Prompt::WithoutRecord => previous.is_none(),
+        };
+    if ask {
+        return Ok(with_implied(&pick(previous.as_deref().unwrap_or(&[]))?));
+    }
+    Ok(previous.unwrap_or_default())
+}
+
+// no test calls this either: it needs a terminal
+#[allow(dead_code)]
+pub(crate) fn prompt_ecosystems(preselected: &[Ecosystem]) -> Result<Vec<Ecosystem>, String> {
+    let labels: Vec<&str> = ALL.iter().map(|ecosystem| ecosystem.name()).collect();
+    let defaults: Vec<bool> = ALL
+        .iter()
+        .map(|ecosystem| preselected.contains(ecosystem))
+        .collect();
+    let picked = dialoguer::MultiSelect::with_theme(&theme::Picker {
+        hint: "space to toggle, enter to confirm",
+    })
+    .with_prompt("ecosystems to install")
+    .items(&labels)
+    .defaults(&defaults)
+    .interact()
+    .map_err(|error| format!("selection failed: {error}"))?;
+    Ok(picked.into_iter().map(|index| ALL[index]).collect())
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{filter_stage, names, Ecosystem, ALL};
+    use super::{filter_stage, names, resolve, Ecosystem, Prompt, ALL};
+    use crate::release::EcosystemFlags;
     use std::path::{Path, PathBuf};
     use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -382,5 +453,134 @@ mod tests {
         );
 
         filter_stage(&dir, &[]).unwrap();
+    }
+
+    fn no_pick(_: &[Ecosystem]) -> Result<Vec<Ecosystem>, String> {
+        panic!("picker must not run")
+    }
+
+    fn recorded_go() -> Option<Vec<String>> {
+        Some(vec!["go".into()])
+    }
+
+    #[test]
+    fn flags_replace_the_record() {
+        let flags = EcosystemFlags {
+            rust: true,
+            ..Default::default()
+        };
+        let record = recorded_go();
+        let result = resolve(&flags, Some(&record), Prompt::Always, true, no_pick);
+        assert_eq!(result, Ok(vec![Ecosystem::Rust]));
+    }
+
+    #[test]
+    fn a_recorded_list_is_reused() {
+        let record = recorded_go();
+        let result = resolve(
+            &EcosystemFlags::default(),
+            Some(&record),
+            Prompt::WithoutRecord,
+            true,
+            no_pick,
+        );
+        assert_eq!(result, Ok(vec![Ecosystem::Go]));
+    }
+
+    #[test]
+    fn install_reuses_the_record_without_a_terminal() {
+        let record = recorded_go();
+        let result = resolve(
+            &EcosystemFlags::default(),
+            Some(&record),
+            Prompt::Always,
+            false,
+            no_pick,
+        );
+        assert_eq!(result, Ok(vec![Ecosystem::Go]));
+    }
+
+    #[test]
+    fn an_old_record_means_every_ecosystem() {
+        let record = None;
+        let result = resolve(
+            &EcosystemFlags::default(),
+            Some(&record),
+            Prompt::WithoutRecord,
+            false,
+            no_pick,
+        );
+        assert_eq!(result, Ok(ALL.to_vec()));
+    }
+
+    #[test]
+    fn no_record_without_a_terminal_is_core_only() {
+        let result = resolve(
+            &EcosystemFlags::default(),
+            None,
+            Prompt::Always,
+            false,
+            no_pick,
+        );
+        assert_eq!(result, Ok(vec![]));
+    }
+
+    #[test]
+    fn install_prompts_with_the_record_preselected() {
+        let record = recorded_go();
+        let result = resolve(
+            &EcosystemFlags::default(),
+            Some(&record),
+            Prompt::Always,
+            true,
+            |preselected| {
+                assert_eq!(preselected, [Ecosystem::Go]);
+                Ok(vec![Ecosystem::React])
+            },
+        );
+        assert_eq!(result, Ok(vec![Ecosystem::Typescript, Ecosystem::React]));
+    }
+
+    #[test]
+    fn install_preselects_everything_for_an_old_record() {
+        let record = None;
+        let result = resolve(
+            &EcosystemFlags::default(),
+            Some(&record),
+            Prompt::Always,
+            true,
+            |preselected| {
+                assert_eq!(preselected, ALL);
+                Ok(vec![])
+            },
+        );
+        assert_eq!(result, Ok(vec![]));
+    }
+
+    #[test]
+    fn sync_prompts_only_without_a_record() {
+        let result = resolve(
+            &EcosystemFlags::default(),
+            None,
+            Prompt::WithoutRecord,
+            true,
+            |preselected| {
+                assert!(preselected.is_empty());
+                Ok(vec![Ecosystem::Go])
+            },
+        );
+        assert_eq!(result, Ok(vec![Ecosystem::Go]));
+    }
+
+    #[test]
+    fn picker_errors_propagate() {
+        let result = resolve(
+            &EcosystemFlags::default(),
+            None,
+            Prompt::Always,
+            true,
+            |_| Err("selection failed: x".to_string()),
+        );
+        assert_eq!(result, Err("selection failed: x".to_string()));
     }
 }
