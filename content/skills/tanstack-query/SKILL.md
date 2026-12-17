@@ -1,6 +1,7 @@
 ---
 name: tanstack-query
 description: "[atlas] use when writing or reviewing useQuery/useMutation, query keys, staleTime, invalidation, or migrating from v4"
+ecosystem: react
 ---
 
 # TanStack Query

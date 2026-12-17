@@ -1,6 +1,7 @@
 ---
 description: "TanStack Start — load the tanstack-start skill before writing or reviewing anything under src/routes/."
 applyTo: "**/src/routes/**/*.ts,**/src/routes/**/*.tsx"
+ecosystem: react
 ---
 
 # TanStack Start Routes

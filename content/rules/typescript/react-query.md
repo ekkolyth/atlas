@@ -1,6 +1,7 @@
 ---
 description: "TanStack Query — load the tanstack-query skill before writing a query, a mutation, or cache config."
 applyTo: "**/*.ts,**/*.tsx"
+ecosystem: react
 ---
 
 # TanStack Query
