@@ -109,18 +109,24 @@ fn run_with_root(
     let reports = match result {
         Ok(reports) => reports,
         Err(failure) => {
-            // a swapped harness already holds the new selection, so the old
-            // ecosystems no longer describe the repo
+            // a swapped harness already holds the new selection, so record the
+            // attempt; the empty release never matches a tag, so the next sync retries
+            let mut message = failure.error;
             if let (true, Some(record)) = (failure.swapped, &recorded) {
-                let _ = config::save(
-                    &root.join(config::REPO_DIR),
-                    &RepoConfig {
-                        ecosystems: None,
-                        ..record.clone()
-                    },
-                );
+                let attempted = RepoConfig {
+                    release: String::new(),
+                    harnesses: record.harnesses.clone(),
+                    ecosystems: Some(selected_names),
+                };
+                if let Err(save_error) = config::save(&root.join(config::REPO_DIR), &attempted) {
+                    message.push_str(&format!(
+                        "; also failed to save {}/{}: {save_error}",
+                        config::REPO_DIR,
+                        config::FILE_NAME
+                    ));
+                }
             }
-            return Err(failure.error);
+            return Err(message);
         }
     };
 
@@ -144,7 +150,7 @@ fn run_with_root(
 #[derive(Debug)]
 struct InstallFailure {
     error: String,
-    // true once at least one harness was swapped
+    // true once a swap was attempted; a failed swap may already have replaced the rules folder
     swapped: bool,
 }
 
@@ -187,7 +193,7 @@ fn acquire_and_install(
             Err(error) => {
                 return Err(InstallFailure {
                     error: with_completed(&completed, error),
-                    swapped: !completed.is_empty(),
+                    swapped: true,
                 });
             }
         }
@@ -584,8 +590,28 @@ mod tests {
     }
 
     #[cfg(unix)]
+    fn rust_only_args() -> AtlasArgs {
+        AtlasArgs {
+            harnesses: HarnessFlags::default(),
+            ecosystems: EcosystemFlags {
+                rust: true,
+                ..Default::default()
+            },
+        }
+    }
+
+    #[cfg(unix)]
+    fn two_harness_releases(fixture: &Path) -> crate::releases::Releases {
+        let assets = fixture.join("assets");
+        write_tarball(fixture, &assets, "claude", EMPTY_MANIFEST);
+        write_tarball(fixture, &assets, "cursor", EMPTY_MANIFEST);
+        write_checksums(&assets, &["claude", "cursor"]);
+        crate::releases::Releases::at(&crate::test_server::serve(assets, Some("v2099.0.0")))
+    }
+
+    #[cfg(unix)]
     #[test]
-    fn atlas_clears_recorded_ecosystems_after_a_mid_run_failure() {
+    fn atlas_records_the_attempted_ecosystems_after_a_mid_run_failure() {
         let fixture = fixture_dir();
         let root = fixture.join("repo");
         std::fs::create_dir_all(root.join(".cursor/rules")).unwrap();
@@ -593,35 +619,110 @@ mod tests {
         config::save(
             &root.join(config::REPO_DIR),
             &RepoConfig {
-                release: "v2098.0.0".into(),
+                release: "v2099.0.0".into(),
                 harnesses: vec!["claude".into(), "cursor".into()],
                 ecosystems: Some(vec!["go".into()]),
             },
         )
         .unwrap();
+        let releases = two_harness_releases(&fixture);
 
-        let assets = fixture.join("assets");
-        write_tarball(&fixture, &assets, "claude", EMPTY_MANIFEST);
-        write_tarball(&fixture, &assets, "cursor", EMPTY_MANIFEST);
-        write_checksums(&assets, &["claude", "cursor"]);
-        let releases =
-            crate::releases::Releases::at(&crate::test_server::serve(assets, Some("v2099.0.0")));
-        let args = AtlasArgs {
-            harnesses: HarnessFlags {
-                claude: true,
-                cursor: true,
-                ..Default::default()
-            },
-            ecosystems: EcosystemFlags::default(),
-        };
-
-        let error = run_with_root(&args, &releases, &root, None, false).unwrap_err();
+        let error = run_with_root(&rust_only_args(), &releases, &root, None, false).unwrap_err();
 
         assert!(error.contains("claude installed"), "{error}");
         let saved: RepoConfig = config::load(&root.join(config::REPO_DIR)).unwrap().unwrap();
-        assert_eq!(saved.ecosystems, None, "{saved:?}");
-        assert_eq!(saved.release, "v2098.0.0");
+        assert_eq!(saved.release, "", "{saved:?}");
+        assert_eq!(
+            saved.ecosystems,
+            Some(vec!["rust".to_string()]),
+            "{saved:?}"
+        );
         assert_eq!(saved.harnesses, ["claude", "cursor"]);
+
+        // the next flagless sync must retry, not short-circuit or widen to every ecosystem
+        std::fs::remove_file(root.join(".cursor/rules/local")).unwrap();
+        run_with_root(&claude_only_unflagged(), &releases, &root, None, false).unwrap();
+        let retried: RepoConfig = config::load(&root.join(config::REPO_DIR)).unwrap().unwrap();
+        assert_eq!(retried.release, "v2099.0.0", "{retried:?}");
+        assert_eq!(
+            retried.ecosystems,
+            Some(vec!["rust".to_string()]),
+            "{retried:?}"
+        );
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[cfg(unix)]
+    fn claude_only_unflagged() -> AtlasArgs {
+        AtlasArgs {
+            harnesses: HarnessFlags::default(),
+            ecosystems: EcosystemFlags::default(),
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn atlas_records_the_attempted_ecosystems_when_the_only_harness_fails_partway() {
+        let fixture = fixture_dir();
+        let root = fixture.join("repo");
+        std::fs::create_dir_all(root.join(".cursor/rules")).unwrap();
+        std::fs::write(root.join(".cursor/rules/local"), "not a directory").unwrap();
+        config::save(
+            &root.join(config::REPO_DIR),
+            &RepoConfig {
+                release: "v2099.0.0".into(),
+                harnesses: vec!["cursor".into()],
+                ecosystems: Some(vec!["go".into()]),
+            },
+        )
+        .unwrap();
+        let releases = two_harness_releases(&fixture);
+
+        run_with_root(&rust_only_args(), &releases, &root, None, false).unwrap_err();
+
+        let saved: RepoConfig = config::load(&root.join(config::REPO_DIR)).unwrap().unwrap();
+        assert_eq!(saved.release, "", "{saved:?}");
+        assert_eq!(
+            saved.ecosystems,
+            Some(vec!["rust".to_string()]),
+            "{saved:?}"
+        );
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn atlas_reports_a_record_write_failure_after_a_mid_run_failure() {
+        let fixture = fixture_dir();
+        let root = fixture.join("repo");
+        std::fs::create_dir_all(root.join(".cursor/rules")).unwrap();
+        std::fs::write(root.join(".cursor/rules/local"), "not a directory").unwrap();
+        config::save(
+            &root.join(config::REPO_DIR),
+            &RepoConfig {
+                release: "v2099.0.0".into(),
+                harnesses: vec!["cursor".into()],
+                ecosystems: Some(vec!["go".into()]),
+            },
+        )
+        .unwrap();
+        let real_record = fixture.join("real-record.json");
+        let record_path = root.join(config::REPO_DIR).join(config::FILE_NAME);
+        std::fs::rename(&record_path, &real_record).unwrap();
+        // load follows the link but the atomic write refuses it, so only the save fails
+        std::os::unix::fs::symlink(&real_record, &record_path).unwrap();
+        let releases = two_harness_releases(&fixture);
+
+        let error = run_with_root(&rust_only_args(), &releases, &root, None, false).unwrap_err();
+
+        assert!(
+            error.contains("local rules path is not a directory"),
+            "{error}"
+        );
+        assert!(
+            error.contains("also failed to save .agents/atlas/.atlas.config.json"),
+            "{error}"
+        );
         std::fs::remove_dir_all(fixture).unwrap();
     }
 
