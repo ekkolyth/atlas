@@ -66,8 +66,14 @@ Show the complete file as a preview in one final question. Next to it, list ever
 For each other machine, give the user:
 
 - **A version check** for every key that needs a minimum version.
-- **A merge command**, so the machine-local keys survive. For JSON: `jq -s '.[0] * .[1]' <live> <backup> > <tmp> && mv <tmp> <live>`. The backup wins every conflict. The merge only adds and overwrites keys, so it removes nothing. For JSONC, TOML, or YAML, give the equivalent for that format, or a list of manual edits.
-- **Leftovers:** keys the merge keeps that the user chose to drop, to delete by hand.
+- **A merge command**, so the machine-local keys survive. Copy the live file to `<live>.bak` first. For JSON:
+
+  ```sh
+  cp <live> <live>.bak && jq -s 'def m($a; $b): if ($a|type) == "object" and ($b|type) == "object" then reduce (($a + $b) | keys_unsorted[]) as $k ($a; .[$k] = m($a[$k]; $b[$k])) elif ($a|type) == "array" and ($b|type) == "array" then $a + ($b - $a) elif $b == null then $a else $b end; m(.[0]; .[1])' <live> <backup> > <tmp> && mv <tmp> <live>
+  ```
+
+  Objects merge key by key, and the backup wins every conflict between two plain values. Arrays merge as a union: the live entries stay and the backup's new entries go on the end. So the merge removes nothing. Do not use `jq -s '.[0] * .[1]'`, because it replaces whole arrays. For JSONC, TOML, or YAML, give the equivalent for that format, or a list of manual edits.
+- **Leftovers:** keys and array entries the merge keeps that the user chose to drop, to delete by hand.
 
 New settings usually apply only to new sessions. Tell the user which settings you could not check in this session.
 
