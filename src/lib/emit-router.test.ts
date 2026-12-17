@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { pkgRoot } from '../paths'
 import { emitRouter, type RouterPaths } from './emit-router'
+import type { ParsedRule } from './parse'
 
 const paths: RouterPaths = {
     harnesses: [
@@ -115,5 +119,78 @@ describe('emitRouter', () => {
         expect(out).toContain('`~/.codex/agents/`')
         expect(out).toContain('`~/.config/opencode/agents/`')
         expect(out).not.toContain('.agents/agents')
+    })
+
+    it('matches the router contract sample', () => {
+        const rules: ParsedRule[] = [
+            {
+                relPath: 'general-behavior.md',
+                frontmatter: { alwaysApply: true, description: 'Behave.' },
+                body: 'b',
+            },
+            {
+                relPath: 'frontend/colors.md',
+                frontmatter: { applyTo: ['**/*.tsx'], description: 'Colors.' },
+                body: 'b',
+            },
+            {
+                relPath: 'golang/style.md',
+                frontmatter: {
+                    applyTo: ['**/*.go'],
+                    description: 'Go style.',
+                    ecosystem: 'go',
+                },
+                body: 'b',
+            },
+            {
+                relPath: 'typescript/hooks.md',
+                frontmatter: {
+                    applyTo: ['**/use-*.ts', '**/use-*.tsx'],
+                    description: 'Hooks.',
+                    ecosystem: 'react',
+                },
+                body: 'b',
+            },
+            {
+                relPath: 'react-manual.md',
+                frontmatter: {
+                    description: 'React manual.',
+                    ecosystem: 'react',
+                },
+                body: 'b',
+            },
+        ]
+        const sample = readFileSync(
+            join(
+                pkgRoot,
+                'cli',
+                'tests',
+                'testdata',
+                'contracts',
+                'router-agents.md'
+            ),
+            'utf8'
+        )
+        expect(emitRouter(rules, paths)).toBe(sample)
+    })
+
+    it('leaves core lines unmarked', () => {
+        const out = emitRouter(
+            [
+                {
+                    relPath: 'typescript/style.md',
+                    frontmatter: {
+                        applyTo: ['**/*.ts', '**/*.tsx'],
+                        description: 'TS style.',
+                    },
+                    body: '- No any.',
+                },
+            ],
+            paths
+        )
+        expect(out).toContain(
+            '| `**/*.ts`, `**/*.tsx` | `<rules>/typescript/style.md` |'
+        )
+        expect(out).not.toContain('atlas:ecosystem=')
     })
 })
