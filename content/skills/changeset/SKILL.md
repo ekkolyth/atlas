@@ -66,12 +66,14 @@ For revisions, show the revised preview and ask again.
 
 **Done when** the user explicitly approves the files and bumps.
 
-## 7. Apply and check
+## 7. Apply, check and commit
 
-Recheck HEAD, the merge base and affected note paths. If the comparison or any target changed, stop and refresh the preview. Write only approved changeset files and apply only approved removals. Leave staging, commits, versioning and publishing out of this workflow.
+Recheck HEAD, the merge base and affected note paths. If the comparison or any target changed, stop and refresh the preview. Write only approved changeset files and apply only approved removals. Leave versioning and publishing out of this workflow.
 
 Run `changeset status --verbose` with the repo's package manager, and `git --no-pager diff --check -- .changeset`. Take the package manager from the atlas `tools/` entry, else from the manifest's `packageManager` field or the lockfile. Inspect new files separately because Git's diff omits untracked files. Compare the resulting package names and bumps with the approved plan, accounting for inherited notes and dependency bumps.
 
-Report the paths, actual bumps and check results. Call out any discrepancy or check that couldn't run; don't claim the plan passed unless it matches.
+When the result matches the approved plan, commit the written and removed changeset files with `/commit`. The approval in step 6 covers this commit, so don't ask again. On a discrepancy or a check that couldn't run, leave the files uncommitted and say why.
 
-**Done when** the report lists every written path with its actual bump and the result of each check.
+Report the paths, actual bumps, check results and the commit. Don't claim the plan passed unless it matches.
+
+**Done when** the report lists every written path with its actual bump and the result of each check, and the commit exists or the reason it doesn't is stated.
