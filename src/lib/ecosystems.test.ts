@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { emptyByEcosystem, parseBuildEcosystems } from './ecosystems'
+import {
+    emptyByEcosystem,
+    parseBuildEcosystems,
+    parseEcosystem,
+} from './ecosystems'
 
 function validShape() {
     const e = emptyByEcosystem
@@ -37,5 +41,23 @@ describe('parseBuildEcosystems', () => {
                 skills: { ...shape.skills, go: [1] },
             })
         ).toThrow(/skills\.go/)
+    })
+})
+
+describe('parseEcosystem', () => {
+    it('returns undefined when the key is absent', () => {
+        expect(parseEcosystem(undefined, 'a.md')).toBeUndefined()
+    })
+
+    it('throws on a key with no value', () => {
+        expect(() => parseEcosystem(null, 'a.md')).toThrow(
+            /a\.md: unknown ecosystem null/
+        )
+    })
+
+    it('throws on a list', () => {
+        expect(() => parseEcosystem(['go'], 'a.md')).toThrow(
+            /a\.md: unknown ecosystem \["go"\]/
+        )
     })
 })

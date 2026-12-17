@@ -23,7 +23,7 @@ function emptyByEcosystem(): Record<Ecosystem, string[]> {
     return { typescript: [], react: [], go: [], rust: [], db: [] }
 }
 
-// dist/ecosystems.json, written by build.ts and read only by tarball.ts.
+// dist/ecosystems.json, written by build.ts and read only by tarball.ts
 interface BuildEcosystems {
     // paths under dist/rules/<agent>/
     rules: Record<AtlasAgent, Record<Ecosystem, string[]>>
