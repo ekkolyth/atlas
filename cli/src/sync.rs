@@ -106,7 +106,23 @@ fn run_with_root(
         global_config,
     );
     let _ = std::fs::remove_dir_all(&downloads);
-    let reports = result?;
+    let reports = match result {
+        Ok(reports) => reports,
+        Err(failure) => {
+            // a swapped harness already holds the new selection, so the old
+            // ecosystems no longer describe the repo
+            if let (true, Some(record)) = (failure.swapped, &recorded) {
+                let _ = config::save(
+                    &root.join(config::REPO_DIR),
+                    &RepoConfig {
+                        ecosystems: None,
+                        ..record.clone()
+                    },
+                );
+            }
+            return Err(failure.error);
+        }
+    };
 
     let save_error = config::save(
         &root.join(config::REPO_DIR),
@@ -125,6 +141,13 @@ fn run_with_root(
     save_error.map_or(Ok(()), Err)
 }
 
+#[derive(Debug)]
+struct InstallFailure {
+    error: String,
+    // true once at least one harness was swapped
+    swapped: bool,
+}
+
 fn acquire_and_install(
     releases: &Releases,
     tag: &str,
@@ -133,16 +156,20 @@ fn acquire_and_install(
     downloads: &Path,
     root: &Path,
     global_config: Option<&AtlasConfig>,
-) -> Result<Vec<SwapReport>, String> {
-    release::download(releases, tag, agents, downloads)?;
+) -> Result<Vec<SwapReport>, InstallFailure> {
+    let before_swap = |error: String| InstallFailure {
+        error,
+        swapped: false,
+    };
+    release::download(releases, tag, agents, downloads).map_err(before_swap)?;
 
     // extract and filter every stage before the first swap, so a bad tarball
     // or manifest leaves the repo untouched
     let mut stages = Vec::new();
     for agent in agents {
-        let stage = release::extract_one(*agent, downloads, downloads)?;
+        let stage = release::extract_one(*agent, downloads, downloads).map_err(before_swap)?;
         ecosystem::filter_stage(&stage, ecosystems)
-            .map_err(|error| format!("{}: {error}", agent.tarball()))?;
+            .map_err(|error| before_swap(format!("{}: {error}", agent.tarball())))?;
         stages.push((*agent, stage));
     }
 
@@ -157,7 +184,12 @@ fn acquire_and_install(
                 reports.push(report);
                 completed.push(agent.name());
             }
-            Err(error) => return Err(with_completed(&completed, error)),
+            Err(error) => {
+                return Err(InstallFailure {
+                    error: with_completed(&completed, error),
+                    swapped: !completed.is_empty(),
+                });
+            }
         }
     }
     Ok(reports)
@@ -548,6 +580,48 @@ mod tests {
             std::fs::read_to_string(root.join(".claude/rules/general.md")).unwrap(),
             "new rule"
         );
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn atlas_clears_recorded_ecosystems_after_a_mid_run_failure() {
+        let fixture = fixture_dir();
+        let root = fixture.join("repo");
+        std::fs::create_dir_all(root.join(".cursor/rules")).unwrap();
+        std::fs::write(root.join(".cursor/rules/local"), "not a directory").unwrap();
+        config::save(
+            &root.join(config::REPO_DIR),
+            &RepoConfig {
+                release: "v2098.0.0".into(),
+                harnesses: vec!["claude".into(), "cursor".into()],
+                ecosystems: Some(vec!["go".into()]),
+            },
+        )
+        .unwrap();
+
+        let assets = fixture.join("assets");
+        write_tarball(&fixture, &assets, "claude", EMPTY_MANIFEST);
+        write_tarball(&fixture, &assets, "cursor", EMPTY_MANIFEST);
+        write_checksums(&assets, &["claude", "cursor"]);
+        let releases =
+            crate::releases::Releases::at(&crate::test_server::serve(assets, Some("v2099.0.0")));
+        let args = AtlasArgs {
+            harnesses: HarnessFlags {
+                claude: true,
+                cursor: true,
+                ..Default::default()
+            },
+            ecosystems: EcosystemFlags::default(),
+        };
+
+        let error = run_with_root(&args, &releases, &root, None, false).unwrap_err();
+
+        assert!(error.contains("claude installed"), "{error}");
+        let saved: RepoConfig = config::load(&root.join(config::REPO_DIR)).unwrap().unwrap();
+        assert_eq!(saved.ecosystems, None, "{saved:?}");
+        assert_eq!(saved.release, "v2098.0.0");
+        assert_eq!(saved.harnesses, ["claude", "cursor"]);
         std::fs::remove_dir_all(fixture).unwrap();
     }
 
