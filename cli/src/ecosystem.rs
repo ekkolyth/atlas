@@ -70,8 +70,6 @@ impl Members {
     }
 }
 
-// Task 8 adds the first non-test caller
-#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn filter_stage(stage: &Path, selected: &[Ecosystem]) -> Result<(), String> {
     let text = std::fs::read_to_string(stage.join(MANIFEST))
         .map_err(|error| format!("failed to read {MANIFEST}: {error}"))?;
@@ -174,8 +172,6 @@ fn prune_empty_parents(stage: &Path, removed: &Path) {
     }
 }
 
-// Task 8 adds the first non-test caller
-#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn names(ecosystems: &[Ecosystem]) -> Vec<String> {
     ecosystems
         .iter()
@@ -183,8 +179,6 @@ pub(crate) fn names(ecosystems: &[Ecosystem]) -> Vec<String> {
         .collect()
 }
 
-// Task 8 adds the first non-test caller
-#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) enum Prompt {
     Always,
     WithoutRecord,
@@ -202,7 +196,6 @@ pub(crate) fn with_implied(picked: &[Ecosystem]) -> Vec<Ecosystem> {
 
 // `recorded` is None without a config, Some(None) for a config from before ecosystems
 // existed (which installed everything), and Some(Some(names)) otherwise
-#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn resolve(
     flags: &EcosystemFlags,
     recorded: Option<&Option<Vec<String>>>,
@@ -232,8 +225,7 @@ pub(crate) fn resolve(
     Ok(previous.unwrap_or_default())
 }
 
-// no test calls this either: it needs a terminal
-#[allow(dead_code)]
+// no test calls this: it needs a terminal
 pub(crate) fn prompt_ecosystems(preselected: &[Ecosystem]) -> Result<Vec<Ecosystem>, String> {
     let labels: Vec<&str> = ALL.iter().map(|ecosystem| ecosystem.name()).collect();
     let defaults: Vec<bool> = ALL

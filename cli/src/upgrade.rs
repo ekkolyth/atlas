@@ -1,7 +1,8 @@
 use crate::config::{self, AtlasConfig};
+use crate::ecosystem;
 use crate::home;
 use crate::install;
-use crate::release;
+use crate::release::{self, EcosystemFlags};
 use crate::releases::{Releases, REPO};
 use crate::theme;
 use sha2::{Digest, Sha256};
@@ -56,7 +57,14 @@ fn run_with_target(releases: &Releases, target: &Path, home: Option<&Path>) -> R
     if installed != latest {
         println!();
     }
-    install::install_agents(releases, &agents, home, Some(previous))
+    let ecosystems = ecosystem::resolve(
+        &EcosystemFlags::default(),
+        Some(&previous.ecosystems),
+        ecosystem::Prompt::WithoutRecord,
+        false,
+        ecosystem::prompt_ecosystems,
+    )?;
+    install::install_agents(releases, &agents, &ecosystems, home, Some(previous))
 }
 
 fn upgrade_binary(releases: &Releases, latest: &str, target: &Path) -> Result<(), String> {
@@ -224,6 +232,11 @@ mod tests {
         let bundle = fixture.join("bundle");
         std::fs::create_dir_all(bundle.join("skills/foo")).unwrap();
         std::fs::write(bundle.join("skills/foo/SKILL.md"), "foo").unwrap();
+        std::fs::write(
+            bundle.join("ecosystems.json"),
+            include_str!("../tests/testdata/empty-ecosystems.json"),
+        )
+        .unwrap();
         let assets = fixture.join("assets");
         std::fs::create_dir(&assets).unwrap();
         let status = std::process::Command::new("tar")
@@ -232,6 +245,7 @@ mod tests {
             .arg("-C")
             .arg(&bundle)
             .arg("skills")
+            .arg("ecosystems.json")
             .status()
             .unwrap();
         assert!(status.success());

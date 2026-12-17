@@ -1,11 +1,13 @@
 use crate::config::{self, AtlasConfig};
+use crate::ecosystem::{self, Ecosystem};
 use crate::global::{self, GlobalFailure, GlobalReport};
 use crate::home;
-use crate::release::{self, HarnessFlags};
+use crate::release::{self, EcosystemFlags, HarnessFlags};
 use crate::releases::Releases;
 use crate::swap::Agent;
 use crate::theme;
 use std::collections::BTreeMap;
+use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -15,13 +17,25 @@ static RUN_COUNTER: AtomicUsize = AtomicUsize::new(0);
 pub struct AgentsArgs {
     #[command(flatten)]
     pub harnesses: HarnessFlags,
+    #[command(flatten)]
+    pub ecosystems: EcosystemFlags,
 }
 
 pub fn run(args: &AgentsArgs, releases: &Releases) -> Result<(), String> {
-    run_with_home(args, releases, &home::home_dir()?)
+    run_with_home(
+        args,
+        releases,
+        &home::home_dir()?,
+        std::io::stdin().is_terminal(),
+    )
 }
 
-fn run_with_home(args: &AgentsArgs, releases: &Releases, home: &Path) -> Result<(), String> {
+fn run_with_home(
+    args: &AgentsArgs,
+    releases: &Releases,
+    home: &Path,
+    interactive: bool,
+) -> Result<(), String> {
     let previous = config::load(home)?;
     let agents = match args.harnesses.selected() {
         agents if agents.is_empty() => {
@@ -33,12 +47,20 @@ fn run_with_home(args: &AgentsArgs, releases: &Releases, home: &Path) -> Result<
         println!("{}", theme::muted().apply_to("nothing selected"));
         return Ok(());
     }
-    install_agents(releases, &agents, home, previous)
+    let ecosystems = ecosystem::resolve(
+        &args.ecosystems,
+        previous.as_ref().map(|config| &config.ecosystems),
+        ecosystem::Prompt::Always,
+        interactive,
+        ecosystem::prompt_ecosystems,
+    )?;
+    install_agents(releases, &agents, &ecosystems, home, previous)
 }
 
 pub(crate) fn install_agents(
     releases: &Releases,
     agents: &[Agent],
+    ecosystems: &[Ecosystem],
     home: &Path,
     previous: Option<AtlasConfig>,
 ) -> Result<(), String> {
@@ -47,7 +69,7 @@ pub(crate) fn install_agents(
         std::process::id(),
         RUN_COUNTER.fetch_add(1, Ordering::Relaxed)
     ));
-    let result = acquire_and_install(releases, agents, &downloads, home, previous);
+    let result = acquire_and_install(releases, agents, ecosystems, &downloads, home, previous);
     let _ = std::fs::remove_dir_all(&downloads);
     let (tag, report, save_error) = result?;
     for line in report_lines(&tag, agents, &report) {
@@ -59,6 +81,7 @@ pub(crate) fn install_agents(
 fn acquire_and_install(
     releases: &Releases,
     agents: &[Agent],
+    ecosystems: &[Ecosystem],
     downloads: &Path,
     home: &Path,
     previous: Option<AtlasConfig>,
@@ -69,7 +92,10 @@ fn acquire_and_install(
     release::download(releases, &tag, agents, downloads)?;
     let mut stages: Vec<(Agent, PathBuf)> = Vec::new();
     for agent in agents {
-        stages.push((*agent, release::extract_one(*agent, downloads, downloads)?));
+        let stage = release::extract_one(*agent, downloads, downloads)?;
+        ecosystem::filter_stage(&stage, ecosystems)
+            .map_err(|error| format!("{}: {error}", agent.tarball()))?;
+        stages.push((*agent, stage));
     }
 
     let previous_installed = previous
@@ -86,7 +112,7 @@ fn acquire_and_install(
                         .iter()
                         .map(|agent| agent.name().to_string())
                         .collect(),
-                    ecosystems: None,
+                    ecosystems: Some(ecosystem::names(ecosystems)),
                     installed: merged(&previous_installed, &report),
                 },
             )
@@ -184,8 +210,9 @@ fn report_lines(tag: &str, agents: &[Agent], report: &GlobalReport) -> Vec<Strin
 mod tests {
     use super::{acquire_and_install, report_lines, run_with_home, AgentsArgs};
     use crate::config::{self, AtlasConfig};
+    use crate::ecosystem::{names, ALL};
     use crate::global::GlobalReport;
-    use crate::release::HarnessFlags;
+    use crate::release::{EcosystemFlags, HarnessFlags};
     use crate::swap::Agent;
     use std::collections::BTreeMap;
     use std::path::{Path, PathBuf};
@@ -217,6 +244,7 @@ mod tests {
                 claude: true,
                 ..Default::default()
             },
+            ecosystems: EcosystemFlags::default(),
         }
     }
 
@@ -229,6 +257,13 @@ mod tests {
             let file = bundle.join(path);
             std::fs::create_dir_all(file.parent().unwrap()).unwrap();
             std::fs::write(file, content).unwrap();
+        }
+        if !files.iter().any(|(path, _)| *path == "ecosystems.json") {
+            std::fs::write(
+                bundle.join("ecosystems.json"),
+                include_str!("../tests/testdata/empty-ecosystems.json"),
+            )
+            .unwrap();
         }
         std::fs::create_dir_all(assets).unwrap();
         let mut command = std::process::Command::new("tar");
@@ -326,7 +361,7 @@ mod tests {
             &[("skills/foo/SKILL.md", "foo"), ("agents/bar.md", "bar")],
         );
 
-        run_with_home(&claude_args(), &serve_releases(&assets), &home).unwrap();
+        run_with_home(&claude_args(), &serve_releases(&assets), &home, false).unwrap();
 
         assert!(home.join(".claude/skills/foo/SKILL.md").exists());
         let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
@@ -357,10 +392,10 @@ mod tests {
             &assets,
             &[("skills/foo/SKILL.md", "foo"), ("agents/bar.md", "bar")],
         );
-        run_with_home(&claude_args(), &releases, &home).unwrap();
+        run_with_home(&claude_args(), &releases, &home, false).unwrap();
         write_assets(&fixture, &assets, &[("skills/foo/SKILL.md", "foo")]);
 
-        run_with_home(&claude_args(), &releases, &home).unwrap();
+        run_with_home(&claude_args(), &releases, &home, false).unwrap();
 
         assert!(!home.join(".claude/agents/bar.md").exists());
         let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
@@ -385,6 +420,7 @@ mod tests {
         let (_, report, _) = acquire_and_install(
             &serve_releases(&assets),
             &[Agent::Claude],
+            &[],
             &fixture.join("downloads"),
             &home,
             config::load::<AtlasConfig>(&home).unwrap(),
@@ -415,12 +451,130 @@ mod tests {
         let assets = fixture.join("assets");
         write_assets(&fixture, &assets, &[("skills/foo/SKILL.md", "foo")]);
 
-        run_with_home(&claude_args(), &serve_releases(&assets), &home).unwrap();
+        run_with_home(&claude_args(), &serve_releases(&assets), &home, false).unwrap();
 
         let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
         assert_eq!(saved.release, "v2099.0.0");
         assert_eq!(saved.installed["~/.codex/agents"], ["x.toml"]);
         assert_eq!(saved.installed["~/.claude/skills"], ["foo"]);
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    const RUST_MANIFEST: &str =
+        r#"{"ecosystems":{"typescript":[],"react":[],"go":[],"rust":["skills/rust"],"db":[]}}"#;
+
+    fn write_rust_assets(fixture: &Path, assets: &Path) {
+        write_assets(
+            fixture,
+            assets,
+            &[
+                ("skills/foo/SKILL.md", "foo"),
+                ("skills/rust/SKILL.md", "rust"),
+                ("ecosystems.json", RUST_MANIFEST),
+            ],
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn ecosystem_flags_replace_the_recorded_ecosystems() {
+        let fixture = fixture_dir();
+        let home = fixture.join("home");
+        std::fs::create_dir(&home).unwrap();
+        config::save(
+            &home,
+            &AtlasConfig {
+                release: "atlas-1".into(),
+                harnesses: vec!["claude".into()],
+                ecosystems: Some(vec!["go".into()]),
+                installed: BTreeMap::new(),
+            },
+        )
+        .unwrap();
+        let assets = fixture.join("assets");
+        write_rust_assets(&fixture, &assets);
+        let args = AgentsArgs {
+            ecosystems: EcosystemFlags {
+                rust: true,
+                ..Default::default()
+            },
+            ..claude_args()
+        };
+
+        run_with_home(&args, &serve_releases(&assets), &home, false).unwrap();
+
+        assert!(home.join(".claude/skills/rust/SKILL.md").exists());
+        let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
+        assert_eq!(saved.ecosystems, Some(vec!["rust".to_string()]));
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_old_config_installs_every_ecosystem_and_records_it() {
+        let fixture = fixture_dir();
+        let home = fixture.join("home");
+        std::fs::create_dir(&home).unwrap();
+        std::fs::write(
+            home.join(config::FILE_NAME),
+            r#"{"release":"v1","harnesses":["claude"],"installed":{}}"#,
+        )
+        .unwrap();
+        let assets = fixture.join("assets");
+        write_rust_assets(&fixture, &assets);
+
+        run_with_home(&claude_args(), &serve_releases(&assets), &home, false).unwrap();
+
+        assert!(home.join(".claude/skills/rust/SKILL.md").exists());
+        let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
+        assert_eq!(saved.ecosystems, Some(names(&ALL)));
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn no_record_without_a_terminal_installs_core_only() {
+        let fixture = fixture_dir();
+        let home = fixture.join("home");
+        std::fs::create_dir(&home).unwrap();
+        let assets = fixture.join("assets");
+        write_rust_assets(&fixture, &assets);
+
+        run_with_home(&claude_args(), &serve_releases(&assets), &home, false).unwrap();
+
+        assert!(home.join(".claude/skills/foo/SKILL.md").exists());
+        assert!(!home.join(".claude/skills/rust").exists());
+        let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
+        assert_eq!(saved.ecosystems, Some(Vec::new()));
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_bad_manifest_writes_nothing() {
+        let fixture = fixture_dir();
+        let home = fixture.join("home");
+        std::fs::create_dir(&home).unwrap();
+        let assets = fixture.join("assets");
+        write_assets(
+            &fixture,
+            &assets,
+            &[
+                ("skills/foo/SKILL.md", "foo"),
+                (
+                    "ecosystems.json",
+                    r#"{"ecosystems":{"typescript":[],"react":[],"go":[],"rust":[],"db":[],"python":[]}}"#,
+                ),
+            ],
+        );
+
+        let error =
+            run_with_home(&claude_args(), &serve_releases(&assets), &home, false).unwrap_err();
+
+        assert!(error.contains("claude.tar.gz"), "{error}");
+        assert!(error.contains("ecosystems.json"), "{error}");
+        assert!(!home.join(".claude").exists());
+        assert!(!home.join(config::FILE_NAME).exists());
         std::fs::remove_dir_all(fixture).unwrap();
     }
 
@@ -434,7 +588,8 @@ mod tests {
         write_assets(&fixture, &assets, &[("skills/foo/SKILL.md", "foo")]);
         std::fs::write(assets.join("claude.tar.gz"), "tampered bytes").unwrap();
 
-        let error = run_with_home(&claude_args(), &serve_releases(&assets), &home).unwrap_err();
+        let error =
+            run_with_home(&claude_args(), &serve_releases(&assets), &home, false).unwrap_err();
 
         assert!(error.contains("checksum mismatch"), "{error}");
         assert_eq!(std::fs::read_dir(&home).unwrap().count(), 0);
@@ -463,7 +618,8 @@ mod tests {
             &[("skills/foo/SKILL.md", "foo"), ("agents/bar.md", "bar")],
         );
 
-        let error = run_with_home(&claude_args(), &serve_releases(&assets), &home).unwrap_err();
+        let error =
+            run_with_home(&claude_args(), &serve_releases(&assets), &home, false).unwrap_err();
 
         assert!(
             error.starts_with("~/.claude/skills installed; then"),
@@ -491,7 +647,7 @@ mod tests {
             &[("skills/foo/SKILL.md", "foo"), ("agents/bar.md", "bar")],
         );
 
-        run_with_home(&claude_args(), &serve_releases(&assets), &home).unwrap_err();
+        run_with_home(&claude_args(), &serve_releases(&assets), &home, false).unwrap_err();
 
         assert!(home.join(".claude/skills/foo/SKILL.md").exists());
         assert!(!home.join(".atlas.config.json").exists());
@@ -512,6 +668,7 @@ mod tests {
         let error = acquire_and_install(
             &serve_releases(&assets),
             &[Agent::Claude],
+            &[],
             &downloads,
             &home,
             None,
@@ -548,7 +705,8 @@ mod tests {
             &[("skills/foo/SKILL.md", "foo"), ("agents/bar.md", "bar")],
         );
 
-        let error = run_with_home(&claude_args(), &serve_releases(&assets), &home).unwrap_err();
+        let error =
+            run_with_home(&claude_args(), &serve_releases(&assets), &home, false).unwrap_err();
 
         assert!(
             error.starts_with("~/.claude/skills installed; then"),
