@@ -32,6 +32,8 @@ Build one table with a row for every key where the sources differ, including key
 
 Show every secret value as `<redacted:LAST4>`, in this table, in the questions in step 4, and in the preview in step 5. Give each recommendation a one-clause reason. Mark the **machine-local** keys: absolute paths, versioned cache paths, commands for tools installed on only one machine, and blocks the tool generated for this host. The recommendation for a machine-local key is usually to leave it out of the shared file. The user can still choose to share it.
 
+Mark the **secret** keys too: tokens, API keys, passwords, and any `env` or header value under an MCP or server entry. A secret key is always machine-local, even when every source agrees on it. It never goes into the shared file or the backup, and the user cannot choose to share it. List the secret keys under the table so the user knows each machine keeps its own.
+
 Under the table, list the keys every source already agrees on. Then list documented settings that no source uses but would help the user. Tie each one to something concrete, like a rule the user keeps or a problem from this session, and make sure it changes behaviour from the default.
 
 **Done when** every key that differs has a row with a recommendation.
@@ -57,9 +59,10 @@ Show the complete file as a preview in one final question. Next to it, list ever
 1. Write the shared file to the live path on this machine. Parse it with the format's own parser, for example `jq -e .` for JSON.
 2. Ask which branch the backup change goes on, unless that is already settled.
 3. Copy the live file to the backup path so the two are byte-identical. Delete any backup files the user chose to delete.
-4. Run the project's linter on the backup, then commit with `/commit`.
+4. Before you commit, search the backup diff for secret-shaped values: known token prefixes such as `ghp_`, `github_pat_`, `sk-`, `xox`, and `AKIA`, and long base64 or hex strings. If one appears, stop and remove it. Do not commit.
+5. Run the project's linter on the backup, then commit with `/commit`.
 
-**Done when** the commit exists, `diff` shows the live file and the backup are identical, and the linter exits `0`.
+**Done when** the commit exists, the backup holds no secret value, `diff` shows the live file and the backup differ only in the secret keys, and the linter exits `0`.
 
 ### 7. Give steps for the other machines
 
