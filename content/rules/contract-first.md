@@ -52,11 +52,13 @@ review work apply it at their own stage and do not restate it.
    read-only checks can show compatibility. Once the whole design is approved,
    run the checks on the model or types that define the shape, same-runtime data
    objects included, and watch them pass. For a wire boundary, also run the check
-   its Part 2 choice gives (the typecheck, the handler's schema test, the IDL
-   check, or the sample tests)
-   before building producer or consumer behavior. Reuse evidence that is still valid. A failed or unresolved
-   check blocks the work that depends on it. Passing checks prove the shape, not
-   runtime behavior, which stays unproven until it exists.
+   its Part 2 choice gives on the shape alone (the typecheck, the IDL check, or
+   each side's schema parsing the committed sample) before building producer or
+   consumer behavior. The tests of what a producer really emits, the handler's
+   response test and the producer's sample assertion, are written and passed
+   while building the producer. Reuse evidence that is still valid. A failed or
+   unresolved check blocks the work that depends on it. Passing checks prove the
+   shape, not runtime behavior, which stays unproven until it exists.
 
 ## Part 2: Keep both sides on one definition
 
