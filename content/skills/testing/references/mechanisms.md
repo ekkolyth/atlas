@@ -17,9 +17,9 @@ The one definition of T1–T8. `testing` reads it while a test is written or rev
 ## T2 — Boundary replaced
 
 - **What goes wrong:** the consumer is tested against its own assumption of a payload, so producer drift never fails a test.
-- **Writer's check:** when a producer in the repo emits the payload, both sides are checked against the one definition `contract-first.md` Part 2 names for that boundary: shared or generated types, or, where the project keeps a committed sample, that sample as the stub body with the producer asserted against the same file.
+- **Writer's check:** when a producer in the repo emits the payload, both sides are checked against the one definition `contract-first.md` Part 2 names for that boundary: a transport the compiler checks, one schema both sides import, generated types, or, where the project keeps a committed sample, that sample as the stub body with the producer asserted against the same file.
 - **Confirm by showing:** An owned producer's emitted/serialized shape and the consumer's parser are never checked against the same authoritative definition; a substitute hides a demonstrated mismatch or leaves the claimed boundary untested.
-- **Don't flag merely because:** A third-party response is a recorded fixture, malformed input is deliberate, or shared types or an IDL supply the shared definition without a separate hand-written schema or sample. Inspect producer-side proof too.
+- **Don't flag merely because:** A third-party response is a recorded fixture, malformed input is deliberate, or a transport the compiler checks, a schema both sides import, or an IDL supplies the shared definition without a sample. A TypeScript type shared across a plain `fetch` route is not one of these. Inspect producer-side proof too.
 
 ## T3 — Protection never exercised
 
