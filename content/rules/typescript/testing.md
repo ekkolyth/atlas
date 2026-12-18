@@ -1,6 +1,7 @@
 ---
 description: "TS testing — one runner per repo, colocation, shared helpers, contract-first for wire formats."
 applyTo: "**/*.test.ts,**/*.test.tsx,**/*.spec.ts,**/*.spec.tsx,**/__tests__/**/*.ts,**/__tests__/**/*.tsx"
+ecosystem: typescript
 ---
 
 # Testing
@@ -40,27 +41,15 @@ Common concerns worth centralising:
 The exact package name, import paths, and directory layout for these
 helpers live in the project's own local rules.
 
-## Contract-first testing for wire formats
+## Contract samples in tests
 
-`contract-first.md` owns when a data model requires agreement and the complete
-producer/consumer wire proof. This section applies that policy to TypeScript
-tests; it does not make an inline-only model into a new contract.
+`contract-first.md` owns how a wire boundary keeps both sides on one
+definition. Most TypeScript boundaries are covered by shared or generated
+types and need no sample. This section applies only where the project keeps a
+committed sample for a boundary (Part 2, choice 3).
 
-Any code that reads bytes from a network boundary (an HTTP response, a
-WebSocket message, a queued job payload) should be tested against a
-checked-in sample of the real wire format, not against an inline
-hand-authored object. The sample lives under `testdata/` (or a
-project-conventional equivalent) next to the code that produces or
-consumes it. The test loads the sample and feeds it through the schema
-or parser.
-
-This catches wire-format drift with a real bytes-in-file test, not an
-inline `{ ... }` that the author kept in sync by hand.
-
-**A stubbed transport is a wire boundary too.** The rule above is usually
-read as applying to parser tests, so the case that slips through is the
-consumer test that stubs `fetch` (or the queue client, or the socket) and
-hand-writes the response body:
+The test loads the sample file and feeds it through the schema or parser,
+and a stubbed transport returns it:
 
 ```ts
 // ❌ the body is the consumer's assumption, asserted against itself
@@ -71,14 +60,8 @@ mockFetch({ status: 200, body: loadContract('<dir>', 'get-user.json') })
 ```
 
 Both versions pass. Only the second can fail when the producer changes.
-A hand-written stub body encodes what the consumer *wishes* it received,
-so the test goes green the moment the consumer is self-consistent —
-including when the producer has never once sent that shape.
-
-Where a stub body stands in for a response some other code in the repo
-produces, it comes from the contract sample. Reserve hand-written bodies
-for shapes nothing in the repo produces: a third-party payload with no
-sample yet, or a deliberate malformed case.
+Reserve hand-written bodies for shapes nothing in the repo produces: a
+third-party payload with no sample yet, or a deliberate malformed case.
 
 ## When NOT to reach for shared helpers
 

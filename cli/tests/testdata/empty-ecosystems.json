@@ -1,0 +1,9 @@
+{
+    "ecosystems": {
+        "typescript": [],
+        "react": [],
+        "go": [],
+        "rust": [],
+        "db": []
+    }
+}

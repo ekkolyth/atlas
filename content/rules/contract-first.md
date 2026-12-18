@@ -7,8 +7,8 @@ alwaysApply: true
 
 A contract-first change does two things. Before dependent design starts, the
 human approves the shape of any new or changed data model. Then each wire
-boundary gets proved: producer and consumer are both tested against one shared
-definition.
+boundary keeps producer and consumer on one shared definition, by the first
+mechanism in Part 2 that the project's stack already has.
 
 ## When this applies
 
@@ -51,72 +51,52 @@ review work apply it at their own stage and do not restate it.
 5. **Run the checks before building on the shape.** During design, existing
    read-only checks can show compatibility. Once the whole design is approved,
    run the checks on the model or types that define the shape, same-runtime data
-   objects included, and watch them pass. For a wire boundary, also run the IDL
-   check or the sample/schema check from Part 2 before building producer or
-   consumer behavior. Reuse evidence that is still valid. A failed or unresolved
+   objects included, and watch them pass. For a wire boundary, also run the check
+   its Part 2 choice gives (the typecheck, the IDL check, or the sample tests)
+   before building producer or consumer behavior. Reuse evidence that is still valid. A failed or unresolved
    check blocks the work that depends on it. Passing checks prove the shape, not
    runtime behavior, which stays unproven until it exists.
 
-## Part 2: Prove the wire boundary
+## Part 2: Keep both sides on one definition
 
-A wire boundary needs a definition both sides verify against. Two forms, in
-order of preference:
+Producer and consumer take their types from one definition, so a shape change
+on one side fails the build or a test on the other. That is the whole
+requirement. The project owns how it meets it: its atlas `tools/` entry names
+the choice. With no entry, use the first of these the project's stack already
+has:
 
-**1. An IDL both sides generate from**: OpenAPI, protobuf/gRPC, GraphQL SDL,
-or Avro against a registry. The IDL *is* the contract and the generated code is
-the guarantee. There is no sample to freeze and no schema to hand-write. Use it
-wherever the boundary has one, and add nothing hand-maintained beside a codegen
-pipeline that already promises more.
+1. **Types the compiler or framework already shares**: one TypeScript codebase
+   where the client imports the server's types, Convex validators, server
+   functions, an RPC layer. The boundary is covered. Build nothing more.
+2. **An IDL both sides generate from**: OpenAPI, protobuf/gRPC, GraphQL SDL, or
+   Avro against a registry. The generated code is the guarantee. Add nothing
+   hand-maintained beside it.
+3. **A committed sample both sides test against**: only for a boundary neither
+   choice above connects, such as two languages with no IDL, or a file format
+   two processes share. A repo sets this up when its first such boundary
+   appears, and for that boundary alone.
 
-**2. A frozen sample plus a schema per side**: for when there is no IDL, such as
-a third-party API you don't control, a file format, or an ad-hoc queue payload.
+Under every choice, each side takes its types from the definition: shared,
+generated, or inferred from a schema. A consumer, a data-fetching hook included,
+imports the shape and never declares its own copy of it.
 
-- A frozen sample committed to the repo (under `testdata/contracts/` or the
-  producer's equivalent convention).
-- A schema that parses it, in whatever validation library the project uses.
-- Tests on BOTH sides reference the same sample file.
+A third-party API has no producer in the repo. Parse its responses at the
+boundary; a recorded response is enough for the consumer's test.
 
-Each side takes its types from the contract, either generated code or types
-inferred from the schema. A consumer, a data-fetching hook included, imports the
-shape from the schema file and never declares its own copy of it.
+### The committed sample
 
-### Wire workflow
-
-Either way, the contract lands first and drift fails CI.
-
-1. **Sketch the contract**: the IDL, or a representative sample plus the
-   schema that parses it.
-2. **Commit it first**, before either side's implementation code.
-3. **Implement the producer.** Its tests assert the emitted payload matches.
-4. **Implement the consumer.** Its tests parse against the same definition.
-5. **Change the shape through the contract.** Any change to either side updates
-   the contract in the same commit. Without that, the other side's test breaks
-   in CI.
-
-### Half a contract is worse than none
-
-Steps 3 and 4 are one unit. A boundary tested on the consumer side only is
-the common shape, because the consumer test is the easy one to write: stub
-the transport, hand it a body, assert the parse. It is also the shape that
-fails silently. The body is the consumer's own assumption, so the test can
-only tell you the consumer agrees with itself. The producer is free to send
-something else forever, and CI stays green the entire time.
-
-None of the usual signals fire. Coverage counts the boundary as tested. The
-suite is green. Review sees a test file next to the code. The defect is
-visible only by reading the producer and the consumer side by side and
-noticing that no artefact sits between them, which is exactly the reading
-nobody does when a test already exists.
-
-So: **a boundary is contract-tested when the producer's emitted payload is
-asserted against the same artefact the consumer parses.** When a transport stub
-(`fetch`, socket, queue client) stands in for a response this repo produces,
-feed it the contract sample. One side plus a hand-written stub is not a
-contract, and is worth naming as a defect in review rather than counting as
-coverage. A boundary with no test on either side at least looks untested, and
-gets fixed sooner.
+- Commit one sample of the payload (under `testdata/contracts/` or the
+  project's own convention) and a schema on each side that parses it, before
+  either side's implementation.
+- Test both sides against that file: the producer's test asserts the payload it
+  emits matches the sample, and the consumer's test parses the same sample. A
+  consumer test against a hand-written body proves only that the consumer
+  agrees with itself, so review counts it as a defect, not as coverage.
+- When a transport stub (`fetch`, socket, queue client) stands in for a
+  response this repo produces, feed it the sample.
+- A shape change updates the sample in the same commit.
 
 ## Vocabulary
 
-Use **contract** for the shared definition, IDL or frozen sample alike. Earlier
+Use **contract** for the shared definition, whichever Part 2 choice carries it. Earlier
 code may have called them "goldens" or "fixtures"; rename during migration.

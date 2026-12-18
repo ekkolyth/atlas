@@ -1,7 +1,8 @@
 use crate::config::{self, AtlasConfig};
+use crate::ecosystem;
 use crate::home;
 use crate::install;
-use crate::release;
+use crate::release::{self, EcosystemFlags};
 use crate::releases::{Releases, REPO};
 use crate::theme;
 use sha2::{Digest, Sha256};
@@ -56,7 +57,14 @@ fn run_with_target(releases: &Releases, target: &Path, home: Option<&Path>) -> R
     if installed != latest {
         println!();
     }
-    install::install_agents(releases, &agents, home, Some(previous))
+    let ecosystems = ecosystem::resolve(
+        &EcosystemFlags::default(),
+        Some(&previous.ecosystems),
+        ecosystem::Prompt::WithoutRecord,
+        false,
+        ecosystem::prompt_ecosystems,
+    )?;
+    install::install_agents(releases, &agents, &ecosystems, home, Some(previous))
 }
 
 fn upgrade_binary(releases: &Releases, latest: &str, target: &Path) -> Result<(), String> {
@@ -221,9 +229,20 @@ mod tests {
 
     // claude.tar.gz shipping one skill, served as the current version's release
     fn current_release_with_a_skill(fixture: &Path) -> Releases {
+        current_release(
+            fixture,
+            &["foo"],
+            include_str!("../tests/testdata/empty-ecosystems.json"),
+        )
+    }
+
+    fn current_release(fixture: &Path, skills: &[&str], manifest: &str) -> Releases {
         let bundle = fixture.join("bundle");
-        std::fs::create_dir_all(bundle.join("skills/foo")).unwrap();
-        std::fs::write(bundle.join("skills/foo/SKILL.md"), "foo").unwrap();
+        for skill in skills {
+            std::fs::create_dir_all(bundle.join("skills").join(skill)).unwrap();
+            std::fs::write(bundle.join("skills").join(skill).join("SKILL.md"), skill).unwrap();
+        }
+        std::fs::write(bundle.join("ecosystems.json"), manifest).unwrap();
         let assets = fixture.join("assets");
         std::fs::create_dir(&assets).unwrap();
         let status = std::process::Command::new("tar")
@@ -232,6 +251,7 @@ mod tests {
             .arg("-C")
             .arg(&bundle)
             .arg("skills")
+            .arg("ecosystems.json")
             .status()
             .unwrap();
         assert!(status.success());
@@ -257,6 +277,7 @@ mod tests {
             &AtlasConfig {
                 release: "v0.0.1".into(),
                 harnesses: vec!["claude".into()],
+                ecosystems: None,
                 installed: BTreeMap::new(),
             },
         )
@@ -271,6 +292,38 @@ mod tests {
         let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
         assert_eq!(saved.release, format!("v{}", env!("CARGO_PKG_VERSION")));
         assert_eq!(saved.harnesses, ["claude"]);
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn update_installs_only_the_recorded_ecosystems() {
+        let fixture = fixture_dir();
+        let manifest = include_str!("../tests/testdata/empty-ecosystems.json")
+            .replace("\"go\": []", "\"go\": [\"skills/gopher\"]")
+            .replace("\"rust\": []", "\"rust\": [\"skills/crab\"]");
+        let releases = current_release(&fixture, &["gopher", "crab"], &manifest);
+        let home = fixture.join("home");
+        std::fs::create_dir(&home).unwrap();
+        config::save(
+            &home,
+            &AtlasConfig {
+                release: "v0.0.1".into(),
+                harnesses: vec!["claude".into()],
+                ecosystems: Some(vec!["rust".into()]),
+                installed: BTreeMap::new(),
+            },
+        )
+        .unwrap();
+
+        let target = fixture.join("atlas");
+        std::fs::write(&target, "current binary").unwrap();
+        super::run_with_target(&releases, &target, Some(&home)).unwrap();
+
+        assert!(home.join(".claude/skills/crab/SKILL.md").is_file());
+        assert!(!home.join(".claude/skills/gopher").exists());
+        let saved = config::load::<AtlasConfig>(&home).unwrap().unwrap();
+        assert_eq!(saved.ecosystems, Some(vec!["rust".to_string()]));
         std::fs::remove_dir_all(fixture).unwrap();
     }
 

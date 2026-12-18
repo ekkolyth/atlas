@@ -1,0 +1,7 @@
+{
+  "release": "v0.1.5",
+  "harnesses": [
+    "claude",
+    "codex"
+  ]
+}

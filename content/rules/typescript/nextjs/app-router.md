@@ -1,6 +1,7 @@
 ---
 description: "Next.js App Router — load the nextjs skill before writing or reviewing anything under app/."
 applyTo: "**/app/**/*.ts,**/app/**/*.tsx"
+ecosystem: react
 ---
 
 # Next.js App Router

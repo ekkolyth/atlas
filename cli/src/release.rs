@@ -1,4 +1,5 @@
 use crate::config::AtlasConfig;
+use crate::ecosystem::{self, Ecosystem};
 use crate::releases::Releases;
 use crate::swap::{Agent, ALL};
 use crate::theme;
@@ -41,6 +42,42 @@ impl HarnessFlags {
             .into_iter()
             .filter_map(|(on, agent)| on.then_some(agent))
             .collect()
+    }
+}
+
+#[derive(clap::Args, Default, Clone)]
+pub struct EcosystemFlags {
+    /// TypeScript
+    #[arg(long)]
+    pub typescript: bool,
+    /// React (adds --typescript)
+    #[arg(long)]
+    pub react: bool,
+    /// Go
+    #[arg(long)]
+    pub go: bool,
+    /// Rust
+    #[arg(long)]
+    pub rust: bool,
+    /// Databases (Convex, Postgres)
+    #[arg(long)]
+    pub db: bool,
+}
+
+impl EcosystemFlags {
+    pub fn selected(&self) -> Vec<Ecosystem> {
+        let flags = [
+            (self.typescript, Ecosystem::Typescript),
+            (self.react, Ecosystem::React),
+            (self.go, Ecosystem::Go),
+            (self.rust, Ecosystem::Rust),
+            (self.db, Ecosystem::Db),
+        ];
+        let picked: Vec<Ecosystem> = flags
+            .into_iter()
+            .filter_map(|(on, ecosystem)| on.then_some(ecosystem))
+            .collect();
+        ecosystem::with_implied(&picked)
     }
 }
 
@@ -131,8 +168,9 @@ pub(crate) fn extract_one(
 
 #[cfg(test)]
 mod tests {
-    use super::{agents_named, preselection, HarnessFlags};
+    use super::{agents_named, preselection, EcosystemFlags, HarnessFlags};
     use crate::config::AtlasConfig;
+    use crate::ecosystem::{Ecosystem, ALL};
     use crate::swap::Agent;
     use std::collections::BTreeMap;
 
@@ -141,6 +179,7 @@ mod tests {
         let config = AtlasConfig {
             release: "atlas-1".into(),
             harnesses: vec!["codex".into(), "vim".into(), "claude".into()],
+            ecosystems: None,
             installed: BTreeMap::new(),
         };
         assert_eq!(
@@ -164,5 +203,39 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(flags.selected(), vec![Agent::Claude, Agent::Codex]);
+    }
+
+    #[test]
+    fn ecosystem_flags_map_in_fixed_order() {
+        let flags = EcosystemFlags {
+            go: true,
+            typescript: true,
+            ..Default::default()
+        };
+        assert_eq!(flags.selected(), vec![Ecosystem::Typescript, Ecosystem::Go]);
+    }
+
+    #[test]
+    fn react_flag_adds_typescript() {
+        let flags = EcosystemFlags {
+            react: true,
+            ..Default::default()
+        };
+        assert_eq!(
+            flags.selected(),
+            vec![Ecosystem::Typescript, Ecosystem::React]
+        );
+    }
+
+    #[test]
+    fn every_ecosystem_has_a_flag() {
+        let flags = EcosystemFlags {
+            typescript: true,
+            react: true,
+            go: true,
+            rust: true,
+            db: true,
+        };
+        assert_eq!(flags.selected(), ALL.to_vec());
     }
 }

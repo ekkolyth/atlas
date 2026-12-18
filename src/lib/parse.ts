@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { relative } from 'node:path'
 import matter from 'gray-matter'
+import { type Ecosystem, parseEcosystem } from './ecosystems'
 
 export interface RuleFrontmatter {
     alwaysApply?: boolean
     applyTo?: string[]
     description?: string
+    ecosystem?: Ecosystem
 }
 
 export interface ParsedRule {
@@ -37,6 +39,8 @@ export function parseRule(absPath: string, srcRoot: string): ParsedRule {
     }
     if (typeof fm.alwaysApply === 'boolean')
         frontmatter.alwaysApply = fm.alwaysApply
+    const ecosystem = parseEcosystem(fm.ecosystem, relative(srcRoot, absPath))
+    if (ecosystem) frontmatter.ecosystem = ecosystem
 
     if (frontmatter.applyTo && frontmatter.alwaysApply === true) {
         throw new RuleParseError(

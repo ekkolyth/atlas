@@ -32,6 +32,27 @@ describe('parseRule', () => {
         expect(parsed.frontmatter.applyTo).toBeUndefined()
     })
 
+    it('parses ecosystem', () => {
+        const { root, abs } = tmpRule(
+            `---\necosystem: react\napplyTo: "**/*.tsx"\n---\n\nbody\n`
+        )
+        expect(parseRule(abs, root).frontmatter.ecosystem).toBe('react')
+    })
+
+    it('leaves ecosystem undefined when absent', () => {
+        const { root, abs } = tmpRule(
+            `---\ndescription: TS style\napplyTo: "**/*.ts"\n---\n\nbody\n`
+        )
+        expect(parseRule(abs, root).frontmatter.ecosystem).toBeUndefined()
+    })
+
+    it('rejects an unknown ecosystem', () => {
+        const { root, abs } = tmpRule(`---\necosystem: python\n---\n\nbody\n`)
+        expect(() => parseRule(abs, root)).toThrow(
+            /typescript\/style\.md: unknown ecosystem "python"/
+        )
+    })
+
     it('rejects applyTo + alwaysApply: true together', () => {
         const { root, abs } = tmpRule(
             `---\napplyTo: "**/*.ts"\nalwaysApply: true\n---\n\nbody\n`

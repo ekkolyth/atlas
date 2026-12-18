@@ -1,6 +1,7 @@
 ---
 description: "Parse and validate anything crossing a trust boundary before use; never as-cast a parsed result."
 applyTo: "**/*.ts,**/*.tsx"
+ecosystem: typescript
 ---
 
 # Boundary Parsing

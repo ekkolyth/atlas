@@ -1,6 +1,7 @@
 ---
 description: "Convex — reach for the convex skill before writing a function, schema, or validator."
 applyTo: "**/convex/**/*.ts"
+ecosystem: db
 ---
 
 # Convex

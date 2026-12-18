@@ -3,5 +3,8 @@
   "harnesses": [
     "claude",
     "codex"
+  ],
+  "ecosystems": [
+    "go"
   ]
 }

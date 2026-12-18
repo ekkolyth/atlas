@@ -1,6 +1,7 @@
 ---
 name: nextjs
 description: "[atlas] use when working under app/ — pages, layouts, routes, Server Components, 'use client', generateMetadata, caching"
+ecosystem: react
 ---
 
 # Next.js App Router

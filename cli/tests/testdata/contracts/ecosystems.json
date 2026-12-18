@@ -1,0 +1,14 @@
+{
+  "ecosystems": {
+    "typescript": [
+      "rules/rules/typescript/style.md"
+    ],
+    "react": [
+      "commands/nextjs.md",
+      "skills/nextjs"
+    ],
+    "go": [],
+    "rust": [],
+    "db": []
+  }
+}

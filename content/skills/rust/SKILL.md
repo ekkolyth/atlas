@@ -1,6 +1,7 @@
 ---
 name: rust
 description: "[atlas] use when writing, reviewing, or testing Rust — ownership, errors, clippy, tests, dispatch, rustdoc"
+ecosystem: rust
 ---
 
 # Rust
