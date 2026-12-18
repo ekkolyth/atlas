@@ -52,7 +52,8 @@ review work apply it at their own stage and do not restate it.
    read-only checks can show compatibility. Once the whole design is approved,
    run the checks on the model or types that define the shape, same-runtime data
    objects included, and watch them pass. For a wire boundary, also run the check
-   its Part 2 choice gives (the typecheck, the IDL check, or the sample tests)
+   its Part 2 choice gives (the typecheck, the handler's schema test, the IDL
+   check, or the sample tests)
    before building producer or consumer behavior. Reuse evidence that is still valid. A failed or unresolved
    check blocks the work that depends on it. Passing checks prove the shape, not
    runtime behavior, which stays unproven until it exists.
@@ -71,8 +72,10 @@ has:
 
    A plain `fetch` route is not one of these, because the compiler never checks
    the response against a type the two sides share. There, both sides import
-   one schema: the handler builds its response through it and the client parses
-   with it.
+   one schema that describes the JSON as sent (a date is a string on the wire).
+   The handler builds its response through it, the client parses with it, and
+   a test calls the handler and parses the body it really returns with that
+   schema.
 2. **An IDL both sides generate from**: OpenAPI, protobuf/gRPC, GraphQL SDL, or
    Avro against a registry. The generated code is the guarantee. Add nothing
    hand-maintained beside it.
