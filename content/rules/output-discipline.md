@@ -15,7 +15,7 @@ survives in the repository long after the session that produced it.
   code, comments, PR descriptions. No `Co-Authored-By` trailer. Who or what
   helped write a change is not information the next reader needs; what changed
   and why is. A trailer naming a tool is a line of every future `git log` spent
-  on nothing.
+  on nothing. This codebase is not a place for free advertisement.
 - **No changelog voice.** Verbose, ceremony-heavy, marketing phrasing — "adopts
   X + Y parity", "comprehensive refactor", a bulleted feature tour on a two-line
   fix — is padding, and it buries the one sentence that mattered. Terse and
