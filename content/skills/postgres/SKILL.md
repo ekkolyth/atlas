@@ -1,6 +1,7 @@
 ---
 name: postgres
 description: "[atlas] use when writing or reviewing Postgres SQL — schema, migrations, indexes, query plans, transactions, RLS"
+ecosystem: db
 ---
 
 # Postgres

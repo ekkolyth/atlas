@@ -1,6 +1,7 @@
 ---
 description: "Go naming conventions."
 applyTo: "**/*.go"
+ecosystem: go
 ---
 
 > **Community default.** A project rule that explicitly supersedes this one takes precedence.

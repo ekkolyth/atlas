@@ -1,6 +1,7 @@
 ---
 description: "TypeScript style — no any, trailing export blocks, and when a class-merging helper is warranted."
 applyTo: "**/*.ts,**/*.tsx"
+ecosystem: typescript
 ---
 
 # TypeScript

@@ -1,6 +1,7 @@
 ---
 description: "Go style."
 applyTo: "**/*.go"
+ecosystem: go
 ---
 
 # Go

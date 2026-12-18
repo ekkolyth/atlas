@@ -1,6 +1,7 @@
 ---
 description: "Go testing — stdlib testing + colocation + table-driven + mock *testing.T."
 applyTo: "**/*_test.go"
+ecosystem: go
 ---
 
 # Go Testing

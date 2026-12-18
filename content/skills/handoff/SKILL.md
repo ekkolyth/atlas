@@ -62,6 +62,8 @@ Only names from the list below may appear in the "Suggested skills" section. Not
 
 architecture, atlas-cleanup, atlas-init, atlas-log, atlas-modeling, atlas-recall, atlas-tools, atlas-update, blueprint, brand-kit, canvas, codebase-quality, commit, convex, design, diagnose, dream, git-guardrails, github-ci, handoff, ideas, implement, investigate, learn, markup-from-image, minutes, nextjs, pr, pr-review, relay, repair, resolve-conflicts, review, secure, setup, spec, tailwind, tanstack-form, tanstack-pacer, tanstack-query, tanstack-start, tanstack-table, ticket, triage, ui-audit, unify, watch, wiki, writing-for-agents, zod
 
+Suggest only names from the list that are installed.
+
 Reference each as a bare name (`repair`, `commit`, `review`) or with a leading slash (`/repair`, `/commit`). Do NOT prefix with a namespace of any kind.
 
 If none of the allowlisted skills fit, write `_none_` under the Suggested skills section — do not invent one.

@@ -1,6 +1,7 @@
 ---
 description: "TS testing — one runner per repo, colocation, shared helpers, contract-first for wire formats."
 applyTo: "**/*.test.ts,**/*.test.tsx,**/*.spec.ts,**/*.spec.tsx,**/__tests__/**/*.ts,**/__tests__/**/*.tsx"
+ecosystem: typescript
 ---
 
 # Testing

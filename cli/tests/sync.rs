@@ -18,11 +18,21 @@ fn serve_releases(fixture: &Path) -> Releases {
     let claude = fixture.join("bundle");
     fs::create_dir_all(claude.join("rules")).unwrap();
     fs::write(claude.join("rules/general.md"), "installed rule").unwrap();
+    fs::write(
+        claude.join("ecosystems.json"),
+        include_str!("testdata/empty-ecosystems.json"),
+    )
+    .unwrap();
     // zed nests its rules under the router, as the release bundles do
     let zed = fixture.join("zed-bundle");
     fs::create_dir_all(zed.join("rules/rules")).unwrap();
     fs::write(zed.join("rules/AGENTS.md"), "router").unwrap();
     fs::write(zed.join("rules/rules/general.md"), "installed rule").unwrap();
+    fs::write(
+        zed.join("ecosystems.json"),
+        include_str!("testdata/empty-ecosystems.json"),
+    )
+    .unwrap();
     let mut checksums = String::new();
     for (name, bundle) in [("claude", &claude), ("zed", &zed)] {
         let archive = assets.join(format!("{name}.tar.gz"));
@@ -32,6 +42,7 @@ fn serve_releases(fixture: &Path) -> Releases {
             .arg("-C")
             .arg(bundle)
             .arg("rules")
+            .arg("ecosystems.json")
             .status()
             .unwrap()
             .success());
@@ -297,5 +308,84 @@ fn sync_prints_the_install_report_when_the_record_write_fails() {
         fs::read_to_string(target.join(".claude/rules/general.md")).unwrap(),
         "installed rule"
     );
+    fs::remove_dir_all(fixture).unwrap();
+}
+
+#[test]
+fn sync_deselecting_an_ecosystem_removes_its_rules_and_router_lines() {
+    let fixture = fixture_dir("ekko-cfg-ecosystems-sync");
+    let assets = fixture.join("assets");
+    let bundle = fixture.join("zed-bundle");
+    fs::create_dir_all(&assets).unwrap();
+    fs::create_dir_all(bundle.join("rules/rules/golang")).unwrap();
+    fs::write(
+        bundle.join("rules/AGENTS.md"),
+        "core line\n| `**/*.go` | `<rules>/golang/style.md` <!-- atlas:ecosystem=go --> |\n",
+    )
+    .unwrap();
+    fs::write(bundle.join("rules/rules/general.md"), "installed rule").unwrap();
+    fs::write(bundle.join("rules/rules/golang/style.md"), "go style").unwrap();
+    fs::write(
+        bundle.join("ecosystems.json"),
+        r#"{"ecosystems":{"typescript":[],"react":[],"go":["rules/rules/golang/style.md"],"rust":[],"db":[]}}"#,
+    )
+    .unwrap();
+    let archive = assets.join("zed.tar.gz");
+    assert!(Command::new("tar")
+        .arg("-czf")
+        .arg(&archive)
+        .arg("-C")
+        .arg(&bundle)
+        .arg("rules")
+        .arg("ecosystems.json")
+        .status()
+        .unwrap()
+        .success());
+    let hash = format!("{:x}", Sha256::digest(fs::read(&archive).unwrap()));
+    fs::write(
+        assets.join("checksums.txt"),
+        format!("{hash}  zed.tar.gz\n"),
+    )
+    .unwrap();
+    let releases = Releases {
+        server: server::serve(assets, Some("v2099.0.0")),
+    };
+    let target = fixture.join("plain");
+    fs::create_dir(&target).unwrap();
+    let home = fixture.join("home");
+    let sync = |flags: &[&str]| {
+        let output = run_atlas_with(
+            &[&["sync", "--zed"], flags].concat(),
+            &releases,
+            &target,
+            Some(&home),
+        );
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    };
+
+    sync(&["--go"]);
+    assert!(target.join(".agents/rules/golang/style.md").exists());
+    assert!(fs::read_to_string(target.join("AGENTS.md"))
+        .unwrap()
+        .contains("golang/style.md"));
+
+    sync(&[]);
+    assert!(target.join(".agents/rules/golang/style.md").exists());
+    let kept = fs::read_to_string(target.join(".agents/atlas/.atlas.config.json")).unwrap();
+    assert!(kept.contains("\"go\""), "{kept}");
+
+    sync(&["--rust"]);
+    assert!(!target.join(".agents/rules/golang").exists());
+    assert_eq!(
+        fs::read_to_string(target.join("AGENTS.md")).unwrap(),
+        "core line\n"
+    );
+    let record = fs::read_to_string(target.join(".agents/atlas/.atlas.config.json")).unwrap();
+    assert!(record.contains("\"rust\""), "{record}");
+    assert!(!record.contains("\"go\""), "{record}");
     fs::remove_dir_all(fixture).unwrap();
 }

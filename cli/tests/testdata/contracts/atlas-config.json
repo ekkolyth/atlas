@@ -5,6 +5,10 @@
     "codex",
     "zed"
   ],
+  "ecosystems": [
+    "typescript",
+    "react"
+  ],
   "installed": {
     "~/.agents/skills": [
       "commit",

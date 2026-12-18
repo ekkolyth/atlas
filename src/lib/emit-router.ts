@@ -1,4 +1,5 @@
 import { basename } from 'node:path'
+import { ecosystemMarker } from './ecosystems'
 import type { ParsedRule } from './parse'
 
 export interface RouterPaths {
@@ -12,6 +13,12 @@ function toTitle(relPath: string): string {
         .split('-')
         .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
         .join(' ')
+}
+
+function marker(rule: ParsedRule): string {
+    return rule.frontmatter.ecosystem
+        ? ` ${ecosystemMarker(rule.frontmatter.ecosystem)}`
+        : ''
 }
 
 function describe(rule: ParsedRule): string {
@@ -60,7 +67,9 @@ export function emitRouter(rules: ParsedRule[], paths: RouterPaths): string {
     if (always.length > 0) {
         sections.push('## Read these first, every session', '')
         for (const rule of always) {
-            sections.push(`- \`${rulePath(rule)}\` — ${describe(rule)}`)
+            sections.push(
+                `- \`${rulePath(rule)}\` — ${describe(rule)}${marker(rule)}`
+            )
         }
         sections.push('')
     }
@@ -79,7 +88,7 @@ export function emitRouter(rules: ParsedRule[], paths: RouterPaths): string {
             const globs = (rule.frontmatter.applyTo ?? [])
                 .map((g) => `\`${g}\``)
                 .join(', ')
-            sections.push(`| ${globs} | \`${rulePath(rule)}\` |`)
+            sections.push(`| ${globs} | \`${rulePath(rule)}\`${marker(rule)} |`)
         }
         sections.push('')
     }
@@ -93,7 +102,9 @@ export function emitRouter(rules: ParsedRule[], paths: RouterPaths): string {
             ''
         )
         for (const rule of manual) {
-            sections.push(`- \`${rulePath(rule)}\` — ${describe(rule)}`)
+            sections.push(
+                `- \`${rulePath(rule)}\` — ${describe(rule)}${marker(rule)}`
+            )
         }
         sections.push('')
     }
