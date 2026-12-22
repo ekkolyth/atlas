@@ -44,9 +44,13 @@ helpers live in the project's own local rules.
 ## Contract samples in tests
 
 `contract-first.md` owns how a wire boundary keeps both sides on one
-definition. Most TypeScript boundaries are covered by shared or generated
-types and need no sample. This section applies only where the project keeps a
-committed sample for a boundary (Part 2, choice 3).
+definition. Most TypeScript boundaries are covered by a transport the compiler
+checks, one schema both sides import, or generated types, and need no sample.
+A shared-schema route has a test that calls the handler and parses its real
+response body with the schema. With that test in place, a consumer's stub body
+for the route is hand-written and parsed by the same schema. The rest of this
+section applies only where the project keeps a committed sample for a boundary
+(Part 2, choice 3).
 
 The test loads the sample file and feeds it through the schema or parser,
 and a stubbed transport returns it:

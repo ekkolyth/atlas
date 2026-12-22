@@ -10,7 +10,7 @@
   
   New skills: `changeset` drafts release notes from the branch diff and writes them after you approve, and `migration-guide` turns an update into a prompt another agent follows to adopt it in the repo that consumes it.
   
-  `contract-first` now has both sides take their types from one definition: types the stack already shares first, an IDL second, a committed sample last. The no-attribution rule now says why: the codebase is not a place for free advertisement.
+  `contract-first` now has both sides take their types from one definition: types the stack already shares first, an IDL second, a committed sample last.
 
 ## 0.2.4
 
