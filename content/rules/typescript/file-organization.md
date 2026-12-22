@@ -1,6 +1,7 @@
 ---
 description: "File organization — kebab-case, domain subfolders, colocated tests."
 applyTo: "**/*.ts,**/*.tsx"
+ecosystem: typescript
 ---
 
 # File Organization
@@ -43,4 +44,4 @@ Examples:
 
 The conventions above (kebab-case filenames, domain subfolders, colocated tests) apply identically to TanStack Start projects operating in `src/routes/`.
 
-**The colocation prefix differs, and getting it wrong creates a route.** Next.js uses `_components/` — its private-folder convention. TanStack Router does not: `_` is its *pathless layout route* prefix, so a `_components/` directory there becomes a routing construct rather than being ignored. Its ignore prefix is `-`, so colocated components go in `-components/`. Reach for the `/tanstack-start` skill before laying out a route folder.
+**The colocation prefix differs, and getting it wrong creates a route.** Next.js uses `_components/` — its private-folder convention. TanStack Router does not: `_` is its *pathless layout route* prefix, so a `_components/` directory there becomes a routing construct rather than being ignored. Its ignore prefix is `-`, so colocated components go in `-components/`.

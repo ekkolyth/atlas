@@ -1,4 +1,5 @@
 use crate::atomic::write_atomically;
+use crate::ecosystem::Ecosystem;
 use crate::swap::Agent;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -20,6 +21,8 @@ pub trait Config: Serialize + DeserializeOwned {
 pub struct AtlasConfig {
     pub release: String,
     pub harnesses: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ecosystems: Option<Vec<String>>,
     pub installed: BTreeMap<String, Vec<String>>,
 }
 
@@ -28,6 +31,8 @@ pub struct AtlasConfig {
 pub struct RepoConfig {
     pub release: String,
     pub harnesses: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ecosystems: Option<Vec<String>>,
 }
 
 pub fn load<T: Config>(dir: &Path) -> Result<Option<T>, String> {
@@ -115,6 +120,17 @@ impl Config for AtlasConfig {
                 ));
             }
         }
+        if let Some(name) = self
+            .ecosystems
+            .iter()
+            .flatten()
+            .find(|name| Ecosystem::from_name(name).is_none())
+        {
+            return Err(format!(
+                "invalid {}/{FILE_NAME}: unknown ecosystem {name:?}",
+                Self::DIR
+            ));
+        }
         Ok(())
     }
 }
@@ -142,6 +158,17 @@ impl Config for RepoConfig {
                 Self::DIR
             ));
         }
+        if let Some(name) = self
+            .ecosystems
+            .iter()
+            .flatten()
+            .find(|name| Ecosystem::from_name(name).is_none())
+        {
+            return Err(format!(
+                "invalid {}/{FILE_NAME}: unknown ecosystem {name:?}",
+                Self::DIR
+            ));
+        }
         Ok(())
     }
 }
@@ -157,6 +184,8 @@ mod tests {
 
     const SAMPLE: &str = include_str!("../tests/testdata/contracts/atlas-config.json");
     const REPO_SAMPLE: &str = include_str!("../tests/testdata/contracts/repo-config.json");
+    const REPO_SAMPLE_PRE_ECOSYSTEMS: &str =
+        include_str!("../tests/testdata/contracts/repo-config-pre-ecosystems.json");
 
     fn fixture_dir() -> PathBuf {
         let counter = FIXTURE_COUNTER.fetch_add(1, Ordering::Relaxed);
@@ -172,6 +201,7 @@ mod tests {
         AtlasConfig {
             release: "atlas-1".into(),
             harnesses: vec![],
+            ecosystems: None,
             installed: BTreeMap::from([(
                 key.to_string(),
                 names.iter().map(|name| name.to_string()).collect(),
@@ -305,6 +335,50 @@ mod tests {
         let config: RepoConfig = serde_json::from_str(REPO_SAMPLE).unwrap();
 
         assert_eq!(to_json(&config).unwrap(), REPO_SAMPLE);
+    }
+
+    #[test]
+    fn repo_pre_ecosystems_sample_loads_as_none() {
+        let config: RepoConfig = serde_json::from_str(REPO_SAMPLE_PRE_ECOSYSTEMS).unwrap();
+
+        assert_eq!(config.ecosystems, None);
+        assert_eq!(to_json(&config).unwrap(), REPO_SAMPLE_PRE_ECOSYSTEMS);
+    }
+
+    #[test]
+    fn repo_load_rejects_unknown_ecosystems() {
+        let dir = fixture_dir();
+        std::fs::write(
+            dir.join(FILE_NAME),
+            r#"{"release":"x","harnesses":["claude"],"ecosystems":["python"]}"#,
+        )
+        .unwrap();
+
+        let error = load::<RepoConfig>(&dir).unwrap_err();
+
+        assert_eq!(
+            error,
+            "invalid ./.agents/atlas/.atlas.config.json: unknown ecosystem \"python\""
+        );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn load_rejects_unknown_ecosystems() {
+        let home = fixture_dir();
+        std::fs::write(
+            home.join(FILE_NAME),
+            r#"{"release":"x","harnesses":[],"ecosystems":["python"],"installed":{}}"#,
+        )
+        .unwrap();
+
+        let error = load::<AtlasConfig>(&home).unwrap_err();
+
+        assert!(
+            error.starts_with("invalid ~/.atlas.config.json: unknown ecosystem \"python\""),
+            "{error}"
+        );
+        std::fs::remove_dir_all(home).unwrap();
     }
 
     #[test]

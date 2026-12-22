@@ -1,6 +1,7 @@
 ---
 name: tanstack-table
 description: "[atlas] use when building or reviewing a @tanstack/react-table datagrid — columns, sorting, row models, or a v8→v9 migration"
+ecosystem: react
 ---
 
 # TanStack Table

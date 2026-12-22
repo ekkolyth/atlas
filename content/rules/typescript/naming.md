@@ -1,6 +1,7 @@
 ---
 description: "TypeScript naming conventions."
 applyTo: "**/*.ts,**/*.tsx"
+ecosystem: typescript
 ---
 
 # Naming Conventions
@@ -33,10 +34,9 @@ applyTo: "**/*.ts,**/*.tsx"
 
 ## Hooks: noun-shaped remote control
 
-See `typescript/hooks.md`. Summary:
 - Hook returns an object that reads as the noun: `note.save(...)`, `bill.remove(...)`
 - Verbs are short and generic: `create`, `update`, `remove`, `save` — never `createNote`, `removeMutation`
-- Data keys match the domain: `bill.bills`, `note.notes` — not `bill.billData`. **Hooks backed by TanStack Query return `{ data }` — see `typescript/react-query.md`.**
+- Data keys match the domain: `bill.bills`, `note.notes` — not `bill.billData`. **Hooks backed by TanStack Query return `{ data }`.**
 
 ## Domain-vs-implementation rename trap
 

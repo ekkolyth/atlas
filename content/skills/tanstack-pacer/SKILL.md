@@ -1,6 +1,7 @@
 ---
 name: tanstack-pacer
 description: "[atlas] use when debouncing, throttling, rate limiting, queuing, or batching calls, or a file imports @tanstack/pacer"
+ecosystem: typescript
 ---
 
 # TanStack Pacer

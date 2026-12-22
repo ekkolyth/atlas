@@ -1,5 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, join, relative } from 'node:path'
+import { type Ecosystem, parseEcosystem } from './ecosystems'
+import { parseFrontmatter } from './parse-frontmatter'
 
 export interface SkillFile {
     absPath: string
@@ -62,5 +64,24 @@ export function walkSkillsFlat(contentSkillsRoot: string): SkillFile[] {
             ? a.relPath.localeCompare(b.relPath)
             : a.skillName.localeCompare(b.skillName)
     )
+    return out
+}
+
+export function skillEcosystems(
+    contentSkillsRoot: string
+): Map<string, Ecosystem> {
+    const out = new Map<string, Ecosystem>()
+    for (const skillAbs of findSkillDirs(contentSkillsRoot)) {
+        const name = basename(skillAbs)
+        const parsed = parseFrontmatter(
+            readFileSync(join(skillAbs, 'SKILL.md'), 'utf8')
+        )
+        if (!parsed.ok) throw new Error(`${name}/SKILL.md: ${parsed.reason}`)
+        const ecosystem = parseEcosystem(
+            parsed.data.ecosystem,
+            `${name}/SKILL.md`
+        )
+        if (ecosystem) out.set(name, ecosystem)
+    }
     return out
 }

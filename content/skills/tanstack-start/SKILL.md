@@ -1,6 +1,7 @@
 ---
 name: tanstack-start
 description: "[atlas] use when working under src/routes/ — createFileRoute, server routes, loaders, validateSearch, createServerFn"
+ecosystem: react
 ---
 
 # TanStack Start

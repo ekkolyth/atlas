@@ -67,9 +67,6 @@ QUALITY    architecture → dream
 
 ## Writing
 
-- `writing-fragments` — mine raw material before any structure exists.
-- `writing-shape` — grow raw material into an article, paragraph by paragraph.
-- `writing-beats` — assemble raw material as a narrative instead of an argument.
 - `minutes` — turn meeting notes into a structured record.
 
 ## Crossing sessions

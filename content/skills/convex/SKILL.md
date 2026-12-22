@@ -1,6 +1,7 @@
 ---
 name: convex
 description: "[atlas] use when writing or reviewing anything under convex/ — queries, mutations, actions, validators, schemas, crons, storage"
+ecosystem: db
 ---
 
 

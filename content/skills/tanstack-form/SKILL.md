@@ -1,6 +1,7 @@
 ---
 name: tanstack-form
 description: "[atlas] use when writing or reviewing a @tanstack/react-form form — useForm, form.Field, validators, error display"
+ecosystem: react
 ---
 
 # TanStack Form

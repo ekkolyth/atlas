@@ -1,6 +1,7 @@
 ---
 description: "Hook design — noun-shaped remote control."
 applyTo: "**/use-*.ts,**/use-*.tsx"
+ecosystem: react
 ---
 
 

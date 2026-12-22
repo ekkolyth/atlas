@@ -12,6 +12,7 @@ import { dirname, join, relative } from 'node:path'
 import { agentToCodexToml } from './lib/agent-to-codex-toml'
 import { agentToOpencodeMd } from './lib/agent-to-opencode-md'
 import { buildOpencodeCommands } from './lib/build-opencode-commands'
+import { type BuildEcosystems, emptyByEcosystem } from './lib/ecosystems'
 import { emitClaude } from './lib/emit-claude'
 import { emitCopilot } from './lib/emit-copilot'
 import { emitCursor } from './lib/emit-cursor'
@@ -20,7 +21,7 @@ import { emitRouter } from './lib/emit-router'
 import { emitShared } from './lib/emit-shared'
 import { type ParsedRule, parseRule } from './lib/parse'
 import { parseFrontmatter } from './lib/parse-frontmatter'
-import { walkSkillsFlat } from './lib/walk-skills'
+import { skillEcosystems, walkSkillsFlat } from './lib/walk-skills'
 import {
     agentsRoot,
     contentRoot,
@@ -198,6 +199,18 @@ async function main(): Promise<void> {
     cleanAgent('codex')
     cleanAgent('zed')
 
+    const membership: BuildEcosystems = {
+        rules: {
+            claude: emptyByEcosystem(),
+            cursor: emptyByEcosystem(),
+            opencode: emptyByEcosystem(),
+            codex: emptyByEcosystem(),
+            copilot: emptyByEcosystem(),
+            zed: emptyByEcosystem(),
+        },
+        skills: emptyByEcosystem(),
+    }
+
     for (const rule of rules) {
         const cursor = emitCursor(rule)
         writeOut('cursor', cursor.outPath, cursor.content)
@@ -216,6 +229,17 @@ async function main(): Promise<void> {
 
         const copilot = emitCopilot(rule)
         writeOut('copilot', copilot.outPath, copilot.content)
+
+        const ecosystem = rule.frontmatter.ecosystem
+        if (ecosystem) {
+            const sharedPath = join('rules', shared.outPath)
+            membership.rules.cursor[ecosystem].push(cursor.outPath)
+            membership.rules.claude[ecosystem].push(claude.outPath)
+            membership.rules.zed[ecosystem].push(sharedPath)
+            membership.rules.opencode[ecosystem].push(sharedPath)
+            membership.rules.codex[ecosystem].push(sharedPath)
+            membership.rules.copilot[ecosystem].push(copilot.outPath)
+        }
     }
 
     // One router, shared by OpenCode, Codex, and Zed. All three install it to
@@ -240,6 +264,16 @@ async function main(): Promise<void> {
         contentDir: join(contentRoot, 'skills'),
         outDir: skillsRoot,
     })
+
+    for (const [name, ecosystem] of skillEcosystems(
+        join(contentRoot, 'skills')
+    )) {
+        membership.skills[ecosystem].push(name)
+    }
+    writeFileSync(
+        join(distRoot, 'ecosystems.json'),
+        `${JSON.stringify(membership, null, 2)}\n`
+    )
 
     // opencode's `/name` palette gets one thin command wrapper per skill in
     // the same set buildSkills already flattens for it.

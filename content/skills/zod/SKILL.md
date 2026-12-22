@@ -1,6 +1,7 @@
 ---
 name: zod
 description: "[atlas] use when writing, reviewing, or testing a zod schema — v4 breaking changes, safeParse, refine, v3 migration"
+ecosystem: typescript
 ---
 
 # Zod

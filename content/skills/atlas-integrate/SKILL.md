@@ -20,7 +20,7 @@ Put each source in its own new, empty temp directory — `git clone --depth 1` f
 ## 2. Read the house
 
 - `writing-for-agents` — its `SKILL.md` and `SKILL-MECHANICS.md`.
-- Two shipped skills of the kind being written: `zod` for reference, `secure` for procedure.
+- Two shipped skills of the kind being written: `tailwind` for reference, `secure` for procedure.
 - Every rule under `content/rules/` whose `applyTo` matches the file types the source covers.
 - Every shipped skill whose description overlaps the source.
 
@@ -45,7 +45,7 @@ Below the table, propose the skill name, the description (`[atlas] use when …`
 
 Rewrite every keep row in house voice per `writing.md` and `writing-for-agents`:
 
-- A procedure gets numbered steps, each ending in a **Done when**. Reference material stays flat, the way `zod` is.
+- A procedure gets numbered steps, each ending in a **Done when**. Reference material stays flat, the way `tailwind` is.
 - Material every reader needs stays in `SKILL.md`. Material only some branches reach goes to `references/`, behind a pointer that says when to open it.
 - Frontmatter carries `name`, `description`, and only the optional `argument-hint` and `disable-model-invocation`. Upstream keys — `allowed-tools`, `license`, `compatibility`, `metadata` — are dropped.
 - The skill carries no source names, URLs, licenses, or `NOTICE.md`. It stands on its own.
