@@ -26,6 +26,8 @@ Subagent ([ROLE — select per shared dispatch policy]):
 
     [Scene: where this fits, dependencies, architectural context. Interfaces prior tasks established.]
 
+    Trust boundary: [TRUST_BOUNDARY]
+
     ## Global constraints
 
     [Copied verbatim from the plan's Global Constraints section: exact values, formats, stated relationships. NOT process rules — those are below.]
@@ -43,10 +45,11 @@ Subagent ([ROLE — select per shared dispatch policy]):
     Once clear:
     1. Implement exactly what the brief specifies.
     2. Write tests (TDD if the brief says so) — load the installed `testing` skill and run it in building mode.
-    3. Verify it works.
-    4. Self-review (below).
-    5. Commit your task's files through `/commit`. The user's `/implement` invocation is the authorization; never ask for it.
-    6. Report.
+    3. If the task is marked as crossing a trust boundary, or you find that it does, load the installed `secure` skill and run it in building mode before the code is done. A change it says needs the user's approval, and that the brief does not record as approved, is `BLOCKED`.
+    4. Verify it works.
+    5. Self-review (below).
+    6. Commit your task's files through `/commit`. The user's `/implement` invocation is the authorization; never ask for it.
+    7. Report.
 
     Work on the current branch. Never create a new branch or worktree. Never switch branches.
 
@@ -159,6 +162,7 @@ Subagent ([ROLE — select per shared dispatch policy]):
     - What you tested + test results.
     - **TDD evidence** if required: RED command + failing output + why the failure was expected; GREEN command + passing output.
     - Files changed.
+    - Any guard you removed or loosened (a check, validation, permission, lock, or confirmation): what it protected, and what protects it now.
     - Self-review findings.
     - Any concerns.
 
@@ -180,5 +184,6 @@ Subagent ([ROLE — select per shared dispatch policy]):
 - `[DISPATCH_POLICY_FILE]` — absolute path to that shared policy in the installed skill tree.
 - `[BRIEF_FILE]` — from `scripts/task-brief RUN PLAN_FILE N`.
 - `[PLAN_FILE]` — the existing plan or saved compact execution brief. Required at dispatch so the worker can check shared requirements and later dependencies; a separate spec is optional.
+- `[TRUST_BOUNDARY]` — the boundary the task crosses, from the list in `pr-review/SKILL.md` → Choose the scale, or `none`.
 - `[REPORT_FILE]` — same directory, `task-N-report.md`.
 - `[GLOBAL_CONSTRAINTS]` — verbatim from plan's Global Constraints.
