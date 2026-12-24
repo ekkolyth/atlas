@@ -142,7 +142,7 @@ The verifier gets the finding, its curator manifest entry and scoped diff packag
 
 > Assume this finding is wrong and try to prove it. Read the surrounding code — not just the diff — and answer one question: is there an input, state, or call sequence that actually makes this fail? Look for what would make it a false positive: a guard upstream, a caller that cannot pass that value, a framework guarantee, an invariant held elsewhere, a test already covering it. For a rule violation, ask instead whether the rule says what the finding claims and applies here. For a weak test, ask whether the suite really stays green with the named line or condition removed.
 >
-> When the checkout is at the pinned head and the repo's tests that need no services can reach the defect, write a failing test for it and run it. Put the test in a new file beside the existing tests, named so no other verifier's test collides with it, and never edit an existing file. It counts only when it fails for the reason the finding gives. Afterwards, move the file to the report directory so the tree is as you found it, and record the path it ran from, the command, and the failing output. Follow the repo's rules on starting servers and containers.
+> When the checkout is at the pinned head and the repo's tests that need no services can reach the defect, write a failing test for it and run it. Put the test in a new file beside the existing tests, named so no other verifier's test collides with it, and never edit an existing file. It counts only when it fails for the reason the finding gives. Afterwards, move the file to the report directory with `.txt` added to its name, so the tree is as you found it and no test runner collects the saved copy. Record the path it ran from, the command, and the failing output. Follow the repo's rules on starting servers and containers.
 >
 > Start with the scoped package when one exists and inspect unchanged surrounding code directly. Open the full diff only when the claimed mechanism escapes the curated paths, another changed file may supply an invariant, or the package appears incorrectly narrow; record that fallback in the verifier report.
 >
@@ -177,7 +177,7 @@ Fix one defect. Do not fix anything else in the file.
 **Defect:** <what is wrong>
 **Fails when:** <the concrete case>
 **Expected:** <the behaviour it should have>
-**Verify:** <the verifier's failing test: its saved path, the path it runs from, and the command; else the command or test proving it, or: write a failing test first>
+**Verify:** <the verifier's failing test: its saved `.txt` path, the original path to restore it to, and the command; else the command or test proving it, or: write a failing test first>
 
 Change only what this defect requires. Follow the conventions in the
 surrounding file. If the fix needs a design decision or exceeds its assigned
