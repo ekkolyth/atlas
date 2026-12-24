@@ -27,7 +27,7 @@ No PR for this branch → say so and stop. Uncommitted work of yours on the bran
 
 ## 2. Read the findings
 
-A **finding** is one unresolved review thread. Read them all:
+Findings come from three places: review threads, review bodies, and the PR's conversation comments. Each unresolved review thread is one **finding**. Read them all:
 
 ```sh
 gh api graphql -F owner=<owner> -F repo=<repo> -F number=<pr> -f query='
@@ -45,11 +45,21 @@ query($owner: String!, $repo: String!, $number: Int!) {
 }' --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not)'
 ```
 
-Also read the review bodies (`gh api repos/<owner>/<repo>/pulls/<pr>/reviews`). A review body that raises a point with no thread of its own is a finding too; it gets a fix or a report, but there is no thread to resolve. Skip bot output that carries no finding — deploy previews, status tables, summaries that only restate the diff.
+Also read the review bodies (`gh api repos/<owner>/<repo>/pulls/<pr>/reviews`). A review body that raises a point with no thread of its own is a finding too; it gets a fix or a report, but there is no thread to resolve.
+
+Then read the comments on the PR conversation:
+
+```sh
+gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate --jq '.[] | {id, html_url, author: .user.login, body}'
+```
+
+A comment that raises a point is a finding, judged like a review body: it gets a fix or a reply, and there is no thread to resolve. One comment can list several findings; each gets its own verdict. These comments never show as resolved, so skip a finding that a later comment already answers, and skip the replies an earlier run of this skill left.
+
+In all three places, skip bot output that carries no finding — deploy previews, status tables, summaries that only restate the diff.
 
 Read past the reviewer's suggested patch to its claim. The claim is what you judge in step 3; the patch is one way of fixing it, and often not the one the plan calls for.
 
-**Done when** every unresolved thread and every finding-bearing review body is listed with its path, line, and claim.
+**Done when** every unresolved thread, and every finding in a review body or conversation comment, is listed with its claim, and with its path and line where it names them.
 
 ## 3. Judge each finding against the plan
 
@@ -97,20 +107,23 @@ Never `--force`, `--force-with-lease`, or `--no-verify`. A rejected push is a re
 
 ## 6. Reply and resolve
 
-Reply on every thread, then resolve only the ones a pushed commit fixed.
+Reply on every thread and to every conversation comment that raised a finding, then resolve only the threads a pushed commit fixed.
 
 ```sh
 gh api repos/<owner>/<repo>/pulls/<pr>/comments/<first-comment-databaseId>/replies -f body='<reply>'
+gh api repos/<owner>/<repo>/issues/<pr>/comments -f body='<reply>'    # conversation comment
 gh api graphql -f query='mutation { resolveReviewThread(input: { threadId: "<thread-id>" }) { thread { isResolved } } }'
 ```
 
 - **Fix** → one sentence naming the commit SHA and what changed, plus one naming any path from step 3 left unfixed and why. Resolve the thread.
-- **Against the plan** → one sentence naming the plan decision. Leave the thread open; resolving it is the user's call.
-- **Incorrect** → one sentence citing the code that contradicts the claim. Leave the thread open.
+- **Against the plan** → starts with `Against the plan:`, then one sentence naming the plan decision. Leave the thread open; resolving it is the user's call.
+- **Incorrect** → starts with `Incorrect:`, then one sentence citing the code that contradicts the claim. Leave the thread open.
+
+A conversation comment gets one reply. Its first line links to that comment. Below it, each finding gets its own line in the form above, with the verdict first and the finding named in the sentence.
 
 Replies follow `writing.md` and carry no tool or assistant attribution (`output-discipline.md`).
 
-**Done when** every thread has a reply and every **fix** thread reports `isResolved: true`.
+**Done when** every thread has a reply, every finding from a conversation comment has an answer, and every **fix** thread reports `isResolved: true`.
 
 ## 7. Report
 
