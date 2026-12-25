@@ -78,10 +78,11 @@ Work through the step-4 failures and the review's confirmed findings, most sever
 - **Cause already stated** — a review fix prompt, or a failure whose mechanism step 4 named → `repair`.
 - **Symptom only** → `diagnose` first, then `repair` with its plan.
 - **Needs a decision** — a finding the review marked as a design or naming choice, or a fix that would change what a child PR set out to do → ask the user, one question at a time. Carry on with the repairs that do not depend on the answer.
+- **Unresolved evidence** — a Critical or Important finding marked `NEEDS_EVIDENCE` → settle it as `pr-review` step 6 says, and ask the user about any that remain before step 7.
 
 Each repair is its own commit on the staging branch through `/commit`. Rerun the surfaces a repair touches, then every surface once at the end.
 
-**Done when** every surface from step 4 passes or is recorded as not run, and every confirmed Critical and Important finding is fixed, or left open by the user's decision and recorded internally with that decision.
+**Done when** every surface from step 4 passes or is recorded as not run, and every confirmed Critical and Important finding is fixed, or left open by the user's decision and recorded internally with that decision, and no Critical or Important finding is still `NEEDS_EVIDENCE` without the user's decision.
 
 ## 7. Bring the staging branch up to date, then push
 
