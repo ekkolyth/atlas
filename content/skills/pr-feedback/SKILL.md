@@ -90,7 +90,7 @@ A fix that crosses a trust boundary, as listed under [`pr-review` → Choose the
 
 Verify each one with the check that reaches it (`verification.md`): the package's tests, typecheck, or lint for code, and the repo's own checks for content. Then commit through `/commit`.
 
-**Done when** every **fix** finding is changed, each path from step 3 is fixed or has a reason for leaving it, every behavioural fix has a regression test observed red then green, its check has passed, and the work is committed — or a failing check has been reported and nothing was pushed.
+**Done when** every **fix** finding is changed, each path from step 3 is fixed or has a reason for leaving it, every behavioural fix has a regression test observed red then green or an alternative the user approved with its coverage limits, its check has passed, and the work is committed — or a failing check has been reported and nothing was pushed.
 
 ## 5. Push
 
