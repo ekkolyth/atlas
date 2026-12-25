@@ -107,11 +107,15 @@ Never `--force`, `--force-with-lease`, or `--no-verify`. A rejected push is a re
 
 ## 6. Reply and resolve
 
-Reply on every thread and to every conversation comment that raised a finding, then resolve only the threads a pushed commit fixed.
+Reply on every thread and to every conversation comment that raised a finding, then resolve only the threads a pushed commit fixed. Pass the reply through the quoted heredoc, never inside a quoted argument: a quote in the text would end the argument, and the shell would run what follows.
 
 ```sh
-gh api repos/<owner>/<repo>/pulls/<pr>/comments/<first-comment-databaseId>/replies -f body='<reply>'
-gh api repos/<owner>/<repo>/issues/<pr>/comments -f body='<reply>'    # conversation comment
+gh api repos/<owner>/<repo>/pulls/<pr>/comments/<first-comment-databaseId>/replies -F body=@- <<'EOF'
+<reply>
+EOF
+gh api repos/<owner>/<repo>/issues/<pr>/comments -F body=@- <<'EOF'    # conversation comment
+<reply>
+EOF
 gh api graphql -f query='mutation { resolveReviewThread(input: { threadId: "<thread-id>" }) { thread { isResolved } } }'
 ```
 
