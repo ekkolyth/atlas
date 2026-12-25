@@ -53,7 +53,7 @@ Then read the comments on the PR conversation:
 gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate --jq '.[] | {id, html_url, author: .user.login, body}'
 ```
 
-A comment that raises a point is a finding, judged like a review body: it gets a fix or a reply, and there is no thread to resolve. One comment can list several findings; each gets its own verdict. These comments never show as resolved, so skip a finding that a later comment already answers, and skip the replies an earlier run of this skill left.
+A comment that raises a point is a finding, judged like a review body: it gets a fix or a reply, and there is no thread to resolve. One comment can list several findings; each gets its own verdict. These comments never show as resolved, so skip a finding that a later comment already answers once you have checked that the code or the plan bears the answer out, and skip the replies an earlier run of this skill left.
 
 In all three places, skip bot output that carries no finding — deploy previews, status tables, summaries that only restate the diff.
 
