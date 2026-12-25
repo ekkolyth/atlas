@@ -148,7 +148,7 @@ EOF
 
 ## 9. Report
 
-Give the release PR's URL and title. If step 8 included `## Before merging`, repeat only its action and consequence bullets. Otherwise stop after the title.
+Give the release PR's URL and title. If step 8 included `## Before merging`, repeat only its action and consequence bullets. Then name, one line each, every check that did not run, with the reason, and every commit merged after step 5's review. With none of these, stop after the title.
 
 ## Red flags
 
