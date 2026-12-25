@@ -21,7 +21,7 @@ gh pr list --state open --limit 100 \
 git fetch origin <base> '+refs/pull/*/head:refs/remotes/pr/*'
 ```
 
-The **base** is the default branch unless the user named another. A **child PR** is an open, non-draft PR whose base is that branch, minus any the user excluded. Drafts and PRs against another base are skipped; name them in the report.
+The **base** is the default branch unless the user named another. A **child PR** is an open, non-draft PR whose base is that branch, minus any the user excluded. Drafts and PRs against another base are skipped. Record them internally.
 
 Record each child PR's head SHA and which of its own checks are failing. Step 4 uses the failing checks to tell a failure a child PR brought with it from one the combination caused.
 
@@ -52,14 +52,14 @@ A conflict → load `resolve-conflicts`, read both PRs' changes to the file, and
 
 ## 4. Run the checks
 
-Read how this repo tests and builds from the atlas `tools/testing.md` entry and the local rules; ask once if neither says. Run every test surface, the typecheck, and the build on the staging branch. `general-behavior.md` → Running the app and its services still binds: a surface that needs a container or a running server runs through the dev-stack commands; with no mapping it is reported as not run, and never started another way.
+Read how this repo tests and builds from the atlas `tools/testing.md` entry and the local rules; ask once if neither says. Run every test surface, the typecheck, and the build on the staging branch. `general-behavior.md` → Running the app and its services still binds: a surface that needs a container or a running server runs through the dev-stack commands. With no mapping, record it internally as not run and never start it another way.
 
 Sort each failure before touching it:
 
 - **From the base** — the same check fails on `origin/<base>` with no child PR involved.
 - **From one child PR** — that PR's own checks fail the same way (step 1), or the failing code is only in its diff.
 - **From the combination** — it passes on every child PR alone and fails here.
-- **From the environment** — a missing tool, secret, or service on this machine. Not a defect; report it.
+- **From the environment** — a missing tool, secret, or service on this machine. Record it internally as an environment limitation, not a defect.
 
 A test that fails in the full suite and passes alone is still a failure. Capture the output of a failing full run before reasoning about it.
 
@@ -78,10 +78,11 @@ Work through the step-4 failures and the review's confirmed findings, most sever
 - **Cause already stated** — a review fix prompt, or a failure whose mechanism step 4 named → `repair`.
 - **Symptom only** → `diagnose` first, then `repair` with its plan.
 - **Needs a decision** — a finding the review marked as a design or naming choice, or a fix that would change what a child PR set out to do → ask the user, one question at a time. Carry on with the repairs that do not depend on the answer.
+- **Unresolved evidence** — a Critical or Important finding marked `NEEDS_EVIDENCE` → settle it as `pr-review` step 6 says, and ask the user about any that remain before step 7.
 
 Each repair is its own commit on the staging branch through `/commit`. Rerun the surfaces a repair touches, then every surface once at the end.
 
-**Done when** every surface from step 4 passes or is reported as not run, and every confirmed Critical and Important finding is fixed, or left open by the user's decision and listed for the release PR body.
+**Done when** every surface from step 4 passes or is recorded as not run, and every confirmed Critical and Important finding is fixed, or left open by the user's decision and recorded internally with that decision, and no Critical or Important finding is still `NEEDS_EVIDENCE` without the user's decision.
 
 ## 7. Bring the staging branch up to date, then push
 
@@ -91,7 +92,7 @@ Child PRs move while this runs. Repeat step 1's fetch and compare:
 - **A new PR opened** → merge it under step 3.
 - **The base moved** → `git merge origin/<base>`.
 
-Commits merged here were not in step 5's review. Say so in the body.
+Record internally which commits merged here missed step 5's review.
 
 Then one plain push of the staging branch:
 
@@ -121,12 +122,19 @@ Never `--force`, `--force-with-lease`, or `--no-verify`, and never a refspec tha
 ## Included pull requests
 
 - #<n> <child PR title> (<ticket key, where the child PR or its branch names one>)
-
-## Before merging
-
-- Merge with a merge commit. A squash or rebase merge leaves every child PR open.
-- <each check not run, each finding left open, each commit merged after the review>
 ```
+
+Omit `## Before merging` by default. Append it only when at least one action meets all three conditions:
+
+- A human must perform it.
+- It must happen before the merge.
+- Skipping it causes a specific, identifiable failure.
+
+Exclude merge-method reminders, work CI handles, information already visible on the PR, local environment limitations, routine QA reminders and generic verification gaps.
+
+Write one bullet per qualifying action. State what to do and what will fail if skipped. For example:
+
+- Add the new callback URL to the production OAuth allowlist. Otherwise users will be unable to sign in after deployment.
 
 Write the summary from the diff and the child PR bodies. A listed `#<n>` links the child PR. A bare ticket key lets the tracker link itself; `general-behavior.md` → Tickets governs, and the child PRs already own their tickets' status, so change none here. No tool or assistant attribution (`output-discipline.md`).
 
@@ -136,11 +144,11 @@ gh pr create --base <base> --head <staging> --title "[Release] <title>" --body-f
 EOF
 ```
 
-**Done when** one release PR is open against the base, its body lists every child PR merged into the staging branch, and its "Before merging" list holds everything from steps 4 to 7 that is still open.
+**Done when** one release PR is open against the base and its body lists every child PR merged into the staging branch. Check that `## Before merging` lists all and only qualifying actions with their consequences. If none qualify, omit the entire section or remove it when updating an existing PR.
 
 ## 9. Report
 
-The release PR's URL and title, then only what the user has to act on: decisions still open, checks not run, and that the merge must be a merge commit. Where the user will want the pipelines followed after they merge, one more line: `/watch` picks up from there.
+Give the release PR's URL and title. If step 8 included `## Before merging`, repeat only its action and consequence bullets. Then name, one line each, every check that did not run, with the reason, and every commit merged after step 5's review. With none of these, stop after the title.
 
 ## Red flags
 

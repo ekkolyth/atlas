@@ -15,7 +15,7 @@ A reviewer asked to do both at once does neither: hunting rewards suspicion, ver
 
 **Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
-`pr-review` writes no code and fixes nothing. The fix prompts are the deliverable; a separate agent runs them.
+`pr-review` fixes nothing. The only code it writes is a verifier's failing test (step 6). The fix prompts are the deliverable; a separate agent runs them.
 
 Use the [dispatch policy](../investigate/references/model-tiers.md): `frontier` models for this review's hunters and verifiers; one `mid` compatible Code Reviewer curates verifier evidence on large diffs. When called by `/implement`, run once for the completed implementation; the parent owns the milestone and [repair routing](../implement/references/final-review.md). It does not call another whole-branch review after repairs. A standalone user invocation remains available.
 
@@ -81,9 +81,11 @@ Every hunter gets: the pinned diff package from step 1, relevant standards, spec
 >
 > Severity, and be honest about it — most findings are not Critical:
 > - **Critical** — data loss, a security hole, a crash on a reachable path, or corruption. Merging this hurts someone.
-> - **Important** — wrong behaviour on a real input, a missed requirement, or damage a maintainer would block a merge over.
-> - **Minor** — narrow edge case, thin coverage, a real but low-cost improvement.
-> - **Nit** — style and polish. No behaviour rides on it.
+> - **Important** — wrong behaviour on a real input, a missed requirement, or damage a maintainer would block a merge over. Also a hard violation of a written rule or of an atlas `decision` or `constraint`, and a weak test you have proven weak.
+> - **Minor** — narrow edge case, thin coverage, an unproven weak test, a judgement call, a real but low-cost improvement.
+> - **Nit** — style and polish. No behaviour rides on it and no written rule covers it.
+>
+> Label a finding **pre-existing** when the diff does not change the code it cites. It counts against the change only when the change makes the defect reachable or worse, for example by removing the guard that hid it. Rate it like any other finding and say which of the two it is and what in the diff causes it. Put every other pre-existing defect under a separate `Pre-existing` heading in your report file, one line each with its `path/to/file:42`, and give it no severity.
 >
 > Skip anything a linter or type checker already catches. Write findings only to your report file; return compact counts and its path, or `no findings` plus the path.
 
@@ -100,17 +102,17 @@ Hunt specifically for **bugs that compile cleanly** — the class no tool catche
 
 **Security** — injection at any interpreter boundary, authz checks missing or applied after the effect, secrets in code, logs, or errors, unvalidated input crossing a trust boundary, unsafe deserialization, SSRF, path traversal, tokens or PII in a URL or a log line. Load the installed `secure` skill first and run its steps against the diff in reviewing mode; its findings use the framing and severity above.
 
-**Standards** — the diff against the repo's own documented rules and the atlas `decision` entries. Cite the rule, file and line. Separate a hard violation from a judgement call and say which. Include evidenced naming and consistency violations; tag their category for the parent's separate repair queue. Do not invent cosmetic preferences. For nonbehavioral findings, a concrete convention violation replaces a failing runtime input. Load the installed `testing` skill and run it in reviewing mode against changed tests.
+**Standards** — the diff against the repo's own documented rules and the atlas `decision` and `constraint` entries. Cite the rule, file and line. Separate a hard violation from a judgement call and say which: a hard violation is Important, a judgement call is Minor. Include evidenced naming and consistency violations; tag their category for the parent's separate repair queue. Do not invent cosmetic preferences. For nonbehavioral findings, a concrete convention violation replaces a failing runtime input. Load the installed `testing` skill and run it in reviewing mode against changed tests. A weak test, one that passes with the behaviour it guards removed, is Important when you prove it by naming the line or condition that can be removed with the suite still green. Without that proof it is Minor.
 
-**Design and reuse** — a helper, type, or constant rebuilt when one already exists (name the existing one and its path); copy-pasted logic; a boundary that forces consumers to read internals; a file that has outgrown one responsibility because of this diff. Inspect elaborate workaround explanations for concrete failure or maintenance consequences; length alone proves no defect. Apply the supplied standards-versus-smells criteria before turning a design concern into a finding or fix.
+**Design and reuse** — a helper, component, type, or constant rebuilt when one already exists; copy-pasted logic; a boundary that forces consumers to read internals; a file that has outgrown one responsibility because of this diff. Inspect elaborate workaround explanations for concrete failure or maintenance consequences; length alone proves no defect. Rebuilding something that already exists is a hard violation of `reuse-before-building.md`, so Important, when you name the existing one and its path. Copies introduced inside the change itself are Minor. Apply the supplied standards-versus-smells criteria before turning a design concern into a finding or fix.
 
 Across dimensions, examine whether green checks came from disabled tests, weakened assertions, placeholder results, or swallowed errors. These changes require evidence of intended behavior. Use the router-resolved `contract-first.md` and `verification.md` rules for the approved contract and testing standards; review their application, not textual similarity or a copied policy. Supply the spec as requirements evidence without adopting the implementer's rationale as a defense.
 
-**Done when** every dispatched hunter has saved its report, each finding citing a concrete failure or convention violation.
+**Done when** every dispatched hunter has saved its report, each finding citing a concrete failure or convention violation, with pre-existing defects the change does not affect listed apart from the findings.
 
 ## 4. Merge and rank
 
-Dedupe by defect and mechanism, not merely line: two independent defects can share a line, and one defect can span files. Preserve dimensions and distinct evidence. Sort Critical → Important → Minor → Nit; within a tier, by file.
+Dedupe by defect and mechanism, not merely line: two independent defects can share a line, and one defect can span files. Preserve dimensions and distinct evidence. Sort Critical → Important → Minor → Nit; within a tier, by file. Keep the hunters' `Pre-existing` lists out of the ranking: dedupe them into one separate list, which skips steps 5 and 6.
 
 Write that merged finding index into the assigned final report before curation. Step 7 completes the same file with verdicts and fix prompts; do not create a second merged-findings artifact.
 
@@ -138,15 +140,17 @@ Every **Critical** and **Important** finding goes to a fresh compatible verifier
 
 The verifier gets the finding, its curator manifest entry and scoped diff package when curated, the full-package path, **and the PR body and intent from step 2**. It is testing a specific claim, so it needs to know what the change was trying to do. The hunters were denied that on purpose; the verifier is where it belongs.
 
-> Assume this finding is wrong and try to prove it. Read the surrounding code — not just the diff — and answer one question: is there an input, state, or call sequence that actually makes this fail? Look for what would make it a false positive: a guard upstream, a caller that cannot pass that value, a framework guarantee, an invariant held elsewhere, a test already covering it.
+> Assume this finding is wrong and try to prove it. Read the surrounding code — not just the diff — and answer one question: is there an input, state, or call sequence that actually makes this fail? Look for what would make it a false positive: a guard upstream, a caller that cannot pass that value, a framework guarantee, an invariant held elsewhere, a test already covering it. For a rule violation, ask instead whether the rule says what the finding claims and applies here. For a weak test, ask whether the suite really stays green with the named line or condition removed.
+>
+> When the checkout is at the pinned head and the repo's tests that need no services can reach the defect, write a failing test for it and run it. Put the test in a new file beside the existing tests, named so no other verifier's test collides with it, and never edit an existing file. It counts only when it fails for the reason the finding gives. To check a weak test by removing a line, remove it in a copy outside the repo, or judge by reading. Afterwards, move the file to the report directory with `.txt` added to its name, so the tree is as you found it and no test runner collects the saved copy. Record the path it ran from, the command, and the failing output. Follow the repo's rules on starting servers and containers.
 >
 > Start with the scoped package when one exists and inspect unchanged surrounding code directly. Open the full diff only when the claimed mechanism escapes the curated paths, another changed file may supply an invariant, or the package appears incorrectly narrow; record that fallback in the verifier report.
 >
-> Return `CONFIRMED` with the concrete failing case or convention violation; `REFUTED` with counterevidence showing the claim is wrong; or `NEEDS_EVIDENCE` with the missing fact/check and why it prevents a verdict. Failure to reproduce or an unavailable environment is not refutation. Where real but milder than claimed, confirm at the lower severity and explain. Do not fix anything. Write verdict and evidence to the assigned report file.
+> Return `CONFIRMED` with the concrete failing case or convention violation; `REFUTED` with counterevidence showing the claim is wrong; or `NEEDS_EVIDENCE` with the missing fact/check and why it prevents a verdict. Failure to reproduce or an unavailable environment is not refutation. Where real but milder than claimed, confirm at the lower severity and explain. With every verdict, record its basis: `run` when you ran something that shows it, naming the command, or `reading` when it rests on the code alone. A finding confirmed by reading is still confirmed. Do not fix anything. Write verdict and evidence to the assigned report file.
 
 `REFUTED` findings move to a short counterevidence section without fix prompts. `NEEDS_EVIDENCE` findings remain unresolved with provisional severity and the missing check; the parent routes serious ones to `frontier` judgment, then the human if needed. Never report them as cleared. Interpret legacy `UNCONFIRMED` reports from evidence: map to REFUTED only with counterevidence, otherwise NEEDS_EVIDENCE.
 
-**Done when** each serious finding has a saved verdict, and unresolved evidence is distinguished from refutation and routed onward.
+**Done when** each serious finding has a saved verdict with its basis, no verifier's test file is left in the tree, and unresolved evidence is distinguished from refutation and routed onward.
 
 ## 7. Report, and write the fix prompts
 
@@ -154,9 +158,13 @@ Findings first, ranked, one block each:
 
 ```
 ### [Critical] <one line — the defect, not the fix>
-`path/to/file.ts:42` · correctness · confirmed
+`path/to/file.ts:42` · correctness · confirmed by <run | reading>
 <what fails, and the input or sequence that makes it fail>
 ```
+
+A Minor or Nit finding that skipped step 6 says `not verified` there instead. A pre-existing defect the change makes reachable or worse adds `· pre-existing` to that line and says which.
+
+After the ranked findings, list the other pre-existing defects under `### Pre-existing, not caused by this change`, one line each with file and line. They were not verified, they get no fix prompt, and they are not repair tasks for this change. Omit the heading when there are none.
 
 Then one fix prompt per actionable finding (confirmed serious findings and evidenced Minor/Nit findings), each self-contained enough for a delegated `/repair` worker. These are repair inputs, not instructions to spawn one worker per finding; the parent batches them through its routing table. When a solution needs a decision, including a subjective smell or naming preference, report that decision instead of inventing fix instructions. Carry any already-run reproduction command, setup references, and short redacted result into the prompt by reference; identify unrun verification as proposed, not observed.
 
@@ -169,7 +177,7 @@ Fix one defect. Do not fix anything else in the file.
 **Defect:** <what is wrong>
 **Fails when:** <the concrete case>
 **Expected:** <the behaviour it should have>
-**Verify:** <the command or test proving it, or: write a failing test first>
+**Verify:** <the verifier's failing test: its saved `.txt` path, the original path to restore it to, and the command; else the command or test proving it, or: write a failing test first>
 
 Change only what this defect requires. Follow the conventions in the
 surrounding file. If the fix needs a design decision or exceeds its assigned
@@ -180,7 +188,7 @@ A prompt that names no file, or whose "fails when" restates the summary, is not 
 
 **Two prompts can land in the same file.** Where that happens, say so on both — name the sibling finding and its line — so whoever runs them sequences them instead of stacking two agents on one file.
 
-Close with one line: counts per severity, refuted count, and needs-evidence count. When no findings or unresolved checks remain, `no findings` suffices.
+Close with one line: counts per severity, refuted count, needs-evidence count, and pre-existing count. When no findings, unresolved checks, or pre-existing defects remain, `no findings` suffices.
 
 **Done when** every actionable finding has a prompt or an explicit decision needed, prompts sharing a file are cross-referenced, and unresolved evidence is visible. For parent-invoked runs, write this entire deliverable to the assigned final report and return only counts/status and path; do not paste it into the parent's context.
 
@@ -195,5 +203,7 @@ Close with one line: counts per severity, refuted count, and needs-evidence coun
 - Giving every verifier the full diff by default after scoped packages were successfully created.
 - Treating a scoped package as proof that no relevant context exists elsewhere.
 - Shipping an unverified Critical.
+- Counting a pre-existing defect against a change that neither exposes nor worsens it.
+- Reporting a finding confirmed by reading as though something was run.
 - Padding a quiet dimension so every agent returns something.
 - Fixing anything. This skill reviews and hands off; it does not repair.
