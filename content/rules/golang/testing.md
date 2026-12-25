@@ -10,6 +10,10 @@ Standard library `testing` + `go test` across every Go module. Keep tests
 alongside their subjects; keep the surface small enough that a stranger to
 the repo can run everything with `go test ./...`.
 
+Writing or changing a behavioural test? Load the `testing` skill and run it in
+building mode. The test is not done until you have watched it fail with the
+behaviour it guards removed or broken.
+
 ## Test colocation
 
 `<name>_test.go` lives alongside `<name>.go` in the same package. Integration
