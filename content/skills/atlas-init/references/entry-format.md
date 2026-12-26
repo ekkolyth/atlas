@@ -116,7 +116,7 @@ reason: why the alternatives lost
 ```yaml
 # .agents/atlas/tools/branch-policy.md
 domain: branch-policy
-prBase: main                 # the branch /pr opens work branches against; one of branches[].name
+prBase: main                 # where /pr opens a branch no accepts pattern names; one of branches[].name
 branches:                    # long-lived branches only
   - name: main
     accepts: ["*"]           # branch names or globs that may open a PR into it
@@ -132,6 +132,10 @@ release:                     # omitted when the repo has no release PRs
 `release.into`, the `release` section replaces that branch's `accepts` and
 `method`. A repo with a permanent staging branch has `prBase: staging`, a
 `branches` item for each of `main` and `staging`, and `from: staging`.
+
+In `accepts` and `from`, `*` matches any characters, `/` included, so `"*"` accepts
+every branch. A more specific pattern also routes: with `hotfix/*` under `main`,
+`/pr` opens a hotfix branch against `main` even when `prBase` is `staging`.
 
 The entry tells agents what to do; it changes no setting on the Git host.
 

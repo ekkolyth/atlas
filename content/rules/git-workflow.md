@@ -41,7 +41,9 @@ All four are plain `git push` only: never `--force`, never `--force-with-lease`,
 The atlas entry `tools/branch-policy.md` says which branch a PR targets, which
 branches each long-lived branch accepts, and the merge method for each. Read it
 before you choose a PR base or advise on a merge. When the user orders a merge,
-use the method it records. It grants no permission to push or merge.
+use the method it records. A PR from `release.from` into `release.into` uses
+`release.method`, not the branch's own method. The entry grants no permission to
+push or merge.
 
 ## No force-push
 
