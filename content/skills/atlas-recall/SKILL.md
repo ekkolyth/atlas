@@ -4,7 +4,7 @@ description: "[atlas] use when searching the atlas before a non-trivial change, 
 argument-hint: "<query> — free text, or --files <glob> (at least one required; both together narrow to their union)"
 ---
 
-Reads across `context/`, `vocabulary/`, and `tools/` and hands back the entries a task actually needs — ranked, with a path and a one-line excerpt per match, never the full body and never a merged document. Every digest leads with a compressed summary of `$ATLAS/vision.md` — the anchor the entries serve — so every caller, human or skill, starts from the same understanding of what the project is for. There's no separate lookup mechanism to size-check or branch on: every atlas file is small and already sharded by concern, so a direct pass over the frontmatter is cheap no matter how many entries exist. Two independent inputs, usable alone or together: free-text `<query>` against the fields each surface actually carries, and `--files <glob>` against every `appliesTo` glob in scope. This is the one skill every other atlas skill and every working skill (`/implement`, `/diagnose`, `/review`, `/triage`) reaches for first — reading is the cheap, constant habit; `/atlas-update`, `/atlas-modeling`, and `/atlas-tools` are for the moment something actually needs to change.
+Reads across `context/`, `vocabulary/`, and `tools/` and hands back the entries a task actually needs — ranked, with a path and a one-line excerpt per match, never the full body and never a merged document. Every digest leads with a compressed summary of `$ATLAS/vision.md` — the anchor the entries serve — so every caller, human or skill, starts from the same understanding of what the project is for. There's no separate lookup mechanism to size-check or branch on: every atlas file is small and already sharded by concern, so a direct pass over the frontmatter is cheap no matter how many entries exist. Two independent inputs, usable alone or together: free-text `<query>` against the fields each surface actually carries, and `--files <glob>` against every `appliesTo` glob in scope. This is the one skill every other atlas skill and every working skill (`/implement`, `/diagnose`, `/review`, `/triage`) reaches for first — reading is the cheap, constant habit; `/atlas-init` is for the moment something actually needs to change.
 
 The fields each surface carries — and which of them are match surfaces — are in [the entry format](../atlas-init/references/entry-format.md).
 
@@ -33,7 +33,7 @@ query happens to match it recreates the invisible-entry problem the `trigger`
 field warns about.
 
 - `vision.md` missing → the preamble is the single line `no vision — run
-  /atlas-vision to capture one`, then the matches as normal.
+  /atlas-init vision to capture one`, then the matches as normal.
 - The preamble is a summary, never the full doc verbatim — a caller that needs
   more reads `$ATLAS/vision.md` directly, one hop away.
 - `vision.md` is **not** an entry: it's never collected in step 3, never
@@ -144,7 +144,7 @@ The clean `no atlas — run /atlas-init` line from Step 1 is deliberately the sa
 
 ## Forbidden patterns
 
-- Writing to any atlas file. This skill only reads — `/atlas-update`, `/atlas-modeling`, and `/atlas-tools` own every write path.
+- Writing to any atlas file. This skill only reads — `/atlas-init` owns every write path.
 - Surfacing a missing atlas as an error. Return the clean `no atlas — run /atlas-init` line so a calling skill can skip Preflight silently, exactly like a missing atlas already behaves everywhere else in the system.
 - Dispatching a subagent, or branching on token count, to do the matching. That machinery existed to manage one large merged document; sharded MD is cheap enough to grep directly at any size, so there's nothing left to branch on.
 - Returning a match's full body instead of its one-line excerpt. Path + surface + kind + excerpt — a caller reads the file itself when a match is worth more than the excerpt shows.

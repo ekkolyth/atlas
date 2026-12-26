@@ -1,11 +1,11 @@
 # atlas entry format
 
 The frontmatter schema for each surface, the `kind` taxonomy, and the tracking
-opt-in. Every atlas skill that writes an entry reads this.
+opt-in. Read it before writing any entry.
 
 `vision.md` at the atlas root is **not** an entry and follows none of this —
 no frontmatter, no slug, no kind. It's the anchor doc the entries serve,
-written only by `/atlas-vision`. What entries owe it is the `tension:` field
+written per [vision](vision.md). What entries owe it is the `tension:` field
 below.
 
 Filename is a kebab-case slug. The slug identifies the entry — two entries never
@@ -113,7 +113,8 @@ alternatives: ["ekko/ekk-<n>-<slug>"]
 reason: why the alternatives lost
 ```
 
-Every atlas has both files, and `atlas-init` seeds them.
+Every atlas should have both files. [The interview](interview.md) always writes
+them; [the scan](scan.md) writes each one only when the repo shows the answer.
 
 ## Kind taxonomy
 
@@ -173,14 +174,14 @@ merge on secrets because compliance requires it"`).
 **Tension never blocks recording.** An entry that diverges from the vision is
 exactly what a future agent most needs to know exists — the alternative is an
 atlas that silently pretends the vision holds everywhere, which is worse than
-no vision. The writing skills check each candidate against `vision.md` when one
+no vision. The writing steps check each candidate against `vision.md` when one
 exists; on divergence they *propose* a `tension:` line for the user to confirm,
 and the entry lands either way. No vision doc → no check, no field.
 
 The field is context-only. A `vocabulary/` or `tools/` entry that diverges
 names the tension in its body prose instead — those schemas gain no new key.
 
-`atlas-recall` prints `tension:` on matched entries, and `/atlas-cleanup` flags
+`atlas-recall` prints `tension:` on matched entries, and `/atlas-init cleanup` flags
 a `tension:` line stranded by a vision rewrite.
 
 ## Opting in to tracking
@@ -239,8 +240,8 @@ the tracking changes.
 ## Tracked-only audit
 
 No audit-history field, on any surface, ever — one frontmatter shape regardless
-of tracking status. `atlas-update`, `atlas-modeling`, and `atlas-tools` all
-overwrite the target file in place.
+of tracking status. Every write overwrites the target file in
+place.
 
 History exists only when the atlas is git-tracked (the opt-in above): `git log -p
 <file>` holds every prior state. A default, untracked atlas has no history — an
