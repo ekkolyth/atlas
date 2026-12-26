@@ -43,7 +43,7 @@ List every miss as a gap with the command and what it did. Don't edit the user's
 
 ### 4. Write `.agents/atlas/tools/dev-stack.md`
 
-Use the contract's entry format and follow the `atlas-init` skill's write rules for tools entries ([tools](../atlas-init/references/tools.md), step 5). The body names which services start, which APIs run in fixture mode, the gaps from step 3, and links the contract.
+Use the contract's entry format and follow the `atlas-init` skill's write rules for tools entries (**Write the file** in [tools](../atlas-init/references/tools.md)). The body names which services start, which APIs run in fixture mode, the gaps from step 3, and links the contract.
 
 ### 5. Install the guard
 

@@ -45,11 +45,11 @@ For a targeted digest: invoke `/atlas-recall <query>`.
 
 ## When there is no atlas
 
-If `.agents/atlas/` doesn't exist, the project hasn't scaffolded one. Don't try to compensate by memorising every past conversation. What to do next depends on whether you were about to read it or write to it.
+If `.agents/atlas/README.md` doesn't exist, the project hasn't scaffolded one, even when `atlas sync` has created the folder. Don't try to compensate by memorising every past conversation. What to do next depends on whether you were about to read it or write to it.
 
 **Reading** — consulting the atlas before a change, or running `/atlas-recall` as a preflight. Proceed with rules + code as your only sources. Mention once that `/atlas-init` would seed one, and carry on. Never interrupt a read to scaffold; the user asked for the work, not for setup.
 
-**Writing** — you've got something worth recording and nowhere to put it: a decision just landed, an incident just got understood, a term just got disambiguated, a tool choice just got settled. Offer to scaffold, in one question, and on yes create the structure and write the entry in the same pass. The procedure is the `atlas-init` skill's `references/dirty-init.md`: three directories and a README, nothing else — no seeding pass, no tracking question.
+**Writing** — you've got something worth recording and nowhere to put it: a decision just landed, an incident just got understood, a term just got disambiguated, a tool choice just got settled. Offer to scaffold, in one question, and on yes create the structure and write the entry in the same pass. The procedure is the `atlas-init` skill's `references/dirty-init.md`: the folders and a README, nothing else — no seeding pass, no tracking question.
 
 Do not answer a write with "run `/atlas-init` first, then come back". The entry is the thing the user wanted; a setup errand between them and it is how entries stop getting written at all. If they decline the offer, finish the task without it and don't ask again this session.
 

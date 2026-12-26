@@ -51,7 +51,7 @@ The picked candidate's problem, solution, and wins are not yet decisions — the
 
 Side effects happen inline as threads resolve — run `/atlas-init vocabulary` to keep the vocabulary current as you go:
 
-- **Naming a deepened module after a concept not in `.agents/atlas/vocabulary/`?** Add the term via `/atlas-init vocabulary`. If `.agents/atlas/` doesn't exist yet, direct the user at `/atlas-init` before continuing.
+- **Naming a deepened module after a concept not in `.agents/atlas/vocabulary/`?** Add the term via `/atlas-init vocabulary`.
 - **Sharpening a fuzzy term while resolving a thread?** Update the term via `/atlas-init vocabulary` right there.
 - **User rejects the candidate with a load-bearing reason?** Offer to record a decision under the relevant term, framed as: _"Want me to record this as a decision under [[Term]] so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing — skip ephemeral reasons ("not worth it right now") and self-evident ones.
 - **Want to explore alternative interfaces for the deepened module?** Run the `/codebase-design` skill and use its design-it-twice parallel sub-agent pattern.

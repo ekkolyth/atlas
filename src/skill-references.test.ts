@@ -10,6 +10,8 @@ const PUBLIC = /^(SKILL\.md|scripts\/.+|references\/.+)$/
 // k `../` segments escape a file nested `depth` levels inside its skill when
 // k === depth + 1; the next segment is then a sibling skill's installed name.
 const REF = /((?:\.\.\/)+)([a-z0-9-]+)\/([A-Za-z0-9_./-]*[A-Za-z0-9_-])/g
+// A Markdown link to a file: no scheme, no bare anchor, no placeholder.
+const LINK = /\]\((?![a-z]+:|#|\/)([A-Za-z0-9_./-]+\.[a-z]+)(?:#[^)]*)?\)/g
 
 function skillDirs(dir: string): string[] {
     if (existsSync(join(dir, 'SKILL.md'))) return [dir]
@@ -59,6 +61,25 @@ describe('cross-skill references', () => {
                         bad.push(
                             `${name}/${relative(dir, file)} -> ${skill}/${path}`
                         )
+                    }
+                }
+            }
+        }
+        expect(bad).toEqual([])
+    })
+
+    it('resolve every relative Markdown link', () => {
+        const bad: string[] = []
+        for (const [name, dir] of skills) {
+            for (const file of filesUnder(dir).filter((path) =>
+                path.endsWith('.md')
+            )) {
+                for (const match of readFileSync(file, 'utf8').matchAll(LINK)) {
+                    const target = match[1] as string
+                    // Links that climb out of a folder are checked above.
+                    if (target.startsWith('../')) continue
+                    if (!existsSync(join(dirname(file), target))) {
+                        bad.push(`${name}/${relative(dir, file)} -> ${target}`)
                     }
                 }
             }

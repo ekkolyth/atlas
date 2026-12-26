@@ -102,7 +102,7 @@ access:                      # how an agent connects, tried in order; [] when ap
 ```
 
 ```yaml
-# .agents/atlas/tools/branch-naming.md  (new; every atlas has one)
+# .agents/atlas/tools/branch-naming.md  (see below for when it is written)
 domain: branch-naming
 approved: "<key>/<slug>"     # pattern when the work has a ticket
 withoutTicket: "<slug>"      # pattern when it doesn't; never contains <key>
@@ -128,7 +128,7 @@ reference  — pointer to external system + purpose
 Each value is also the name of the folder its entries live in under `context/`.
 
 Deliberately absent: `fact`, `convention`, `doc`, `dependency`, `stakeholder`.
-Facts are visible from code. Conventions live in the rules layer, except branch naming, which every atlas records in `tools/branch-naming.md` because the harness and several skills need it per repo. Docs are body
+Facts are visible from code. Conventions live in the rules layer, except branch naming, which goes in `tools/branch-naming.md` because the harness and several skills need it per repo. Docs are body
 links. Dependencies split into `reference` (external service) and `tools/`
 (approved tool per domain — a CLI or workflow tool owns a domain just as an
 importable library does). `stakeholder` retired outright — ownership has no use
@@ -224,13 +224,14 @@ This fails against both `.claude/` and `.claude/*`, and it fails **silently**:
 no warning, no error, the files just stay untracked. A repo can carry that
 carve-out for months believing its atlas is committed.
 
-**Verify rather than assume**, on both counts. Run `git check-ignore -v` against
-a real *file* path, never a directory — a directory path reports only the
-matched parent and reads as a false negative:
+**Verify rather than assume**, on both counts. Run `git check-ignore -q` against
+a real *file* path, never a directory. Exit 0 means ignored and exit 1 means
+not ignored. Don't use `-v`: it also prints the rule that re-includes a file, so
+output doesn't mean ignored.
 
 ```sh
-git check-ignore -v .agents/atlas/context/<kind>/<entry>.md # no output = tracked
-git check-ignore -v .agents/atlas/credentials/creds.json    # must print a match
+git check-ignore -q .agents/atlas/context/<kind>/<entry>.md; echo $? # must print 1
+git check-ignore -q .agents/atlas/credentials/creds.json; echo $?    # must print 0
 ```
 
 `git status --porcelain .agents/atlas/` must never list anything under

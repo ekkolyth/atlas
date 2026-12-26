@@ -60,18 +60,9 @@ The resulting entry either names the approved tool and says what the rejected al
 
 ### 5. Write the file
 
-Full frontmatter every time — this is an overwrite, not a patch. Keep every other frontmatter key the existing entry carries — `project` in `issue-tracker`, the operation keys in `dev-stack` — since another skill reads them:
+Full frontmatter every time — this is an overwrite, not a patch. Keep every other frontmatter key the existing entry carries — `project` in `issue-tracker`, the operation keys in `dev-stack` — since another skill reads them.
 
-```yaml
----
-domain: forms
-approved: "@tanstack/react-form"
-alternatives: [react-hook-form]     # optional
-reason: brief why-not                # optional
----
-
-Usage notes. `[[related-context-slug]]` links.
-```
+Use the tools schema in [the entry format](entry-format.md).
 
 `domain` and `approved` are the only required fields. Include `alternatives` or `reason` only when actually supplied — omit the key rather than writing an empty list or an empty string. No history field, ever.
 
@@ -110,7 +101,7 @@ Don't prompt for changes. An existing entry means the project already decided; r
 - Picking silently when the atlas and the source disagree, or when two tools serve one domain. That's a reconciliation question for the user.
 - Inventorying dependencies — a `tools/` entry is for a choice that sets a pervasive pattern or would be expensive to reverse, not for every package.
 - Writing `reason` as praise for the approved pick. `reason` explains why the alternatives lost; praise for the winner belongs in the usage-notes body, if anywhere.
-- Adding a frontmatter field beyond `domain`, `approved`, `alternatives`, `reason` — an install command, a rationale-for-approved, or a vision-divergence note goes in the body prose, not a new key. `tension:` is a context-surface field; it does not exist here.
+- Adding a frontmatter field beyond `domain`, `approved`, `alternatives`, `reason`, and the extra fields another skill reads (`issue-tracker` and `branch-naming` in [the entry format](entry-format.md), `dev-stack` in its own contract) — an install command, a rationale-for-approved, or a vision-divergence note goes in the body prose, not a new key. `tension:` is a context-surface field; it does not exist here.
 - Rejecting or renegotiating a pick because it diverges from the vision — divergence gets named in the body, never used as a veto.
 - An empty-list `alternatives: []` instead of omitting the key entirely.
 - An `updates:` / `update:` history field, or any hand-maintained audit trail, on any entry. There isn't one — git is the only history mechanism.

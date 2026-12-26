@@ -82,7 +82,7 @@ pitfall` in each moved file; refile any `context/stakeholder/` entry as `kind:
 reference` naming the owner, or delete it. Slugs are unchanged by this move, so
 `[[wiki-links]]` and `relatedTerms` keep resolving — an entry whose slug itself
 contains the word `gotcha` stays as-is too, unless renamed separately. See
-[the entry format](references/entry-format.md) for the full procedure.
+`references/entry-format.md` in the `atlas-init` skill for the full procedure.
 
 ### Vocabulary — `vocabulary/<term-slug>.md`
 

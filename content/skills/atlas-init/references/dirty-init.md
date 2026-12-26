@@ -23,27 +23,22 @@ and the user already answered.
 
 ## What a dirty init does
 
-Structure only:
-
-1. `mkdir -p "$ATLAS/context" "$ATLAS/vocabulary" "$ATLAS/tools"` at the
-   **default** path, `$REPO_ROOT/.agents/atlas`.
-2. Copy [README-TEMPLATE.md](../README-TEMPLATE.md) to `$ATLAS/README.md`,
-   byte-for-byte.
-
-That's all. Then go straight back to the write.
+Structure only: follow **Scaffold** in [SKILL.md](../SKILL.md), including its
+credentials check. Then go straight back to the write.
 
 ## What a dirty init does NOT do
 
 - **No seeding pass.** [The scan](scan.md) and [the interview](interview.md)
   belong to a full init. Running either here hijacks a conversation that was
   about something else — the user wanted one entry, not a survey.
-- **No tracking question.** Default is untracked, same as a full init that was
-  answered "no". Mention it once in the closing line and move on; the carve-out
-  is a decision worth making deliberately, not mid-task.
+- **No tracking question.** Say in the closing line whether git ignores the atlas
+  and move on; the carve-out is a decision worth making deliberately, not
+  mid-task.
 - **No commit.** The task's normal flow decides that.
 
 ## Closing line
 
 After the write finishes, say in one line: the atlas was scaffolded at `$ATLAS`,
-it's gitignored by default, and `/atlas-init interview` or a rescan will fill in
+whether git ignores it (`git check-ignore -q "$ATLAS/README.md"` exits 0 when it
+does), and that `/atlas-init interview` or a rescan will fill in
 more than the entries they've written by hand.

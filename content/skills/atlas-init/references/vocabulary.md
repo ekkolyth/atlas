@@ -26,20 +26,9 @@ Check whether `$ATLAS/vocabulary/<slug>.md` already exists:
 
 ### 4. Write the file
 
-Full frontmatter every time — this is an overwrite, not a patch:
+Full frontmatter every time — this is an overwrite, not a patch.
 
-```yaml
----
-term: budget entry
-canonical: subscription entry
-avoid: [bill, subscription, expense]      # optional
-appliesTo:                                 # optional
-  - "apps/web/**"
-  - "packages/core/**"
----
-
-Definition. When to use, when not to.
-```
+Use the vocabulary schema in [the entry format](entry-format.md).
 
 `term` and `canonical` are the only required fields. Include `avoid` or `appliesTo` only when actually supplied — omit the key rather than writing an empty list. No history field, ever.
 

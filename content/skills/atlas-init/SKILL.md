@@ -1,6 +1,6 @@
 ---
 name: atlas-init
-description: "[atlas] use when a repo needs an atlas, or when recording a decision, pitfall, term, approved tool, or vision, or checking entries for drift"
+description: "[atlas] use when creating an atlas or checking its drift, recording a decision, pitfall, constraint, reference, or term, or finding a tool"
 argument-hint: "[interview | vision | context | vocabulary | tools | cleanup] [topic]"
 ---
 
@@ -10,13 +10,13 @@ Creates a project's atlas and makes every later change to it. `/atlas-recall` re
 
 ## Locate the atlas
 
-Run `git rev-parse --show-toplevel`; outside a git repository, stop. The atlas is `$REPO_ROOT/.agents/atlas/`, called `$ATLAS` in every file here. If it is missing and the old Claude atlas exists, stop and say "run `/atlas-migrate`".
+Run `git rev-parse --show-toplevel`; outside a git repository, stop. The atlas is `$REPO_ROOT/.agents/atlas/`, called `$ATLAS` in every file here. Resolve every path from `$REPO_ROOT`, never from the current folder.
 
-An atlas exists when `$ATLAS/README.md` exists. The directory alone proves nothing, since `atlas sync` writes a config file there.
+An atlas exists when `$ATLAS/README.md` exists. The directory alone proves nothing, since `atlas sync` writes config and credentials files there. If the README is missing and the old Claude atlas exists, stop and say "run `/atlas-migrate`".
 
 ## Pick the path
 
-Open only the file for the path you are on.
+Open only the file for the path you are on. Run the scan only when the user asked for an atlas or typed `/atlas-init`; a missing atlas noticed during other work is not a request for one.
 
 | Asked for | Path |
 |---|---|
@@ -36,7 +36,7 @@ Before writing any entry, read [the entry format](references/entry-format.md).
 
 ## Scaffold
 
-The scan and the interview both start here when no atlas exists.
+The scan, the interview, and dirty init all start here when no atlas exists.
 
 ```bash
 mkdir -p "$ATLAS/context" "$ATLAS/vocabulary" "$ATLAS/tools" "$ATLAS/credentials"
@@ -51,7 +51,15 @@ Then copy [README-TEMPLATE.md](README-TEMPLATE.md) to `$ATLAS/README.md`, byte f
 
 Create a kind folder under `context/` only when an entry needs it.
 
-**Done when** the four folders, `credentials/creds.json`, and `README.md` exist.
+Then check that git ignores the credentials file:
+
+```bash
+git -C "$REPO_ROOT" check-ignore -q .agents/atlas/credentials/creds.json
+```
+
+Exit 0 means ignored. On exit 1, tell the user to add `.agents/atlas/credentials/` to `.gitignore` before staging anything under `.agents/atlas/`.
+
+**Done when** the four folders, `credentials/creds.json`, and `README.md` exist, and the credentials file is ignored or the user has been given the line to add.
 
 ## On every path
 

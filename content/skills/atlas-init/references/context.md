@@ -29,25 +29,9 @@ Search every kind folder for the slug — `$ATLAS/context/**/<slug>.md` — not 
 
 The path is `$ATLAS/context/<kind>/<slug>.md`, where `<kind>` is the value settled in step 1. Create the kind folder if this is its first entry; leave the other four uncreated. The `kind` field still goes in the frontmatter — the folder mirrors it rather than replacing it, and the two must agree.
 
-Full frontmatter every time — this is an overwrite, not a patch:
+Full frontmatter every time — this is an overwrite, not a patch.
 
-```yaml
----
-title: Short human title
-kind: decision | pitfall | constraint | reference
-trigger: when designing a form     # optional
-appliesTo:                          # optional
-  - "apps/web/**/*.tsx"
-relatedTerms:                       # optional
-  - budget-entry
-url: https://internal.docs/x        # optional
-tension: violates X — because Y     # optional — divergence from vision.md
----
-
-# {title}
-
-Prose body.
-```
+Use the context schema in [the entry format](entry-format.md).
 
 `title` and `kind` are the only required fields. Include `trigger`, `appliesTo`, `relatedTerms`, `url`, or `tension` only when actually supplied — omit the key rather than writing an empty string or an empty list. No history field, ever.
 

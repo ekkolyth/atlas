@@ -13,6 +13,8 @@ what's built, never what it's *for* — so nothing here is inferred and written
 unconfirmed. The interview asks, locks each answer, and synthesizes only what the
 user approved.
 
+The steps and forbidden patterns below are for the interview. [The scan](scan.md) uses only the list of dimensions and the file format, and writes what a doc already states.
+
 ## What `vision.md` is — and is not
 
 - **One prose doc at the atlas root.** No frontmatter, no entry taxonomy, no
@@ -27,17 +29,19 @@ user approved.
 
 ## Steps
 
+`$ATLAS/vision.md` already present → this is a **rerun**; skip to Rerun below.
+
 ### 1. Read the evidence
 
-Bounded — the same set the interview's discovery reads, not a repo crawl:
+Bounded, not a repo crawl. The interview reads this same set once for all its passes:
 
 - The root manifest for whatever ecosystem this is (`package.json`, `go.mod`,
   `Cargo.toml`, `pyproject.toml` — whichever exists).
 - The root `README`.
 - For a monorepo, the top-level workspace directory names — a listing, not a
   deep read of each one.
-- One or two more files that plainly summarize the system, if they exist. Stop
-  there.
+- One or two more files that plainly summarize the system, if they exist,
+  such as an architecture doc or an ADR index. Stop there.
 
 The original prompt is evidence too — a greenfield repo with a detailed prompt
 is a normal case, and the prompt alone is enough to interview from. Evidence
@@ -127,7 +131,7 @@ overwrite wholesale.
 
 ## Forbidden patterns
 
-- Outside the scan, writing any section the user hasn't approved, or auto-generating the vision
+- Writing any section the user hasn't approved, or auto-generating the vision
   from code alone — the interview is the only source, and code can't answer
   "why".
 - Re-asking a locked answer, or re-presenting settled positions as a fresh menu
