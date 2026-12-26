@@ -37,6 +37,7 @@ The atlas is at `$REPO_ROOT/.agents/atlas/`, where `REPO_ROOT = $(git rev-parse 
 | `state` | client-side state |
 | `date` | date / time library |
 | `cache` | app-level cache |
+| `branch-policy` | which branch PRs target, what each long-lived branch accepts, merge method, release PRs |
 | `dev-stack` | running the app and its services for local work and tests |
 
 - None of the listed keys fit → coin a new one in the same style: lowercase noun-of-purpose, hyphenated if it's more than one word.
@@ -65,6 +66,8 @@ The resulting entry either names the approved tool and says what the rejected al
 
 ### 5. Collect approved, alternatives, reason, and usage notes
 
+`branch-policy` has its own fields: collect `prBase`, `branches`, and `release` in the schema from [the entry format](../atlas-init/references/entry-format.md), proposing values the way `atlas-init` Pass 2 infers them. Skip `approved`, `alternatives`, and `reason`. In step 4, its source is the repo's branches and merged PRs, not manifests and imports.
+
 - **Approved** — always ask: "what should the project use for `<domain>`?" When the domain is a well-known category, offer 2-3 sensible defaults inline based on the project's existing stack rather than asking the user to name one blind.
 - **Alternatives** — ask what else was considered, or what's already used elsewhere in the repo for the same need. Optional list of strings — omit the key if there's nothing to list.
 - **Reason** — ask for one sentence on why the alternatives lost, not why the approved pick is good — that's what usage notes are for. Optional.
@@ -86,7 +89,7 @@ reason: brief why-not                # optional
 Usage notes. `[[related-context-slug]]` links.
 ```
 
-`domain` and `approved` are the only required fields. Include `alternatives` or `reason` only when actually supplied — omit the key rather than writing an empty list or an empty string. No history field, ever.
+`domain` and `approved` are the only required fields, except on `branch-policy`, which is written in its own schema. Include `alternatives` or `reason` only when actually supplied — omit the key rather than writing an empty list or an empty string. No history field, ever.
 
 ### 7. Report
 
@@ -107,7 +110,7 @@ None of these fitting is a real answer too — the first time an unregistered do
 
 When `$ATLAS/tools/<slug>.md` already exists, this is a lookup, not a prompt — the entire point of registering a domain once instead of re-deciding it on every use. Report:
 
-- `approved` — the headline answer, the reason the caller invoked this skill in the first place.
+- `approved` — the headline answer, the reason the caller invoked this skill in the first place. For `branch-policy`, report `prBase`, `branches`, and `release` instead.
 - `alternatives` — if present, what else was considered.
 - `reason` — if present, why the alternatives lost.
 - The body prose — usage notes, install commands, `[[wiki-links]]` to related decisions, whatever's there.
@@ -123,7 +126,7 @@ Don't prompt for changes. An existing entry means the project already decided; r
 - Picking silently when the atlas and the source disagree, or when two tools serve one domain. That's a reconciliation question for the user.
 - Inventorying dependencies — a `tools/` entry is for a choice that sets a pervasive pattern or would be expensive to reverse, not for every package.
 - Writing `reason` as praise for the approved pick. `reason` explains why the alternatives lost; praise for the winner belongs in the usage-notes body, if anywhere.
-- Adding a frontmatter field beyond `domain`, `approved`, `alternatives`, `reason` — an install command, a rationale-for-approved, or a vision-divergence note goes in the body prose, not a new key. `tension:` is a context-surface field; it does not exist here.
+- Adding a frontmatter field beyond `domain`, `approved`, `alternatives`, `reason`, and the ones [the entry format](../atlas-init/references/entry-format.md) gives that domain — an install command, a rationale-for-approved, or a vision-divergence note goes in the body prose, not a new key. `tension:` is a context-surface field; it does not exist here.
 - Rejecting or renegotiating a pick because it diverges from the vision — divergence gets named in the body, never used as a veto.
 - An empty-list `alternatives: []` instead of omitting the key entirely.
 - An `updates:` / `update:` history field, or any hand-maintained audit trail, on any entry. There isn't one — git is the only history mechanism.

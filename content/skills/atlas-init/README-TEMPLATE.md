@@ -116,6 +116,8 @@ Usage notes. `[[related-context-slug]]` links.
 
 One file per domain (`forms`, `orm`, `validation`, `http-client`, …). `reason` documents why the alternatives lost, not why the approved pick is good — the usage notes carry that.
 
+`branch-policy` is the exception: it records which branch PRs target, what each long-lived branch accepts, and how it merges, so it has `prBase`, `branches`, and an optional `release` instead of `approved`.
+
 ## Read patterns
 
 Search across all three entry surfaces with `/atlas-recall <query>`. It leads every digest with a compressed summary of `vision.md`, then matches on `trigger`, `appliesTo` (against whatever files the task touches), `relatedTerms`, and title/term text, and hands back the matching entries with their paths. Fire it before starting non-trivial work — a new form, a new endpoint, a dependency pick, a bug that feels familiar — so something already decided doesn't get silently re-decided. `vision.md` is the preamble, never a match; `credentials/` is never part of that search, and nothing should quote its contents back into a response.
@@ -135,7 +137,7 @@ Every write overwrites its target file in place — there's no hand-maintained h
 
 Nothing enforces these automatically — the entry's author is the enforcement. Hold them on every write:
 
-- Required fields present on every entry: `title` + `kind` on context, `term` + `canonical` on vocabulary, `domain` + `approved` on tools.
+- Required fields present on every entry: `title` + `kind` on context, `term` + `canonical` on vocabulary, `domain` + `approved` on tools, except `branch-policy`, which needs `domain` + `prBase` + `branches`.
 - `kind` is one of the four above, and the entry sits in the folder that names it.
 - Filenames are kebab-case, derived from `title` / `term` / `domain`.
 - No slug used twice anywhere under `context/`, kind folders included — `[[wiki-links]]` and `relatedTerms` resolve by slug alone.

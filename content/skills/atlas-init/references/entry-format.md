@@ -113,7 +113,33 @@ alternatives: ["ekko/ekk-<n>-<slug>"]
 reason: why the alternatives lost
 ```
 
-Every atlas has both files, and `atlas-init` seeds them.
+```yaml
+# .agents/atlas/tools/branch-policy.md
+domain: branch-policy
+prBase: main                 # where /pr opens a branch no accepts pattern names; one of branches[].name
+branches:                    # long-lived branches only
+  - name: main
+    accepts: ["*"]           # branch names or globs that may open a PR into it
+    method: squash           # merge | squash | rebase
+release:                     # omitted when the repo has no release PRs
+  from: "release-*"          # branch name or glob a release PR comes from
+  into: main                 # the branch a release PR merges into; one of branches[].name
+  method: merge              # merge | squash | rebase
+```
+
+`branch-policy` records a policy, not a tool, so it is the one entry with no
+`approved`, `alternatives`, or `reason`. For a PR from `release.from` into
+`release.into`, the `release` section replaces that branch's `accepts` and
+`method`. A repo with a permanent staging branch has `prBase: staging`, a
+`branches` item for each of `main` and `staging`, and `from: staging`.
+
+In `accepts` and `from`, `*` matches any characters, `/` included, so `"*"` accepts
+every branch. A more specific pattern also routes: with `hotfix/*` under `main`,
+`/pr` opens a hotfix branch against `main` even when `prBase` is `staging`.
+
+The entry tells agents what to do; it changes no setting on the Git host.
+
+Every atlas has all three files, and `atlas-init` seeds them.
 
 ## Kind taxonomy
 
@@ -127,7 +153,7 @@ reference  — pointer to external system + purpose
 Each value is also the name of the folder its entries live in under `context/`.
 
 Deliberately absent: `fact`, `convention`, `doc`, `dependency`, `stakeholder`.
-Facts are visible from code. Conventions live in the rules layer, except branch naming, which every atlas records in `tools/branch-naming.md` because the harness and several skills need it per repo. Docs are body
+Facts are visible from code. Conventions live in the rules layer, except branch naming and branch policy, which every atlas records in `tools/branch-naming.md` and `tools/branch-policy.md` because the harness and several skills need them per repo. Docs are body
 links. Dependencies split into `reference` (external service) and `tools/`
 (approved tool per domain — a CLI or workflow tool owns a domain just as an
 importable library does). `stakeholder` retired outright — ownership has no use
