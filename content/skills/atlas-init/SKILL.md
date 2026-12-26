@@ -115,12 +115,13 @@ Ask only about choices that **establish a pervasive implementation pattern**, or
 
 Domains are not limited to importable libraries — the env-var source of truth, the package manager, and the task runner each own one. But do not inventory dependencies: a logger, a date helper, a lint plugin own no domain and don't belong here. If the answer to "would picking differently later hurt?" is "not really", it isn't strategic.
 
-Two domains are always asked, whatever that filter says: `issue-tracker` and `branch-naming`. Every atlas has both, because agents in the harness, the `ticket` skill, and the `pr-merge` skill read them.
+Three domains are always asked, whatever that filter says: `issue-tracker`, `branch-naming`, and `branch-policy`. Every atlas has all three, because agents in the harness and the `ticket`, `pr`, and `pr-merge` skills read them.
 
 - `issue-tracker`: infer it from the configured MCP servers and the tracker CLIs present. Propose `approved`, `project`, `keyFormat`, and `access`. With no tracker, propose `approved: none` and `access: []`.
 - `branch-naming`: infer it from `git branch -r` and `git log --merges --oneline -50`. When no pattern shows, propose the defaults in the `branch-naming` schema in `references/entry-format.md`. The body gives good and bad examples taken from the repo's own branches.
+- `branch-policy`: infer it from `git branch -r`, `git log --merges --oneline -50`, the bases of recent PRs (`gh pr list --state merged --limit 50 --json baseRefName,headRefName`), and the merge methods the host allows (`gh api repos/{owner}/{repo} --jq '{default_branch,allow_merge_commit,allow_squash_merge,allow_rebase_merge}'`). Propose `prBase`, `branches`, and, where past PRs show releases, `release`. Several allowed methods and no clear history → ask which one to record.
 
-Confirm both one at a time like every other Pass 2 domain, and write them in the schemas in `references/entry-format.md`.
+Confirm all three one at a time like every other Pass 2 domain, and write them in the schemas in `references/entry-format.md`.
 
 **Reconcile dissent.** For each strategic domain, compare what the atlas documents against the manifests and the real imports:
 
@@ -194,7 +195,7 @@ reason: brief why-not
 Usage notes, or the boundary that justifies coexistence.
 ```
 
-`title` + `kind` (context), `term` + `canonical` (vocabulary), and `domain` + `approved` (tools) are the only required fields — omit anything the pass didn't produce or the user didn't confirm.
+`title` + `kind` (context), `term` + `canonical` (vocabulary), and `domain` + `approved` (tools; `branch-policy` has its own schema) are the only required fields — omit anything the pass didn't produce or the user didn't confirm.
 
 ## Forbidden patterns
 

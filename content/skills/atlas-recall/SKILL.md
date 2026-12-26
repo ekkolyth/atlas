@@ -117,7 +117,7 @@ The vision preamble first (step 1b), then one numbered block per match: path (re
 
 - `context/` — `trigger` verbatim if the entry has one, else the first non-heading line of the body (skip a leading `# {title}` line — it just repeats the path). Append `url:` on its own line when the entry carries one — the link is part of what makes the match useful. Append `tension:` verbatim on its own line when the entry carries one — a match that diverges from the vision must say so in the digest, not only in the file.
 - `vocabulary/` — `"<term>" → <canonical>`, plus `(avoid: …)` when that list is short enough to stay on one line.
-- `tools/` — `<domain> → <approved>`.
+- `tools/` — `<domain> → <approved>`. `branch-policy` has no `approved`: print `branch-policy → PRs into <prBase>`, plus `releases <from> → <into>` when it has a `release` section.
 
 ```
 vision: precision-first internal code reviewer — advisory only, silence over

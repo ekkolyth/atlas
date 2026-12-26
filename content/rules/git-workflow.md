@@ -36,6 +36,13 @@ Do not run `git push` under any circumstances. The user pushes manually. No exce
 
 All four are plain `git push` only: never `--force`, never `--force-with-lease`, never `--no-verify`. Every other context — any other skill, any orchestrator, any subagent — remains bound by "never push", and the carve-out ends when the authorized action does. Do not extend any of them by analogy.
 
+## Branch policy
+
+The atlas entry `tools/branch-policy.md` says which branch a PR targets, which
+branches each long-lived branch accepts, and the merge method for each. Read it
+before you choose a PR base or advise on a merge. When the user orders a merge,
+use the method it records. It grants no permission to push or merge.
+
 ## No force-push
 
 Never propose force-push to resolve a non-fast-forward error. Use a merge-based reconcile instead:

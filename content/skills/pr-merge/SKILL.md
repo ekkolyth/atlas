@@ -14,27 +14,36 @@ Never model-invoke this. It runs because the user typed it.
 
 ## 1. Collect the child PRs
 
+Resolve two branches first. The **PR base** is the branch the child PRs target. The **base** is the branch the release PR merges into. They are often the same branch.
+
+- **The user named a base** → it is both.
+- **The atlas has `tools/branch-policy.md`** → the PR base is `prBase`, and the base is `release.into`. With no `release` section, `prBase` is both.
+- **Neither** → the default branch is both.
+
+The release PR has to land with a merge commit, or the host leaves every child PR open. When the policy's method for it is `squash` or `rebase` (`release.method`, or without a `release` section the base's own `method`), stop before merging anything, say so, and ask how to proceed.
+
 ```sh
 gh repo view --json defaultBranchRef --jq .defaultBranchRef.name
 gh pr list --state open --limit 100 \
     --json number,title,headRefName,baseRefName,isDraft,mergeable,statusCheckRollup,body
-git fetch origin <base> '+refs/pull/*/head:refs/remotes/pr/*'
+git fetch origin <base> <pr-base> '+refs/pull/*/head:refs/remotes/pr/*'
 ```
 
-The **base** is the default branch unless the user named another. A **child PR** is an open, non-draft PR whose base is that branch, minus any the user excluded. Drafts and PRs against another base are skipped. Record them internally.
+A **child PR** is an open, non-draft PR against the PR base, minus any the user excluded. Drafts and PRs against another branch are skipped. Record them internally.
 
 Record each child PR's head SHA and which of its own checks are failing. Step 4 uses the failing checks to tell a failure a child PR brought with it from one the combination caused.
 
-**Done when** the base is named with how it was chosen, every child PR is listed with its head SHA, and every skipped PR is listed with the reason.
+**Done when** the base and the PR base are named with how they were chosen, the policy's method allows a merge commit or the user has decided, every child PR is listed with its head SHA, and every skipped PR is listed with the reason.
 
 ## 2. Settle the staging branch
 
+- **The policy has a `release` section and the current branch doesn't match `release.from`** → stop and ask which branch to use, naming what `release.from` allows.
 - **On a branch other than the base** → that branch is the staging branch. Uncommitted work of yours → `/commit` first.
 - **On the base** → stop and ask which branch to use. Offer the name the repo's history already uses for this (`git log --merges --oneline -30` shows earlier staging merges), per the repo's atlas entry `tools/branch-naming.md`. Naming and creating a branch is the user's call (`general-behavior.md` → Naming Decisions Are Not Yours).
 
-The staging branch must contain the fetched base: `git merge-base --is-ancestor origin/<base> HEAD`. Behind it → `git merge origin/<base>` before step 3.
+The staging branch must contain the fetched base: `git merge-base --is-ancestor origin/<base> HEAD`. Behind it → `git merge origin/<base>` before step 3. Where the PR base is a different branch, the same holds for `origin/<pr-base>`.
 
-**Done when** you are on the staging branch, it contains `origin/<base>`, and the tree is clean.
+**Done when** you are on the staging branch, it contains `origin/<base>` and `origin/<pr-base>`, and the tree is clean.
 
 ## 3. Merge each child PR
 
@@ -90,7 +99,7 @@ Child PRs move while this runs. Repeat step 1's fetch and compare:
 
 - **A child PR has new commits** → merge its head again (`merge PR #<n> update into <staging>`) and rerun the surfaces its diff touches.
 - **A new PR opened** → merge it under step 3.
-- **The base moved** → `git merge origin/<base>`.
+- **The base or the PR base moved** → `git merge origin/<base>` or `git merge origin/<pr-base>`.
 
 Record internally which commits merged here missed step 5's review.
 

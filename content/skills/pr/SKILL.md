@@ -16,10 +16,11 @@ Never model-invoke this. It runs because the user typed it, and for no other rea
 - **Commits to open.** `git log <base>..HEAD --oneline` must be non-empty.
 - **Nothing uncommitted that belongs in this PR.** Uncommitted work of yours → `/commit` first. Never open a PR against a branch whose point is sitting unstaged.
 - **No existing PR.** `gh pr view --json number,url` — one already open means push to it and stop; never open a second.
-- **The base is resolved, not assumed.** The base is the branch this one will merge into. Take it from the argument, from the tracked upstream (`git rev-parse --abbrev-ref @{upstream}` names `origin/<base>` where the branch was cut from it), or from the repo's default branch (`gh repo view --json defaultBranchRef`) — and **say which one you used.** Guessing `main` in a repo whose default is `dev` opens the PR against the wrong branch.
+- **The base is resolved, not assumed.** The base is the branch this one will merge into. Take the first that applies: the argument; the atlas entry `tools/branch-policy.md`, which gives `release.into` for a branch matching `release.from` and `prBase` for any other; the tracked upstream (`git rev-parse --abbrev-ref @{upstream}` names `origin/<base>` where the branch was cut from it); the repo's default branch (`gh repo view --json defaultBranchRef`) — and **say which one you used.** Guessing `main` in a repo whose default is `dev` opens the PR against the wrong branch.
+- **The base accepts this branch.** Where `branch-policy.md` lists the base under `branches`, the current branch must match one of its `accepts` names or globs. No match → stop before pushing, name the base and what it accepts, and ask which base to use. A PR from `release.from` into `release.into` always passes.
 - **No push-blocking hook.** Where `/git-guardrails` has been installed — `block-dangerous-git.sh` under `.claude/hooks/` or `~/.claude/hooks/` — the push is the user's, on purpose. Say so, print the exact `git push` line for them to run, and stop. Do not open a PR for a branch that isn't on the remote, and do not look for a way around the hook.
 
-**Done when** the branch, its base and how it was chosen, and its commit list are known; either no PR exists or the existing one has been named; and no hook stands between you and the push.
+**Done when** the branch, its base and how it was chosen, and its commit list are known; the base accepts the branch or the user has chosen; either no PR exists or the existing one has been named; and no hook stands between you and the push.
 
 ## 2. Push
 
