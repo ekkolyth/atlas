@@ -155,7 +155,7 @@ To derive a manifest for a repo that has none:
 Show the table. Ask before writing. The user knows which rows are parked and
 which host owns what; the repo alone won't always say.
 
-Write the result into the atlas when the project has one — `/atlas-update` with
+Write the result into the atlas when the project has one — `/atlas-init context` with
 `kind: reference` and a trigger naming deploys. That way the next skill to need
 these facts finds them through `/atlas-recall` rather than rediscovering them,
 and the discussion happens once per project instead of once per session.

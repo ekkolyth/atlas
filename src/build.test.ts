@@ -128,13 +128,13 @@ describe('dev-stack build', () => {
         ).not.toBe(0)
     })
 
-    it('lists dev-stack in the atlas-tools domain table', () => {
+    it('lists dev-stack in the atlas-init tools domain table', () => {
         execFileSync('bun', ['run', 'src/build.ts'], {
             cwd: pkgRoot,
             stdio: 'pipe',
         })
         const tools = readFileSync(
-            join(distRoot, 'skills', 'atlas-tools', 'SKILL.md'),
+            join(distRoot, 'skills', 'atlas-init', 'references', 'tools.md'),
             'utf8'
         )
         expect(tools).toContain(

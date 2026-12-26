@@ -1,8 +1,4 @@
----
-name: atlas-vision
-description: "[atlas] use when a repo's vision doc needs capturing or revisiting, or atlas-init runs its vision pass"
-argument-hint: "[dimension] — revisit only this dimension of an existing vision"
----
+# Vision — `vision.md`
 
 Interviews for and writes `$ATLAS/vision.md` — the single prose document that
 records why this repo exists, what it optimizes for, where authority sits, and
@@ -14,8 +10,10 @@ project's intent — or guesses.
 
 The interview is the product. Vision is not derivable from code — code shows
 what's built, never what it's *for* — so nothing here is inferred and written
-unconfirmed. The skill asks, locks each answer, and synthesizes only what the
+unconfirmed. The interview asks, locks each answer, and synthesizes only what the
 user approved.
+
+The steps and forbidden patterns below are for the interview. [The scan](scan.md) uses only the list of dimensions and the file format, and writes what a doc already states.
 
 ## What `vision.md` is — and is not
 
@@ -23,41 +21,27 @@ user approved.
   slug. It is not an entry surface and follows none of the entry format.
 - **The recall preamble source.** `/atlas-recall` leads every digest with a
   compressed summary of it, but never returns it as a search match.
-- **Cleanup-exempt.** `/atlas-cleanup` never flags, prunes, or edits it — though
+- **Cleanup-exempt.** `/atlas-init cleanup` never flags, prunes, or edits it — though
   it does flag *other* entries whose `tension:` line references a vision that no
   longer says that.
-- **Written only here.** `atlas-init` invokes this skill as its pass 0; no other
-  skill writes it.
-
-## Preconditions
-
-- Inside a git repository — `git rev-parse --show-toplevel` must succeed.
-- An atlas at the resolved location (`$ATLAS/README.md` present). Missing →
-  **offer a dirty init** rather than stopping: ask once whether to scaffold one,
-  and on yes run the structure-only procedure in `atlas-init`'s **Dirty init —
-  scaffolding mid-conversation** section, then carry straight on with the
-  interview. On no, drop the write, finish the rest of the task, and don't ask
-  again this session.
+- **Written only here.** [The interview](interview.md) runs this file as its
+  pass 0, and [the scan](scan.md) writes only what a doc already states.
 
 ## Steps
 
-### 1. Resolve the atlas path
+`$ATLAS/vision.md` already present → this is a **rerun**; skip to Rerun below.
 
-The atlas is at `$REPO_ROOT/.agents/atlas/`, where `REPO_ROOT = $(git rev-parse --show-toplevel)`. If it is missing and the old Claude atlas exists, stop and say "run `/atlas-migrate`". Call the result `$ATLAS`.
+### 1. Read the evidence
 
-`$ATLAS/vision.md` already present → this is a **rerun**; see Rerun below.
-
-### 2. Read the evidence
-
-Bounded — the same set `atlas-init`'s discovery reads, not a repo crawl:
+Bounded, not a repo crawl. The interview reads this same set once for all its passes:
 
 - The root manifest for whatever ecosystem this is (`package.json`, `go.mod`,
   `Cargo.toml`, `pyproject.toml` — whichever exists).
 - The root `README`.
 - For a monorepo, the top-level workspace directory names — a listing, not a
   deep read of each one.
-- One or two more files that plainly summarize the system, if they exist. Stop
-  there.
+- One or two more files that plainly summarize the system, if they exist,
+  such as an architecture doc or an ADR index. Stop there.
 
 The original prompt is evidence too — a greenfield repo with a detailed prompt
 is a normal case, and the prompt alone is enough to interview from. Evidence
@@ -65,7 +49,7 @@ shapes *which questions to ask and how to phrase them*; it never becomes
 answers. A README that states a goal is a candidate to confirm, not a fact to
 transcribe.
 
-### 3. Interview
+### 2. Interview
 
 Fixed dimensions, adaptive questions. The checklist below is the coverage
 guarantee; the phrasing of each question comes from the evidence, so a personal
@@ -101,7 +85,7 @@ Mechanics, all mandatory:
 - **Skip what doesn't apply**, and say so in one line rather than asking a
   question the repo makes meaningless.
 
-### 4. Synthesize
+### 3. Synthesize
 
 Present the vision as sections — one per dimension that produced content —
 scaled to their complexity, and get approval after each section before moving
@@ -110,18 +94,18 @@ amended. Composite positions are normal: when the interview surfaced several
 complementary roles, the synthesis unifies them rather than forcing a pick
 between parts of the same vision.
 
-### 5. Write `vision.md`
+### 4. Write `vision.md`
 
 Only after every section is approved. Plain markdown at `$ATLAS/vision.md`: a
 `# Vision` title, then one `##` section per approved dimension, prose bodies,
 no frontmatter. The approved section text is the file — synthesis happened in
-step 4, so writing is transcription, not another edit pass.
+step 3, so writing is transcription, not another edit pass.
 
-### 6. Report
+### 5. Report
 
 State the path and which dimensions were captured vs. skipped. If the atlas is
 git-tracked (the `.gitignore` carve-out from
-[the entry format](../atlas-init/references/entry-format.md) is in place — it
+[the entry format](entry-format.md) is in place — it
 must include the `!.agents/atlas/vision.md` line), name `/commit` as the next
 step. Untracked (the default) → nothing to commit. Close by noting that
 `/atlas-recall` now leads every digest with this vision, and that entries
@@ -142,7 +126,7 @@ overwrite wholesale.
    it said, what it would say — and get approval per section.
 5. Rewrite the file with approved changes; untouched sections carry over
    byte-for-byte.
-6. Recommend `/atlas-cleanup` afterwards — a vision change can strand `tension:`
+6. Recommend `/atlas-init cleanup` afterwards — a vision change can strand `tension:`
    lines on entries that referenced what it used to say.
 
 ## Forbidden patterns
@@ -159,10 +143,10 @@ overwrite wholesale.
 - Frontmatter, a `kind`, a slug, or any entry-format field on `vision.md` — it
   is not an entry.
 - Seeding or editing `context/`, `vocabulary/`, or `tools/` from here — this
-  skill writes exactly one file.
+  path writes exactly one file.
 - Rejecting or watering down an atlas entry because it diverges from the
   vision. Divergence is `tension:` material on the entry, never a veto — that
-  check lives in the writing skills, not here, but this skill must never
+  check lives in the entry references, not here, but nothing here may
   instruct otherwise.
 - Transcribing a README's or prompt's stated goal as a locked answer without
   confirming it.
