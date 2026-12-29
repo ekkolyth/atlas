@@ -73,16 +73,19 @@ Invoke `pr-review` on the staging branch against the base. Give it the conflict 
 
 ## 6. Repair
 
-Work through the step-4 failures and the review's confirmed findings, most severe first:
+Work through the step-4 failures and the review's findings, Minor and Nit included, most severe first. Leave out only the findings the review refuted:
 
 - **Cause already stated** — a review fix prompt, or a failure whose mechanism step 4 named → `repair`.
 - **Symptom only** → `diagnose` first, then `repair` with its plan.
 - **Needs a decision** — a finding the review marked as a design or naming choice, or a fix that would change what a child PR set out to do → ask the user, one question at a time. Carry on with the repairs that do not depend on the answer.
 - **Unresolved evidence** — a Critical or Important finding marked `NEEDS_EVIDENCE` → settle it as `pr-review` step 6 says, and ask the user about any that remain before step 7.
+- **Minor or Nit** — the review did not verify these, so read the code each one names first. The claim holds and the fix stays inside what the child PRs set out to do → `repair`. The fix goes beyond that → ask the user, as for any finding that needs a decision. The claim does not hold → record the code that contradicts it for step 9.
+
+Only the user's decision leaves a finding that holds unfixed. A skill's "Done when" bar, this step's included, is not one.
 
 Each repair is its own commit on the staging branch through `/commit`. Rerun the surfaces a repair touches, then every surface once at the end.
 
-**Done when** every surface from step 4 passes or is recorded as not run, and every confirmed Critical and Important finding is fixed, or left open by the user's decision and recorded internally with that decision, and no Critical or Important finding is still `NEEDS_EVIDENCE` without the user's decision.
+**Done when** every surface from step 4 passes or is recorded as not run, every confirmed Critical and Important finding and every Minor and Nit finding whose claim holds is fixed, or left open by the user's decision and recorded internally with that decision, every other Minor and Nit finding is recorded with the code that contradicts it, and no Critical or Important finding is still `NEEDS_EVIDENCE` without the user's decision.
 
 ## 7. Bring the staging branch up to date, then push
 
@@ -148,7 +151,7 @@ EOF
 
 ## 9. Report
 
-Give the release PR's URL and title. If step 8 included `## Before merging`, repeat only its action and consequence bullets. Then name, one line each, every check that did not run, with the reason, and every commit merged after step 5's review. With none of these, stop after the title.
+Give the release PR's URL and title. If step 8 included `## Before merging`, repeat only its action and consequence bullets. Then name, one line each, every check that did not run, with the reason, every commit merged after step 5's review, and every Minor or Nit finding step 6 found incorrect, with the code that contradicts it. With none of these, stop after the title.
 
 ## Red flags
 
