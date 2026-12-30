@@ -63,24 +63,23 @@ Read past the reviewer's suggested patch to its claim. The claim is what you jud
 
 ## 3. Judge each finding against the plan
 
-The **plan** is what the user agreed for this branch: the decisions in this conversation, the spec or plan the branch was built from, and the atlas `context/` decisions it touches. A skill's "Done when" bar is the least that skill must finish, not a decision the user made, so it is never part of the plan: `pr-merge` requiring its Critical and Important findings to be fixed does not put a Minor one out of scope.
+The **plan** is what the user agreed for this branch: the decisions in this conversation, the spec or plan the branch was built from, and the atlas `context/` decisions it touches. A skill's "Done when" bar is the least that skill must finish, not a decision the user made, so it is never part of the plan: a skill that requires only Critical and Important findings to be fixed does not put a Minor one out of scope.
 
 Judge every finding on its claim, Minor and Nit included; severity never settles a verdict. Read the code each finding names before judging it (`research-before-proposing.md`) — a reviewer's description of the code is a claim to check, not a fact.
 
 Give each finding one verdict:
 
 - **Fix** — the claim holds and fixing it stays inside the plan.
-- **Against the plan** — the claim holds, but the fix would contradict a decision the user made about this branch's shape, scope, names, or behaviour. Do not fix it.
+- **Against the plan** — the claim holds, but the fix would contradict a decision in the plan. Do not fix it.
 - **Incorrect** — the claim does not hold for the code as it is. Do not fix it.
-
-A fix that needs a design or naming decision the plan doesn't make is not a **fix** verdict. Stop and ask, with options, per `general-behavior.md`.
+- **Ask** — the claim holds, but the fix needs a design or naming decision the plan doesn't make, or goes beyond the plan with no decision against it. Stop and ask, with options, per `general-behavior.md`. The answer joins the plan and turns the verdict into **fix** or **against the plan**.
 
 For each **fix** verdict, write down two things before editing:
 
 1. **The mechanism** — which value, at which boundary, goes wrong in which way, as [`repair` requires of a root cause](../repair/references/standalone.md#what-repair-needs). The finding names one trigger; the mechanism is what every trigger shares.
 2. **The other paths that reach it** — search the callers, sibling handlers, and entry points, including code this branch did not change, and list each one that reaches the same mechanism.
 
-**Done when** every finding has a verdict, every **fix** verdict has its mechanism and its list of other paths (or a statement that the search found none), every **against the plan** verdict names the decision and where the user made or approved it, and every **incorrect** verdict names the code that contradicts the claim.
+**Done when** every finding has a verdict, no verdict is still **ask**, every **fix** verdict has its mechanism and its list of other paths (or a statement that the search found none), every **against the plan** verdict names the plan decision and where the user made or approved it, and every **incorrect** verdict names the code that contradicts the claim.
 
 ## 4. Fix and commit
 
