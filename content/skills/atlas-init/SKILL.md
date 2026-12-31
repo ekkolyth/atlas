@@ -1,6 +1,6 @@
 ---
 name: atlas-init
-description: "[atlas] use when creating an atlas or checking its drift, revising the vision, recording a decision, pitfall, constraint, or term, or finding a tool"
+description: "[atlas] use when creating an atlas, checking its drift, or recording or finding a vision, decision, pitfall, constraint, term, or tool"
 argument-hint: "[interview | vision | context | vocabulary | tools | cleanup] [topic]"
 ---
 
