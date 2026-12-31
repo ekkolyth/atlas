@@ -18,10 +18,10 @@ One pass per invocation. A push often triggers a fresh review; the comments it l
 
 ```sh
 git rev-parse --abbrev-ref HEAD
-gh pr view --json number,url,headRefName,baseRefName
+gh pr list --head <branch> --state open --json number,url,headRefName,baseRefName
 ```
 
-No PR for this branch → say so and stop. Uncommitted work of yours on the branch → `/commit` it first, so the fixes start from a clean tree. Where `/git-guardrails` has installed `block-dangerous-git.sh` under `.claude/hooks/` or `~/.claude/hooks/`, the push in step 5 is the user's: run steps 2–4, print the `git push` line for them, and leave the threads unresolved until they have pushed.
+No open PR for this branch → say so and stop. Don't use `gh pr view`, because it also returns a merged PR from the same branch. Uncommitted work of yours on the branch → `/commit` it first, so the fixes start from a clean tree. Where `/git-guardrails` has installed `block-dangerous-git.sh` under `.claude/hooks/` or `~/.claude/hooks/`, the push in step 5 is the user's: run steps 2–4, print the `git push` line for them, and leave the threads unresolved until they have pushed.
 
 **Done when** the PR number, its URL, and its head branch are known and the head branch is the one you are on.
 
