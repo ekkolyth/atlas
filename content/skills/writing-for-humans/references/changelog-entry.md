@@ -1,4 +1,6 @@
-# Write for the person upgrading
+# Changelog entry
+
+A changelog entry tells someone upgrading one package what one change means for them. In a repo that uses changesets, the entry is the body of a changeset file.
 
 What would you tell a teammate who uses this package? Start there. These examples show tone, not facts to copy.
 
@@ -32,4 +34,10 @@ Put the affected reader and the fix first. Mention what stays the same when it s
 | `Nested` | `ReportGroup` |
 | `MediaGrid` | `ReportMediaGrid` |
 
-For a longer release, put breaking changes first and group the rest under short labels for the features people use. Skip empty sections, implementation details and closing summaries.
+## Length
+
+Aim for one sentence per fix or feature and under 100 words per package. Spend extra words only on required upgrade steps. Replace export lists with one useful example. For long rename lists, show the pattern and exceptions, pointing to a verified migration guide for the full mapping. Skip details about other platforms.
+
+Read each sentence aloud in your head. Cut anything that doesn't help someone understand the change or act on it. Skip implementation details and closing summaries.
+
+When one entry has to cover several changes, put breaking changes first and give each change its own short paragraph. The overview of a whole release belongs in [the release notes](release-notes.md), not in an entry.

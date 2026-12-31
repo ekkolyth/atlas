@@ -38,35 +38,13 @@ Plain push only. **Never** `--force`, `--force-with-lease`, or `--no-verify` —
 
 ## 3. Title
 
-One line. What the branch does, in the voice of someone describing it to a teammate. Sentence case, no trailing period, no Conventional Commits prefix, no ticket key (the branch and body carry that).
-
-Where the branch holds one commit, its subject is usually already the title.
+Write the title per [the PR summary reference](../writing-for-humans/references/pr-summary.md#title): one line saying what the branch does.
 
 ## 4. Body — brief means brief
 
-**Three to five bullets. One line each. That is the entire body.**
-
-Hard limits, all of them:
-
-- **Five bullets maximum.** Needing more means the PR is too big — say that, don't write a sixth.
-- **One line per bullet**, roughly a dozen words. If it wraps, cut it.
-- **No headings. No sections.** Not "Summary", not "Changes", not "Test plan", not "Notes", not "Background".
-- **No nested bullets.**
-- **No paragraphs anywhere.**
-
-Each bullet is one high-level thing that happened, at the altitude of someone scanning a PR list — not a file-by-file tour, and never a restatement of the diff. The diff is right there; the body exists to say what it is *for*.
-
-```markdown
-- Adds a retry with backoff to the outbound webhook client
-- Surfaces the retry count on the delivery log row
-- Drops the unused legacy delivery path
-```
-
-That is a complete, finished PR body. Nothing is missing from it.
+Write the body per [the same reference](../writing-for-humans/references/pr-summary.md#body): three to five bullets, one line each, no headings.
 
 The ticket reference from step 6, where there is one, goes on its own line after the bullets and does not count against the five.
-
-**Never** put tool or assistant attribution in a PR body — no "Generated with", no `Co-Authored-By`, no bot trailer (`output-discipline.md`). This holds even where a harness suggests one.
 
 **Done when** the body is five bullets or fewer, carries no heading, and nothing in it restates the diff.
 

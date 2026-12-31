@@ -43,7 +43,7 @@ Sizing comes from the work's own structure, not from ambition in either directio
 
 Never inflate one requested ticket into a roadmap, and never cram a multi-vertical design into one ticket. Downstream work that merely *consumes* a vertical but isn't part of the design is named in the parent's description as out of scope — it does not get a ticket.
 
-**Title:** the problem or the outcome, in words someone who has never opened the code understands. "Saved searches can hang when the database is slow", not "Send every search query through the shared client".
+**Title:** write it per [the ticket reference](../writing-for-humans/references/ticket.md#title).
 
 Present the proposed split — titles, one-line scopes, dependency edges — and get the user's confirmation. This is the one gate before publishing, so say in the same message that confirming the split also files the tickets in the tracker. When the user has named what to file, such as "ticket finding 3" or "ticket 1-8", and the result has no parent and no dependency edge, that request is the confirmation. Naming items doesn't confirm a parent or a dependency edge, so present the split when there is either.
 
@@ -51,31 +51,15 @@ Present the proposed split — titles, one-line scopes, dependency edges — and
 
 ## 3. Choose the altitude
 
-Write each ticket at the **altitude** of a mid-sized implementation slice:
-
-- Name logical pieces, component categories, package boundaries, and important examples.
-- Include folder or package names when they clarify ownership, and component names when the user gave them or they define the architecture.
-- Do not descend into props, callbacks, algorithms, file-by-file edits, or implementation order.
-- Do not float above the work with generic objectives ("build a native experience") when the design names concrete layers.
+Write each ticket at the altitude [the ticket reference](../writing-for-humans/references/ticket.md#altitude) sets: a mid-sized implementation slice.
 
 **Done when** an engineer can understand each slice and its boundaries without receiving an implementation plan.
 
 ## 4. Write the bodies
 
-Each body follows the **Ticket** contract in [the artifact contract](../research/references/artifacts.md). An agent picks it up cold — no access to this conversation — so it has to stand on its own. Write it per `writing.md`, in a peer's voice, not a formal report: short, direct, only what changes what the assignee does.
+Each body follows the **Ticket** contract in [the artifact contract](../research/references/artifacts.md). Write the opening and the sections below it per [the ticket reference](../writing-for-humans/references/ticket.md), citing the evidence from the code read in step 1.
 
 **Title:** follows the rule in step 2.
-
-**Opening:** two to four plain sentences under a `## Problem` heading, before anything else. Say what goes wrong today, who it affects, and what should be true instead. File paths, symbol names, line numbers, and counts go below the opening. For a cleanup with no visible symptom, say that nothing is broken for users and name what it costs the people changing the code. For something new, say what people can't do today and who needs it. A parent ticket opens the same way, with its overview below. State an effect you inferred from the code as inferred.
-
-Below the opening, the sections that apply:
-
-- Evidence for the current state, cited from the code read in step 1. Include the paths, counts, and types the assignee needs to find the work, and leave out the rest. Show the offending lines where that's faster than describing them.
-- For a bug, how to reproduce it, or where it was seen when nobody has reproduced it.
-- What a build or fix has to make true, as observable outcomes.
-- Verification, and any repo rule that binds the work, stated inline so the reader needn't already know which rules exist.
-- Dependencies on and from the other tickets in the set.
-- A slot the design left undecided is marked undecided, never filled with invented content.
 
 **Done when** the user could read only the title and opening of each ticket and say what is wrong and why it matters, and each body stands on its own in a peer's voice, carries the sections that apply with nothing padded to fill space, and holds no placeholder except slots the design left open.
 
