@@ -24,10 +24,12 @@ survives in the repository long after the session that produced it.
   line by carrying what the code cannot — a why, a constraint, a bound. Narrating
   what the next line plainly does is the most common residue of all.
 - **Working artifacts are not project documentation.** Specs and plans belong in
-  the atlas `.atlas/docs/`, and are committed when the atlas is tracked. Scratch
-  notes belong in the run folder under `.agents/logs/` (see the `atlas-log`
-  skill). Neither goes in `docs/` or anywhere else the repository publishes. They are the by-product of doing the work, not a
-  deliverable, and shipping them makes a reader hunt for which documents are real.
+  the atlas `.atlas/docs/`, and are committed when the atlas is tracked. In a repo
+  with no atlas, put them where it already keeps them, or ask. Scratch notes
+  belong in the run folder under `.agents/logs/` (see the `atlas-log` skill).
+  Never start a new place for either in `docs/` or anywhere else the repository
+  publishes. They are the by-product of doing the work, not a deliverable, and
+  shipping them makes a reader hunt for which documents are real.
 - **The agent config directory is gitignored.** Never `git add` anything under it.
   Local rules stay local unless the repo has deliberately opted a path into
   tracking. The atlas lives outside it, in `.atlas/`, and is tracked by default.

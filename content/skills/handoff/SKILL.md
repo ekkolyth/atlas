@@ -56,7 +56,7 @@ Do not duplicate content already in PRDs, plans, ADRs, issues, commits, or diffs
 
 ## Suggested-skills allowlist
 
-Only skills this package installed may appear in the "Suggested skills" section: the ones in your own skill list whose description starts with `[atlas]`. Nothing else. In particular: NO skill from an externally-installed plugin — anything in `<namespace>:<name>` form — NO unscoped external skill name, NO invented name.
+Only skills this package installed may appear in the "Suggested skills" section: the installed skills whose description starts with `[atlas]`. That includes the ones only the user can start, such as `/implement`, `/relay`, and `/pr`. Your own skill list leaves those out, so read their descriptions from the skills folder. Nothing else. In particular: NO skill from an externally-installed plugin — anything in `<namespace>:<name>` form — NO unscoped external skill name, NO invented name.
 
 Reference each as a bare name (`repair`, `commit`, `review`) or with a leading slash (`/repair`, `/commit`). Do NOT prefix with a namespace of any kind.
 

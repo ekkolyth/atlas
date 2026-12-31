@@ -92,8 +92,8 @@ For new tickets, read the existing labels first and apply the ones that fit — 
 
 Leave `status` unset on new tickets so they land in the project's default status. Tickets carry no AI mention and no attribution trailer. Print the key of every ticket created or rewritten.
 
-If the tracker's tools are unavailable — not connected or not authenticated in this environment — hand the finished bodies back in chat, say exactly what was missing, and stop. Half-published sets are worse than unpublished ones: never create a parent without all of its sub-tickets and relations.
+If the tracker's tools are unavailable — not connected or not authenticated in this environment — hand the finished bodies back in chat, say exactly what was missing, and stop. Check this before creating the first ticket: an unpublished set is better than a parent with sub-tickets missing.
 
-If the tracker fails partway through a set, check whether the failed call went through before retrying it once, so the retry never files a duplicate. If it still fails, stop, print the keys already created, and hand back the bodies and relations that are missing, with the blocker named.
+If the tracker fails partway through a set, check whether the failed call went through before retrying it once, so the retry never files a duplicate. If it still fails, stop. Leave the tickets already created in place and never delete one. Print their keys, name the parent as incomplete, and hand back the bodies and relations that are missing, with the blocker named.
 
 **Done when** every ticket in the set is accounted for once: its key has been printed, or its body has been handed back with the blocker named. Any missing relation is named too.

@@ -43,7 +43,7 @@ For each candidate, render a card with files, problem, solution, wins (in locali
 
 Do NOT propose interfaces yet. After the file is written, ask the user: "Which of these would you like to explore?"
 
-**If the user asks to ticket candidates**, run the `/ticket` skill for them, whether or not they also pick one to explore. The architecture vocabulary stays in the report: a ticket says what the friction causes, in plain words. The candidate's proposed solution hasn't been investigated yet, so the ticket marks it undecided. If step 3 later resolves a filed candidate, record what was settled as a comment on its ticket.
+**If the user asks to ticket candidates**, run the `/ticket` skill for them, whether or not they also pick one to explore. The architecture vocabulary stays in the report: a ticket says what the friction causes, in plain words. The candidate's proposed solution hasn't been investigated yet, so the ticket marks it undecided.
 
 **Done when** the report is written, the user has the full canvas URL, and they have picked one candidate or had their chosen candidates filed. Continue to step 3 only for a picked candidate.
 
@@ -56,9 +56,10 @@ Side effects happen inline as threads resolve — run `/atlas-init vocabulary` t
 - **Naming a deepened module after a concept not in `.atlas/vocabulary/`?** Add the term via `/atlas-init vocabulary`.
 - **Sharpening a fuzzy term while resolving a thread?** Update the term via `/atlas-init vocabulary` right there.
 - **User rejects the candidate with a load-bearing reason?** Offer to record a decision under the relevant term, framed as: _"Want me to record this as a decision under [[Term]] so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing — skip ephemeral reasons ("not worth it right now") and self-evident ones.
+- **The candidate already has a ticket from step 2?** Record what was settled as a comment on that ticket, since its text still says the solution is undecided.
 - **Want to explore alternative interfaces for the deepened module?** Run the `/codebase-design` skill and use its design-it-twice parallel sub-agent pattern.
 
-**Done when** every thread on the picked candidate is `resolved` or `open` with its outstanding question named, per the router's completion criterion.
+**Done when** every thread on the picked candidate is `resolved` or `open` with its outstanding question named, per the router's completion criterion, and a candidate filed in step 2 has a comment on its ticket saying what was settled.
 
 ### 4. Hand off
 
