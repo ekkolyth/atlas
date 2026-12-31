@@ -49,7 +49,7 @@ stock-phrase,phrase,made simple,Delete the line and start on the fact after it.
 stock-phrase,phrase,it's not just,Delete the line and start on the fact after it.
 leftover,phrase,i hope this helps,Remove it and reread the whole page.
 leftover,phrase,lorem ipsum,Remove it and reread the whole page.
-leftover,phrase,company name,Remove it and reread the whole page.
+leftover,text,[Company Name],Remove it and reread the whole page.
 leftover,text,Certainly!,Remove it and reread the whole page.
 leftover,text,{{,Remove it and reread the whole page.
 leftover,text,**,Remove it and reread the whole page.

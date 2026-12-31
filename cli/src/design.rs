@@ -1,36 +1,44 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::io::{ErrorKind, Write};
+use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 
 use clap::{Args, Subcommand};
 
+use crate::config::{self, AtlasConfig};
 use crate::global::destinations;
 use crate::home::{home_dir, tilde};
-use crate::swap::ALL;
+use crate::swap::{Agent, ALL};
 use crate::theme;
 
 const REFERENCES: &str = "design/references";
 const CATALOG: &str = "catalog";
 const TELLS: &str = "copy-tells.csv";
+const ROW_NUMBER: &str = "No";
 // markup whose text a visitor never reads as copy
 const UNREAD_ELEMENTS: [&str; 5] = ["script", "style", "svg", "code", "pre"];
-const ENTITIES: [(&str, &str); 16] = [
-    ("&nbsp;", " "),
-    ("&mdash;", "—"),
-    ("&#8212;", "—"),
-    ("&#x2014;", "—"),
-    ("&ndash;", "–"),
-    ("&rarr;", "→"),
-    ("&hellip;", "…"),
-    ("&rsquo;", "'"),
-    ("&lsquo;", "'"),
-    ("&#39;", "'"),
-    ("&apos;", "'"),
-    ("&rdquo;", "\""),
-    ("&ldquo;", "\""),
-    ("&quot;", "\""),
-    ("&lt;", "<"),
-    ("&gt;", ">"),
+// a phrase runs through these; any other tag ends it
+const INLINE_ELEMENTS: [&str; 26] = [
+    "a", "abbr", "b", "bdi", "bdo", "br", "cite", "code", "data", "del", "dfn", "em", "i", "ins",
+    "kbd", "mark", "q", "s", "small", "span", "strong", "sub", "sup", "svg", "time", "u",
+];
+const BLOCK_BREAK: char = '\u{1e}';
+const ENTITIES: [(&str, char); 14] = [
+    ("nbsp", ' '),
+    ("mdash", '—'),
+    ("ndash", '–'),
+    ("rarr", '→'),
+    ("hellip", '…'),
+    ("rsquo", '\''),
+    ("lsquo", '\''),
+    ("apos", '\''),
+    ("rdquo", '"'),
+    ("ldquo", '"'),
+    ("quot", '"'),
+    ("lt", '<'),
+    ("gt", '>'),
+    ("amp", '&'),
 ];
 
 #[derive(Args)]
@@ -54,8 +62,8 @@ struct SearchArgs {
     /// Search one table only
     #[arg(long)]
     table: Option<String>,
-    #[arg(long, default_value_t = 5)]
-    limit: usize,
+    #[arg(long, default_value = "5")]
+    limit: NonZeroUsize,
     /// Read the tables from this folder instead of the installed design skill
     #[arg(long)]
     catalog: Option<PathBuf>,
@@ -76,19 +84,30 @@ pub fn run(args: &DesignArgs) -> Result<(), String> {
     }
 }
 
-fn installed_references() -> Result<PathBuf, String> {
+fn installed_reference(name: &str) -> Result<PathBuf, String> {
     let home = home_dir()?;
+    // a harness dropped from the install keeps its old skills on disk, so the
+    // recorded ones go first
+    let recorded = config::load::<AtlasConfig>(&home)
+        .ok()
+        .flatten()
+        .map(|config| config.harnesses)
+        .unwrap_or_default();
+    let agents = recorded
+        .iter()
+        .filter_map(|harness| Agent::from_name(harness))
+        .chain(ALL);
     let mut tried = BTreeSet::new();
-    for agent in ALL {
+    for agent in agents {
         for destination in destinations(agent) {
             if destination.payload != "skills" {
                 continue;
             }
-            let dir = home.join(destination.path).join(REFERENCES);
-            if dir.is_dir() {
-                return Ok(dir);
+            let path = home.join(destination.path).join(REFERENCES).join(name);
+            if path.exists() {
+                return Ok(path);
             }
-            tried.insert(tilde(&dir, &home));
+            tried.insert(tilde(&path, &home));
         }
     }
     Err(format!(
@@ -180,19 +199,25 @@ fn read_catalog(dir: &Path) -> Result<Vec<Table>, String> {
 struct Word {
     text: String,
     line: usize,
+    block: usize,
 }
 
 fn words(text: &str) -> Vec<Word> {
     let mut found = Vec::new();
+    let mut block = 0;
     for (index, line) in text.lines().enumerate() {
         let line = line.replace('’', "'");
-        for piece in line.split(|c: char| !c.is_alphanumeric() && c != '\'') {
-            let piece = piece.trim_matches('\'');
-            if !piece.is_empty() {
-                found.push(Word {
-                    text: piece.to_lowercase(),
-                    line: index + 1,
-                });
+        for (part, run) in line.split(BLOCK_BREAK).enumerate() {
+            block += usize::from(part > 0);
+            for piece in run.split(|c: char| !c.is_alphanumeric() && c != '\'') {
+                let piece = piece.trim_matches('\'');
+                if !piece.is_empty() {
+                    found.push(Word {
+                        text: piece.to_lowercase(),
+                        line: index + 1,
+                        block,
+                    });
+                }
             }
         }
     }
@@ -214,7 +239,14 @@ fn rank<'a>(tables: &'a [Table], query: &str, limit: usize) -> Vec<Hit<'a>> {
         for row in &table.rows {
             let mut counts: BTreeMap<String, usize> = BTreeMap::new();
             let mut length = 0usize;
-            for word in words(&row.join(" ")) {
+            let shown: Vec<&str> = table
+                .header
+                .iter()
+                .zip(row)
+                .filter(|(name, _)| name.as_str() != ROW_NUMBER)
+                .map(|(_, value)| value.as_str())
+                .collect();
+            for word in words(&shown.join(" ")) {
                 length += 1;
                 if terms.contains(&word.text) {
                     *counts.entry(word.text).or_default() += 1;
@@ -247,10 +279,20 @@ fn rank<'a>(tables: &'a [Table], query: &str, limit: usize) -> Vec<Hit<'a>> {
     hits
 }
 
+// `atlas design search ... | head` closes the pipe early, which is not a failure
+fn print_out(text: &str) -> Result<(), String> {
+    match std::io::stdout().lock().write_all(text.as_bytes()) {
+        Err(error) if error.kind() != ErrorKind::BrokenPipe => {
+            Err(format!("write to stdout: {error}"))
+        }
+        _ => Ok(()),
+    }
+}
+
 fn search(args: &SearchArgs) -> Result<(), String> {
     let dir = match &args.catalog {
         Some(dir) => dir.clone(),
-        None => installed_references()?.join(CATALOG),
+        None => installed_reference(CATALOG)?,
     };
     let mut tables = read_catalog(&dir)?;
     if let Some(wanted) = &args.table {
@@ -263,31 +305,51 @@ fn search(args: &SearchArgs) -> Result<(), String> {
             ));
         }
     }
-    let hits = rank(&tables, &args.words.join(" "), args.limit);
+    let hits = rank(&tables, &args.words.join(" "), args.limit.get());
     if hits.is_empty() {
-        println!("no rows match {}", args.words.join(" "));
-        return Ok(());
+        return print_out(&format!("no rows match {}\n", args.words.join(" ")));
     }
+    let mut out = String::new();
     for hit in hits {
         let mut columns = hit
             .table
             .header
             .iter()
             .zip(hit.row)
-            .filter(|(name, value)| name.as_str() != "No" && !value.is_empty());
+            .filter(|(name, value)| name.as_str() != ROW_NUMBER && !value.is_empty());
         if let Some((_, title)) = columns.next() {
-            println!(
-                "{} {}",
+            out.push_str(&format!(
+                "{} {}\n",
                 theme::accent().apply_to(&hit.table.name),
-                console::Style::new().bold().apply_to(title)
-            );
+                theme::strong().apply_to(title)
+            ));
         }
         for (name, value) in columns {
-            println!("  {} {value}", theme::muted().apply_to(format!("{name}:")));
+            let name = theme::muted().apply_to(format!("{name}:"));
+            out.push_str(&format!("  {name} {value}\n"));
         }
-        println!();
+        out.push('\n');
     }
-    Ok(())
+    print_out(&out)
+}
+
+// the length of a tag up to its closing `>`, which a quoted attribute may also hold
+fn tag_length(tag: &str) -> Option<usize> {
+    let mut quote = None;
+    let mut before = ' ';
+    for (index, c) in tag.char_indices() {
+        match quote {
+            Some(open) if c == open => quote = None,
+            Some(_) => {}
+            None if c == '>' => return Some(index + 1),
+            None if before == '=' && (c == '"' || c == '\'') => quote = Some(c),
+            None => {}
+        }
+        if !c.is_whitespace() {
+            before = c;
+        }
+    }
+    None
 }
 
 fn strip_html(source: &str) -> String {
@@ -296,33 +358,74 @@ fn strip_html(source: &str) -> String {
     let mut at = 0;
     while let Some(offset) = source[at..].find('<') {
         let start = at + offset;
-        text.push_str(&source[at..start]);
+        text.push_str(&decode_entities(&source[at..start]));
         let rest = &lowered[start..];
-        let length = if rest.starts_with("<!--") {
+        if !rest[1..].starts_with(|c: char| c.is_ascii_alphabetic() || "/!?".contains(c)) {
+            text.push('<');
+            at = start + 1;
+            continue;
+        }
+        let name: String = rest[1..]
+            .trim_start_matches('/')
+            .chars()
+            .take_while(char::is_ascii_alphanumeric)
+            .collect();
+        let comment = rest.starts_with("<!--");
+        let length = if comment {
             rest.find("-->").map(|end| end + 3)
         } else {
-            let name: String = rest[1..]
-                .chars()
-                .take_while(char::is_ascii_alphanumeric)
-                .collect();
-            let close = if UNREAD_ELEMENTS.contains(&name.as_str()) {
-                rest.find(&format!("</{name}")).unwrap_or(rest.len())
-            } else {
-                0
-            };
-            rest[close..].find('>').map(|end| close + end + 1)
+            tag_length(rest).and_then(|open| {
+                let closed = name == "svg" && rest[..open].ends_with("/>");
+                if closed || rest.starts_with("</") || !UNREAD_ELEMENTS.contains(&name.as_str()) {
+                    return Some(open);
+                }
+                let close = open + rest[open..].find(&format!("</{name}"))?;
+                Some(close + rest[close..].find('>')? + 1)
+            })
         };
         let end = start + length.unwrap_or(rest.len());
         // keep the line breaks so reported line numbers match the file
         text.extend(source[start..end].chars().filter(|c| *c == '\n'));
-        text.push(' ');
+        text.push(if comment || INLINE_ELEMENTS.contains(&name.as_str()) {
+            ' '
+        } else {
+            BLOCK_BREAK
+        });
         at = end;
     }
-    text.push_str(&source[at..]);
-    for (entity, character) in ENTITIES {
-        text = text.replace(entity, character);
+    text.push_str(&decode_entities(&source[at..]));
+    text
+}
+
+fn decode_entities(source: &str) -> String {
+    let mut text = String::with_capacity(source.len());
+    let mut rest = source;
+    while let Some(start) = rest.find('&') {
+        text.push_str(&rest[..start]);
+        rest = &rest[start..];
+        let decoded = rest
+            .find(';')
+            .and_then(|end| Some((entity(&rest[1..end])?, end + 1)));
+        let (character, length) = decoded.unwrap_or(('&', 1));
+        text.push(character);
+        rest = &rest[length..];
     }
-    text.replace("&amp;", "&")
+    text.push_str(rest);
+    text
+}
+
+fn entity(name: &str) -> Option<char> {
+    if let Some(number) = name.strip_prefix('#') {
+        let code = match number.strip_prefix(['x', 'X']) {
+            Some(hex) => u32::from_str_radix(hex, 16),
+            None => number.parse(),
+        };
+        return code.ok().and_then(char::from_u32);
+    }
+    ENTITIES
+        .iter()
+        .find(|(known, _)| *known == name)
+        .map(|(_, character)| *character)
 }
 
 enum Pattern {
@@ -387,6 +490,7 @@ fn lines_with(pattern: &Pattern, text: &str, words: &[Word]) -> Vec<usize> {
         Pattern::Phrase(phrase) if phrase.is_empty() => Vec::new(),
         Pattern::Phrase(phrase) => words
             .windows(phrase.len())
+            .filter(|window| window[0].block == window[window.len() - 1].block)
             .filter(|window| {
                 window
                     .iter()
@@ -410,15 +514,14 @@ fn lines_with(pattern: &Pattern, text: &str, words: &[Word]) -> Vec<usize> {
 fn copy_check(args: &CopyCheckArgs) -> Result<(), String> {
     let path = match &args.tells {
         Some(path) => path.clone(),
-        None => installed_references()?.join(TELLS),
+        None => installed_reference(TELLS)?,
     };
     let tells = read_tells(&path)?;
     let source = fs::read_to_string(&args.file)
         .map_err(|error| format!("read {}: {error}", args.file.display()))?;
-    let markup = args
-        .file
-        .extension()
-        .is_some_and(|extension| extension == "html" || extension == "htm");
+    let markup = args.file.extension().is_some_and(|extension| {
+        extension.eq_ignore_ascii_case("html") || extension.eq_ignore_ascii_case("htm")
+    });
     let text = if markup { strip_html(&source) } else { source };
     let words = words(&text);
 
@@ -435,8 +538,8 @@ fn copy_check(args: &CopyCheckArgs) -> Result<(), String> {
         }
     }
     let hits: usize = found.iter().map(|(_, lines)| lines.len()).sum();
-    println!(
-        "{} hits across {} patterns in {} words",
+    let mut out = format!(
+        "{} hits across {} patterns in {} words\n",
         hits,
         found.len(),
         words.len()
@@ -446,15 +549,15 @@ fn copy_check(args: &CopyCheckArgs) -> Result<(), String> {
         lines.sort_unstable();
         lines.dedup();
         let lines: Vec<String> = lines.iter().map(usize::to_string).collect();
-        println!(
-            "{:>4}  {}  {}",
+        out.push_str(&format!(
+            "{:>4}  {}  {}\n",
             count,
             theme::accent().apply_to(&tell.id),
             theme::muted().apply_to(format!("line {}", lines.join(", ")))
-        );
-        println!("      {}", tell.fix);
+        ));
+        out.push_str(&format!("      {}\n", tell.fix));
     }
-    Ok(())
+    print_out(&out)
 }
 
 #[cfg(test)]
@@ -503,12 +606,12 @@ mod tests {
         #[test]
         fn puts_the_row_holding_the_rarer_word_first() {
             let tables = [table(&[
-                "calm dashboard for banking",
-                "calm editorial magazine",
+                "calm dashboard",
                 "calm storefront",
+                "editorial magazine",
             ])];
             let hits = rank(&tables, "calm magazine", 5);
-            assert_eq!(hits[0].row[0], "calm editorial magazine");
+            assert_eq!(hits[0].row[0], "editorial magazine");
             assert_eq!(hits.len(), 3);
         }
 
@@ -521,6 +624,16 @@ mod tests {
         }
 
         #[test]
+        fn ignores_the_row_number() {
+            let numbered = Table {
+                name: "styles".into(),
+                header: vec!["No".into(), "Name".into()],
+                rows: vec![vec!["24".into(), "Swiss".into()]],
+            };
+            assert!(rank(&[numbered], "24", 5).is_empty());
+        }
+
+        #[test]
         fn stops_at_the_limit() {
             let tables = [table(&["shop one", "shop two", "shop three"])];
             assert_eq!(rank(&tables, "shop", 2).len(), 2);
@@ -530,14 +643,39 @@ mod tests {
     mod strip_html {
         use super::*;
 
+        fn read(text: &str) -> Vec<String> {
+            text.split(|c: char| !c.is_alphanumeric())
+                .filter(|word| !word.is_empty())
+                .map(str::to_string)
+                .collect()
+        }
+
         #[test]
         fn drops_tags_comments_and_unread_elements() {
             let text = strip_html(
-                "<h1 class=\"a\">Bread</h1><!-- seamless --><SCRIPT>var seamless</SCRIPT><code>x</code><p>daily</p>",
+                "<h1 class=\"a\">Bread</h1><!-- seamless --><SCRIPT>var seamless</SCRIPT><style>a{}</style><svg><title>hub</title></svg><code>x</code><pre>robust</pre><p>daily</p>",
             );
+            assert_eq!(read(&text), ["Bread", "daily"]);
+        }
+
+        #[test]
+        fn skips_a_closing_bracket_inside_an_attribute() {
+            let text = strip_html("<ul class=\"[&>li]:mt-2 !mb-0\" id='a>b'><li>Bread</li></ul>");
+            assert_eq!(read(&text), ["Bread"]);
+        }
+
+        #[test]
+        fn keeps_text_after_a_bare_bracket_or_a_self_closed_svg() {
+            let text = strip_html("<p>Under 5 < 10</p><svg class=\"logo\" /><h1>Bread</h1>");
+            assert_eq!(read(&text), ["Under", "5", "10", "Bread"]);
+        }
+
+        #[test]
+        fn decodes_numeric_entities_once() {
+            let text = strip_html("it&#x27;s it&#8217;s daily&#33; &amp;lt; &#xZZ; R&D");
             assert_eq!(
                 text.split_whitespace().collect::<Vec<_>>(),
-                ["Bread", "daily"]
+                ["it's", "it’s", "daily!", "&lt;", "&#xZZ;", "R&D"]
             );
         }
 
@@ -562,6 +700,15 @@ mod tests {
                 "bread".into(),
             ]);
             assert_eq!(lines_with(&phrase, text, &words(text)), vec![2]);
+        }
+
+        #[test]
+        fn stays_inside_one_block_but_crosses_inline_tags() {
+            let phrase = Pattern::Phrase(vec!["not".into(), "just".into()]);
+            let apart = strip_html("<h2>We deliver bread, not</h2><p>Just ask.</p>");
+            let together = strip_html("<p>It's not <em>just</em> bread.</p>");
+            assert!(lines_with(&phrase, &apart, &words(&apart)).is_empty());
+            assert_eq!(lines_with(&phrase, &together, &words(&together)), vec![1]);
         }
 
         #[test]

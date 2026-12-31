@@ -5,11 +5,11 @@ Lookup tables of visual styles, palettes, font pairings, landing page layouts, a
 ## How to use a row
 
 - A row is a suggestion to show the user, never the default. Without a request or a recorded pivot, the calm look, Inter, and the project's existing tokens stay.
-- The tables keyed by product type (`colors`, `products`, `ui-reasoning`) say what is common for that kind of product. Offer a row as one option beside the calm default; don't apply it because the product type matches.
+- The tables keyed by product type (`colors`, `products`, `ui-reasoning`) say what is common for that kind of product. Offer a row as one option beside the calm default; don't apply it because the product type matches. `products` and `ui-reasoning` cover the same product types and sometimes disagree; show both as options. Not every landing layout they name has a row in `landing`.
 - When a row recommends something [Generic looks](generic-looks.md) or a shipped `core/frontend/` rule rules out, such as a glow, glass, a neon accent, or gradient text, leave that part out and keep the rest.
 - The `colors` table holds one starting value per theme token role. Put the values in the theme, check them against the contrast ratios in [Accessibility](accessibility.md), and never write one at a call site.
 - In the `typography` table, `Overused` is `yes` for a pairing built on a font that appears on a very large share of generated pages. Prefer an unmarked pairing unless the user asks for that font.
-- Load a chosen font the way [Custom fonts](custom-fonts.md) says, not with the table's import line.
+- Load a chosen font the way [Custom fonts](custom-fonts.md) says. Inter has its own source, in [Font recommendations](font-recommendations.md).
 - What the user picks is a pivot. Record it as `SKILL.md` describes.
 
 ## Tables
