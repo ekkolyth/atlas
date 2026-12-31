@@ -47,9 +47,9 @@ Do NOT propose interfaces yet. After the file is written, ask the user: "Which o
 
 **Done when** the report is written, the user has the full canvas URL, and they have picked one candidate or had their chosen candidates filed. Continue to step 3 only for a picked candidate.
 
-### 3. Drive the picked opportunity through investigate
+### 3. Drive the picked opportunity through research
 
-The picked candidate's problem, solution, and wins are not yet decisions — they're open questions about constraints, dependencies, the shape of the deepened module, what sits behind the seam, and which tests survive. Turn each into a **thread** and run the `/investigate` skill's router over the set. See `investigate/SKILL.md` for the thread format and the router; this step restates neither.
+The picked candidate's problem, solution, and wins are not yet decisions — they're open questions about constraints, dependencies, the shape of the deepened module, what sits behind the seam, and which tests survive. Turn each into a **thread** and run the `/research` skill's router over the set. See `research/SKILL.md` for the thread format and the router; this step restates neither.
 
 Side effects happen inline as threads resolve — run `/atlas-init vocabulary` to keep the vocabulary current as you go:
 

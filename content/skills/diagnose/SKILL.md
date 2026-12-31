@@ -17,13 +17,13 @@ This skill changes no code. Not a line, not a config value, not a "one-character
 
 Temporary diagnostic instrumentation and scratch reproduction/probe harnesses are the exceptions, never production fixes. Remove instrumentation before delivery; retain reusable harnesses only in the existing run workspace, referenced by the plan, not as tracked code changes.
 
-The deliverable is a thread set plus the fix written as a **Plan** per [the artifact contract](../investigate/references/artifacts.md) — fix-shaped: the root cause is the spec it derives from, and each task names the files it touches. Then stop and wait. `/repair` executes that plan when the user says go. The router-resolved `verification.md` rule owns the shared standard for behavioral, mechanical, and unavailable-environment evidence.
+The deliverable is a thread set plus the fix written as a **Plan** per [the artifact contract](../research/references/artifacts.md) — fix-shaped: the root cause is the spec it derives from, and each task names the files it touches. Then stop and wait. `/repair` executes that plan when the user says go. The router-resolved `verification.md` rule owns the shared standard for behavioral, mechanical, and unavailable-environment evidence.
 
 ## Threads
 
-Findings are **threads**, in `investigate`'s unit and format: one question, its cited evidence, its resolution slot. Never invent a second presentation for them.
+Findings are **threads**, in `research`'s unit and format: one question, its cited evidence, its resolution slot. Never invent a second presentation for them.
 
-Reach for `investigate` directly whenever a thread turns out to be a question the code can answer rather than a defect to trace.
+Reach for `research` directly whenever a thread turns out to be a question the code can answer rather than a defect to trace.
 
 **Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
@@ -43,7 +43,7 @@ Absent atlas: skip.
 4. **Instrument every boundary** where the system has more than one component (CI → build → sign, API → service → database). Log what enters and what leaves each component, and whether config propagated. Run once, then read the evidence to find *which* boundary breaks before investigating *why*.
 5. **Trace backward** when the error is deep in the call stack — where did the bad value originate, and what handed it in? Full technique in [`root-cause-tracing.md`](root-cause-tracing.md).
 
-Use `frontier` for diagnosis and `fast` only for bounded evidence collection per the [dispatch policy](../investigate/references/model-tiers.md). Select compatible domain roles and concrete models; workers return evidence, not guessed causes. When called by a parent, persist the diagnosis at its report path and return compact status/path; the parent owns subsequent routing. Run on its own, keep reports and harnesses in a `diagnose/<run>/` folder per the [logs layout](../atlas-log/references/logs.md), whose path `../atlas-log/scripts/workspace diagnose <run>` prints.
+Use `frontier` for diagnosis and `fast` only for bounded evidence collection per the [dispatch policy](../research/references/model-tiers.md). Select compatible domain roles and concrete models; workers return evidence, not guessed causes. When called by a parent, persist the diagnosis at its report path and return compact status/path; the parent owns subsequent routing. Run on its own, keep reports and harnesses in a `diagnose/<run>/` folder per the [logs layout](../atlas-log/references/logs.md), whose path `../atlas-log/scripts/workspace diagnose <run>` prints.
 
 **Done when** reproduction evidence is reusable by the repair worker and every observed symptom traces to a named origin, each cited `path/to/file:42`, with no step of the chain asserted from inference. If execution is unavailable, report the exact missing access or evidence as an open thread, not a completed reproduction.
 

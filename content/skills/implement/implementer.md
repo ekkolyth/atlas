@@ -180,7 +180,7 @@ Subagent ([ROLE — select per shared dispatch policy]):
 
 ## Placeholders
 
-- `[ROLE]`, `[CONCRETE_MODEL]` — required; see the shared dispatch policy in `investigate/references/model-tiers.md`.
+- `[ROLE]`, `[CONCRETE_MODEL]` — required; see the shared dispatch policy in `research/references/model-tiers.md`.
 - `[DISPATCH_POLICY_FILE]` — absolute path to that shared policy in the installed skill tree.
 - `[BRIEF_FILE]` — from `scripts/task-brief RUN PLAN_FILE N`.
 - `[PLAN_FILE]` — the existing plan or saved compact execution brief. Required at dispatch so the worker can check shared requirements and later dependencies; a separate spec is optional.

@@ -6,7 +6,7 @@ argument-hint: "What will the next session be used for?"
 
 Write a handoff document so a fresh agent can continue the work. Output directly in chat — do NOT write to a file. The user copies it into a new agent.
 
-The output satisfies the **Handoff** contract in [the artifact contract](../investigate/references/artifacts.md).
+The output satisfies the **Handoff** contract in [the artifact contract](../research/references/artifacts.md).
 
 ## Inputs
 

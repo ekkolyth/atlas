@@ -1,5 +1,5 @@
 ---
-name: investigate
+name: research
 description: "[atlas] use when unknowns, unexplained symptoms, or unsettled choices need gathering and resolving as threads"
 ---
 

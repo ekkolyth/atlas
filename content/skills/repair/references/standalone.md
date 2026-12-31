@@ -8,7 +8,7 @@ Create the repair report at startup, in a `repair/<run>/` folder per the [logs l
 
 Three ways in, all valid:
 
-- **A fix-shaped plan** from `/diagnose` — a Plan per [the artifact contract](../../investigate/references/artifacts.md), each task naming its files and the failing test that must precede the change. Follow it; it governs.
+- **A fix-shaped plan** from `/diagnose` — a Plan per [the artifact contract](../../research/references/artifacts.md), each task naming its files and the failing test that must precede the change. Follow it; it governs.
 - **Context already in this session.** The cause was found in this conversation, or the work that produced it is still in view. State it back in one or two sentences and carry on — re-running `/diagnose` to write down what you already know is ceremony.
 - **A fix the user hands you** with the cause attached.
 

@@ -4,10 +4,10 @@ Use this template when dispatching a spec document reviewer subagent.
 
 **Purpose:** Verify the spec is complete, consistent, and ready for implementation planning.
 
-**Dispatch after:** Spec document is written per [the artifact contract](../investigate/references/artifacts.md)
+**Dispatch after:** Spec document is written per [the artifact contract](../research/references/artifacts.md)
 
 ```
-Subagent ([ROLE — compatible reviewer per investigate/references/model-tiers.md]):
+Subagent ([ROLE — compatible reviewer per research/references/model-tiers.md]):
   description: "Review spec document"
   model: [CONCRETE_MODEL — frontier per shared dispatch policy]
   prompt: |

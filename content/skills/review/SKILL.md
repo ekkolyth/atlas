@@ -8,7 +8,7 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 - **Standards** — does the code conform to this repo's documented coding standards?
 - **Spec** — does the code faithfully implement the originating issue / PRD / spec?
 
-Both axes run as **parallel sub-agents** so they don't pollute each other's context. Each reports its findings as [`investigate`](../investigate/SKILL.md) threads; this skill aggregates the two thread sets.
+Both axes run as **parallel sub-agents** so they don't pollute each other's context. Each reports its findings as [`research`](../research/SKILL.md) threads; this skill aggregates the two thread sets.
 
 **Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
@@ -63,7 +63,7 @@ reaches the claimed behavior; do not duplicate those rules in the review brief.
 
 ### 4. Size the tier and spawn both sub-agents in parallel
 
-Use compatible review roles at `frontier` per the [dispatch policy](../investigate/references/model-tiers.md). Assign report paths in the run folder the [logs layout](../atlas-log/references/logs.md) defines, whose path `../atlas-log/scripts/workspace review <run>` prints, and use compact returns. `/implement` runs `/pr-review` once at the end; this standalone skill is not an additional automatic finishing pass.
+Use compatible review roles at `frontier` per the [dispatch policy](../research/references/model-tiers.md). Assign report paths in the run folder the [logs layout](../atlas-log/references/logs.md) defines, whose path `../atlas-log/scripts/workspace review <run>` prints, and use compact returns. `/implement` runs `/pr-review` once at the end; this standalone skill is not an additional automatic finishing pass.
 
 Send a single message with two `Agent` tool calls, one per axis, each at the chosen tier.
 
@@ -72,13 +72,13 @@ Send a single message with two `Agent` tool calls, one per axis, each at the cho
 - The full diff command and commit list.
 - The list of standards-source files and the Standards versus smells paragraph from step 3.
 - The "Red flags for agent contributors" section of the installed `codebase-design` skill. A red flag the diff introduces is a judgement call, reported with its concrete maintenance consequence.
-- The brief: "Report every place the diff violates a documented standard as an `investigate` thread — one thread per violation, Status/Evidence/Resolution per that format, each Evidence claim cited `path/to/file:42`. Cite the standard (file + rule) in the Resolution. Distinguish hard violations from judgement calls. Skip anything tooling enforces. Under 400 words."
+- The brief: "Report every place the diff violates a documented standard as an `research` thread — one thread per violation, Status/Evidence/Resolution per that format, each Evidence claim cited `path/to/file:42`. Cite the standard (file + rule) in the Resolution. Distinguish hard violations from judgement calls. Skip anything tooling enforces. Under 400 words."
 
 **Spec sub-agent prompt** — include:
 
 - The diff command and commit list.
 - The path or fetched contents of the spec.
-- The brief: "Report as `investigate` threads — one per finding, Status/Evidence/Resolution, each Evidence claim cited `path/to/file:42`, each Resolution quoting the spec line: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Under 400 words."
+- The brief: "Report as `research` threads — one per finding, Status/Evidence/Resolution, each Evidence claim cited `path/to/file:42`, each Resolution quoting the spec line: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Under 400 words."
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 

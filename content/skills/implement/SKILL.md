@@ -14,7 +14,7 @@ This is the feature lane. A **fix-shaped plan** — one derived from a root caus
 
 Two entry paths feed the same workflow:
 
-- **Artifacts supplied:** read the feature plan and its spec when available, per [the artifact contract](../investigate/references/artifacts.md). Reuse them; do not rewrite sufficient artifacts. Missing requirements may be supplied by settled conversation context, not guessed.
+- **Artifacts supplied:** read the feature plan and its spec when available, per [the artifact contract](../research/references/artifacts.md). Reuse them; do not rewrite sufficient artifacts. Missing requirements may be supplied by settled conversation context, not guessed.
 - **Conversation supplied:** recover the agreed outcome, exclusions, and constraints; inspect the affected code and applicable patterns. The orchestrator prepares a compact execution brief at `<workspace>/execution.md` using the logs isolation rules below. No prerequisite `/spec` or `/blueprint` invocation, separate spec, transcript dump, or reapproval of settled decisions.
 
 The compact brief contains the agreed requirements and their source (existing artifact references or a concise record of the user's decisions), a `## Global Constraints` section, and ordered `## Task N: <name>` sections. Each task names its owned files, dependencies and interfaces, acceptance/verification criteria, applicable inspected patterns, whether it crosses a trust boundary (the list under [pr-review → Choose the scale](../pr-review/SKILL.md#choose-the-scale)) and which one, and whether it ends green; if not, name the later task supplying the missing piece. Behavioral changes use test-first steps; convention/content-only work names appropriate checks instead of a manufactured failing test. Record the `contract-first.md` Part 1 step 5 checks before dispatching the behavior that depends on them. One task is enough for bounded work. Follow the shared dispatch policy's evidence requirements; concise does not mean leaving workers to design the change.
@@ -61,7 +61,7 @@ Every logs-writing script takes `RUN` and fails hard when it is missing or off t
 
 ## Shape
 
-Read the shared [dispatch policy](../investigate/references/model-tiers.md): explicit compatible role and concrete model on every dispatch, `mid` implementation, `frontier` final review. Use its brief, return, escalation, and sparse codebase-decision contracts.
+Read the shared [dispatch policy](../research/references/model-tiers.md): explicit compatible role and concrete model on every dispatch, `mid` implementation, `frontier` final review. Use its brief, return, escalation, and sparse codebase-decision contracts.
 
 The run has one review: the final review under [Finish](#finish). Tasks are not reviewed one by one or in groups.
 
