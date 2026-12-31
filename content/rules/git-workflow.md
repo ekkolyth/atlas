@@ -31,7 +31,7 @@ Do not run `git push` under any circumstances. The user pushes manually. No exce
 
 - **`/pr`** — pushes the branch you are already on, once, to open its pull request. That is the skill's whole purpose and the user typed it. It never creates or switches a branch, never pushes a second time, and never merges.
 - **`/watch`** — pushes at the one step of its own subagent's fix-and-rebuild loop that commits a fix that subagent both applied and verified locally, on the current branch.
-- **`/pr-feedback`** — pushes the branch you are already on, once, after committing its fixes for review comments and failing checks. It never creates or switches a branch, never pushes a second time, and never merges.
+- **`/pr-feedback`** — pushes the branch you are already on, once, after committing the review fixes it verified locally and its fixes for failing CI checks. A CI-check fix may be pushed unverified only when its check can't run on this machine. It never creates or switches a branch, never pushes a second time, and never merges.
 - **`/pr-merge`** — pushes the staging branch you are already on, once, to open or update its release pull request. It never pushes to the default branch, never pushes a second time, and never merges the release pull request.
 
 All four are plain `git push` only: never `--force`, never `--force-with-lease`, never `--no-verify`. Every other context — any other skill, any orchestrator, any subagent — remains bound by "never push", and the carve-out ends when the authorized action does. Do not extend any of them by analogy.
