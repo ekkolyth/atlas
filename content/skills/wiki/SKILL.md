@@ -58,12 +58,13 @@ QUALITY    architecture → dream
 ## Project memory
 
 - `atlas-recall` — read the record before proposing a change.
-- `atlas-init` — no atlas yet.
-- `atlas-update` — record a decision, pitfall, constraint, or reference.
-- `atlas-modeling` — pin a term to one canonical name.
-- `atlas-tools` — look up or register the approved tool for a domain.
+- `atlas-init` — no atlas yet; scan the repo's docs to fill one, or `atlas-init interview` to be asked.
+- `atlas-init context` — record a decision, pitfall, constraint, or reference.
+- `atlas-init vocabulary` — pin a term to one canonical name.
+- `atlas-init tools` — look up or register the approved tool for a domain.
+- `atlas-init vision` — write or revise what the project is for.
+- `atlas-init cleanup` — entries have drifted from the code they described.
 - `atlas-log` — a skill run needs its working folder under `.agents/logs`.
-- `atlas-cleanup` — entries have drifted from the code they described.
 
 ## Writing
 

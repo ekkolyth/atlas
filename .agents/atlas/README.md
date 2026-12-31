@@ -4,14 +4,14 @@
 
 atlas is this project's non-obvious briefing — decisions with their rationale, past incidents worth not repeating, hard constraints, pointers to external systems, ownership calls, canonical vocabulary, and the one approved tool per domain. Everything here is something a fresh reader can't derive from the code, git history, the repo's tracked `README.md`, or `.claude/rules/`. It's sharded into three entry surfaces — `context/`, `vocabulary/`, `tools/` — one file per entry, no merged file, no render step: the files under each directory are the read surface directly. A fourth directory, `credentials/`, holds local test/build secrets and is not an entry surface — see below. Skipping the entry surfaces means re-arguing a decision that's already settled, or re-discovering a footgun someone already hit.
 
-The anchor is `vision.md` — a single prose doc recording why this project exists, what it optimizes for, where authority sits, and what success means. The entry surfaces serve it: entries are recorded in service of the vision, and an entry that diverges from it carries a `tension:` line naming the divergence rather than being rejected. Written and revised only through `/atlas-vision`; `/atlas-recall` leads every digest with a compressed summary of it. Not an entry — no frontmatter, no slug, no kind.
+The anchor is `vision.md` — a single prose doc recording why this project exists, what it optimizes for, where authority sits, and what success means. The entry surfaces serve it: entries are recorded in service of the vision, and an entry that diverges from it carries a `tension:` line naming the divergence rather than being rejected. Written and revised only through `/atlas-init`; `/atlas-recall` leads every digest with a compressed summary of it. Not an entry — no frontmatter, no slug, no kind.
 
 ## Layout
 
 ```
 .agents/atlas/
 ├── README.md     # this file
-├── vision.md     # the anchor — written by /atlas-vision, not an entry
+├── vision.md     # the anchor — written by /atlas-init, not an entry
 ├── context/      # one folder per kind — one file per entry inside it
 │   ├── decision/
 │   ├── pitfall/
@@ -71,7 +71,7 @@ reference  — pointer to external system + purpose
 
 `url` is optional: where an agent goes to read more — an internal docs site, a package registry page, a Swagger UI, a dashboard, an upstream repo. Most natural on `kind: reference`, but any entry can carry one — a `pitfall` pointing at the upstream bug report is a good use. If reaching the URL needs a token, put the link here and the secret in `credentials/creds.json` — never both in one place.
 
-`tension` is optional and context-only: a one-liner naming how the entry diverges from `vision.md`. Tension never blocks recording — an entry at odds with the vision is exactly what a future reader needs surfaced. Only written when a vision doc exists and the divergence is confirmed; `/atlas-recall` prints it on matches, `/atlas-cleanup` flags it when a vision rewrite strands it. On `vocabulary/` and `tools/`, divergence is named in the body prose instead — those schemas carry no such key.
+`tension` is optional and context-only: a one-liner naming how the entry diverges from `vision.md`. Tension never blocks recording — an entry at odds with the vision is exactly what a future reader needs surfaced. Only written when a vision doc exists and the divergence is confirmed; `/atlas-recall` prints it on matches, `/atlas-init cleanup` flags it when a vision rewrite strands it. On `vocabulary/` and `tools/`, divergence is named in the body prose instead — those schemas carry no such key.
 
 ### Migrating an existing atlas off `gotcha` / `stakeholder`
 
@@ -82,7 +82,7 @@ pitfall` in each moved file; refile any `context/stakeholder/` entry as `kind:
 reference` naming the owner, or delete it. Slugs are unchanged by this move, so
 `[[wiki-links]]` and `relatedTerms` keep resolving — an entry whose slug itself
 contains the word `gotcha` stays as-is too, unless renamed separately. See
-[the entry format](references/entry-format.md) for the full procedure.
+`references/entry-format.md` in the `atlas-init` skill for the full procedure.
 
 ### Vocabulary — `vocabulary/<term-slug>.md`
 
@@ -124,12 +124,12 @@ Without the skill, every entry surface is just files in a directory: `ls context
 
 ## Write patterns
 
-- **`/atlas-vision`** — capture or revise `vision.md`. Reach for it when the project's direction gets settled or shifts; reruns revisit chosen dimensions and diff against the current text.
-- **`/atlas-update`** — add or edit a `context/` entry. Reach for it right after a decision gets made, a pitfall gets understood, or a hard constraint surfaces.
-- **`/atlas-modeling`** — add or edit a `vocabulary/` entry. Reach for it when a term is ambiguous or the same concept is being called two different things.
-- **`/atlas-tools <domain>`** — add, edit, or look up a `tools/` entry. Reach for it when picking a dependency for a domain, or when the approved one is being debated.
+- **`/atlas-init vision`** — capture or revise `vision.md`. Reach for it when the project's direction gets settled or shifts; reruns revisit chosen dimensions and diff against the current text.
+- **`/atlas-init context`** — add or edit a `context/` entry. Reach for it right after a decision gets made, a pitfall gets understood, or a hard constraint surfaces.
+- **`/atlas-init vocabulary`** — add or edit a `vocabulary/` entry. Reach for it when a term is ambiguous or the same concept is being called two different things.
+- **`/atlas-init tools <domain>`** — add, edit, or look up a `tools/` entry. Reach for it when picking a dependency for a domain, or when the approved one is being debated.
 
-Every write overwrites its target file in place — there's no hand-maintained history field on any surface. Git carries prior state when the atlas is tracked; an untracked atlas keeps only the current version. Stale entries get flagged by `/atlas-cleanup`, not hand-deleted.
+Every write overwrites its target file in place — there's no hand-maintained history field on any surface. Git carries prior state when the atlas is tracked; an untracked atlas keeps only the current version. Stale entries get flagged by `/atlas-init cleanup`, not hand-deleted.
 
 ## Invariants
 
@@ -144,11 +144,11 @@ Nothing enforces these automatically — the entry's author is the enforcement. 
 - `tension`, when present, sits on a context entry only, names a real divergence from an existing `vision.md`, and was confirmed — never inferred. Divergence never blocks the entry itself.
 - Optional keys are omitted when empty, never written as `[]` or `""`.
 - No history field, on any surface, ever.
-- `vision.md` carries no frontmatter and is written only by `/atlas-vision`.
+- `vision.md` carries no frontmatter and is written only by `/atlas-init`.
 
 `credentials/creds.json` is outside all of it — not Markdown, not an entry, never read as one.
 
-`/atlas-cleanup` catches the subset that goes wrong *after* a write — a `relatedTerms` slug that broke when something else got renamed, two files that collided on a slug, an `appliesTo` glob whose files have moved. It can't catch a malformed entry at the moment it's written; that's on whoever writes it.
+`/atlas-init cleanup` catches the subset that goes wrong *after* a write — a `relatedTerms` slug that broke when something else got renamed, two files that collided on a slug, an `appliesTo` glob whose files have moved. It can't catch a malformed entry at the moment it's written; that's on whoever writes it.
 
 ## When to add entries
 

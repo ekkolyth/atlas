@@ -49,10 +49,10 @@ Do NOT propose interfaces yet. After the file is written, ask the user: "Which o
 
 The picked candidate's problem, solution, and wins are not yet decisions — they're open questions about constraints, dependencies, the shape of the deepened module, what sits behind the seam, and which tests survive. Turn each into a **thread** and run the `/investigate` skill's router over the set. See `investigate/SKILL.md` for the thread format and the router; this step restates neither.
 
-Side effects happen inline as threads resolve — run the `/atlas-modeling` skill to keep the vocabulary current as you go:
+Side effects happen inline as threads resolve — run `/atlas-init vocabulary` to keep the vocabulary current as you go:
 
-- **Naming a deepened module after a concept not in `.agents/atlas/vocabulary/`?** Add the term via `/atlas-modeling`. If `.agents/atlas/` doesn't exist yet, direct the user at `/atlas-init` before continuing.
-- **Sharpening a fuzzy term while resolving a thread?** Update the term via `/atlas-modeling` right there.
+- **Naming a deepened module after a concept not in `.agents/atlas/vocabulary/`?** Add the term via `/atlas-init vocabulary`.
+- **Sharpening a fuzzy term while resolving a thread?** Update the term via `/atlas-init vocabulary` right there.
 - **User rejects the candidate with a load-bearing reason?** Offer to record a decision under the relevant term, framed as: _"Want me to record this as a decision under [[Term]] so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing — skip ephemeral reasons ("not worth it right now") and self-evident ones.
 - **Want to explore alternative interfaces for the deepened module?** Run the `/codebase-design` skill and use its design-it-twice parallel sub-agent pattern.
 

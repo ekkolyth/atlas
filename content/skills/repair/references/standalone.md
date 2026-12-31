@@ -34,7 +34,7 @@ Pass the plan path when one exists, or the stated cause and bounded scope otherw
 
 Before the first task, read the project's approved testing tooling and conventions — the local rules layer and the atlas `tools/` entry for the testing domain. That is where the runner, the test file placement, and the naming style live. This skill dictates none of them.
 
-Nothing recorded → ask the user how tests are written and run here, then invoke `/atlas-tools testing` to write the answer down, so every later repair in this project reads instead of asking. No atlas → offer once, and on no, carry the answer for this run only.
+Nothing recorded → ask the user how tests are written and run here, then invoke `/atlas-init tools testing` to write the answer down, so every later repair in this project reads instead of asking. No atlas → offer once, and on no, carry the answer for this run only.
 
 **Done when** the command that runs a single test, the command that runs the full suite, and where a new test file belongs are all known and stated — or the user has declined to record them and has supplied them for this run.
 

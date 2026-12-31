@@ -49,7 +49,7 @@ Before writing a group's handoff, walk the user through it: the root causes as d
 
 Name the route in the handoff. The outcome decides it, and `diagnose` has already decided the outcome — *specifiable* goes to `/repair` with its plan; *needs design* goes to `/spec` → `/blueprint`, or straight to `/blueprint` when a spec already covers the area; *not fixable here* goes onward as-is to another repository or another person.
 
-Where the project keeps an atlas, invoke `/atlas-update` for the durable findings the diagnoses surfaced — pitfalls, decisions, references — not the ephemeral fix detail the plans already carry.
+Where the project keeps an atlas, invoke `/atlas-init context` for the durable findings the diagnoses surfaced — pitfalls, decisions, references — not the ephemeral fix detail the plans already carry.
 
 Never merge domains into one handoff. Related work across groups is a reason to sequence the handoffs, not to fuse them.
 

@@ -23,7 +23,6 @@ excluded, so a negation beneath an ignored directory never matches. It fails aga
 atlas re-includes `credentials/` along with it — drop that last line and the
 next commit ships every token in `creds.json`.
 
-Tell the user to verify with `git check-ignore -v` against a real *file* path,
-never a directory. `.agents/atlas/context/<kind>/<entry>.md` should give no output,
-meaning tracked; `.agents/atlas/credentials/creds.json` must still print a
-match.
+Tell the user to verify with `git check-ignore -q <path>; echo $?` against a real
+*file* path, never a directory. `.agents/atlas/context/<kind>/<entry>.md` should
+print 1, meaning not ignored; `.agents/atlas/credentials/creds.json` must print 0.

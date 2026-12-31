@@ -18,7 +18,7 @@ Read the subject and its callers. State the observable behavior the test protect
 
 Read the atlas testing entry and the language testing rule, and name the command that runs this file. Open the runner or compiler config that command uses and confirm it includes the file. A type-level assertion needs a typecheck path; a runner that strips types never checks it (T3).
 
-No recorded command or runner → in a delegated run, return that gap to the parent and stop. Otherwise ask the user, then record the answer with `/atlas-tools testing`. No atlas → offer once to scaffold one; on no, carry the answer for this run only.
+No recorded command or runner → in a delegated run, return that gap to the parent and stop. Otherwise ask the user, then record the answer with `/atlas-init tools testing`. No atlas → offer once to scaffold one; on no, carry the answer for this run only.
 
 **Done when** the behavior, the guarded failure, and the command that runs or typechecks this file are stated, and its config is confirmed to include the file.
 
