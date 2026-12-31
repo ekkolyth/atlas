@@ -1,5 +1,11 @@
 ---
-"@ekkolyth/atlas": patch
+"@ekkolyth/atlas": minor
 ---
 
-Record each repo's branch and merge policy in `tools/branch-policy.md`: which branch PRs target, what each long-lived branch accepts, how it merges, and how release PRs move. `atlas-init` asks for it, and `/pr` and `/pr-merge` follow it. To add it to an existing atlas, run `/atlas-init tools branch-policy`; without it, both skills work as before.
+`/atlas-init` now does all the atlas writing. The `/atlas-vision`, `/atlas-update`, `/atlas-modeling`, `/atlas-tools`, and `/atlas-cleanup` commands are removed; use `/atlas-init vision`, `context`, `vocabulary`, `tools`, and `cleanup` instead. If your atlas README still names the old commands, run `/atlas-migrate` to rewrite them.
+
+In a repo with no atlas, plain `/atlas-init` now writes entries from the existing docs and code without asking, then reports what it wrote. For the guided setup, run `/atlas-init interview`.
+
+A new atlas entry, `tools/branch-policy.md`, records which branch PRs target, what each long-lived branch accepts, how it merges, and how release PRs move. `/pr` and `/pr-merge` follow it. To add it to an existing atlas, run `/atlas-init tools branch-policy`; without it, both skills choose the base as before.
+
+`pr-feedback` and `pr-merge` now fix Minor and Nit findings like any other, and leave one unfixed only when you decided so. `pr` and `pr-merge` no longer mistake a merged release PR for an open one.
