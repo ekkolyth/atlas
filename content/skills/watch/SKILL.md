@@ -73,10 +73,10 @@ See [signatures.md](signatures.md). Three buckets — `api_functionality` (escal
 
 ## Deployable manifest
 
-This skill ships no service list. The manifest is repo-local, at
-`.agents/watch/deployables.md` — gitignored, because it names internal hosts and
-goes stale whenever deploy topology moves. [manifest.md](manifest.md) defines its
-shape and how to derive one for a repo that has none.
+This skill ships no service list. The manifest is repo-local: an atlas entry, or
+`.agents/watch/deployables.md` in a repo with no atlas or one that doesn't want
+its internal host names committed. [manifest.md](manifest.md) defines where to
+look, its shape, and how to derive one for a repo that has none.
 
 ## Subagent contract
 

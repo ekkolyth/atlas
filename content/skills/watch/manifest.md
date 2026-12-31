@@ -20,11 +20,13 @@ Resolve in this order and stop at the first hit:
 
 Whichever file holds it, it is repo-local: it names internal hosts and services,
 and it goes stale whenever deploy topology moves. Keep it out of anything that
-ships. Tracking is the repo's own call — see the tracking opt-in in [entry-format](../atlas-init/references/entry-format.md),
-and note the carve-out there must be stepwise or it silently does nothing.
+ships. The atlas is [tracked by default](../atlas-init/references/entry-format.md#tracking),
+so an entry there gets committed with those names in it.
 
 **If nothing is found**, derive it once, show the user the table, and offer to
-write it into the atlas. Never guess silently — a wrong manifest sends health
+write it into the atlas. Say in the offer whether git tracks the atlas, because a
+tracked entry commits the host names. If the user doesn't want that, write it to
+`.agents/watch/deployables.md` and check that git ignores the file. Never guess silently — a wrong manifest sends health
 checks at the wrong host and reports phantom failures.
 
 ## Row schema

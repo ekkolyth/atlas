@@ -88,8 +88,25 @@ the apply step's probe output, the return notes. See
 [subagent.md](subagent.md#standing-rules).
 
 ```bash
-sed -E 's/(eyJ[A-Za-z0-9._-]{20,})/<REDACTED-JWT>/g; s/(ghp_[A-Za-z0-9]{20,})/<REDACTED-PAT>/g; s/(sk-[A-Za-z0-9_-]{20,})/<REDACTED-KEY>/g; s/(github_pat_[A-Za-z0-9_-]{20,})/<REDACTED-GHPAT>/g'
+set -o pipefail    # keeps the exit code of the command being piped
+<command> 2>&1 | sed -E -f <(cat <<'SED'
+s/-----BEGIN [A-Z ]*PRIVATE KEY-----.*-----END [A-Z ]*PRIVATE KEY-----/<REDACTED-PRIVATE-KEY>/g
+/-----BEGIN [A-Z ]*PRIVATE KEY-----/,/-----END [A-Z ]*PRIVATE KEY-----/d
+s/eyJ[A-Za-z0-9._-]{20,}/<REDACTED-JWT>/g
+s/(gh[opsur]_|github_pat_)[A-Za-z0-9_-]{20,}/<REDACTED-GITHUB>/g
+s/(^|[^A-Za-z0-9])(sk-|[sr]k_(live|test)_)[A-Za-z0-9_-]{20,}/\1<REDACTED-KEY>/g
+s/npm_[A-Za-z0-9]{20,}/<REDACTED-NPM>/g
+s/(AKIA|ASIA)[A-Z0-9]{16}/<REDACTED-AWS>/g
+s/xox[abeprs]-[A-Za-z0-9-]{10,}/<REDACTED-SLACK>/g
+s#(://[^:/@[:space:]]*:)[^@/[:space:]]+@#\1<REDACTED>@#g
+s/((TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|token|secret|password|passwd|api_?key)["']?(=|: *["'])["']?)[^[:space:]"'&]{8,}/\1<REDACTED>/g
+SED
+)
 ```
+
+The filter knows common token formats only. A secret scanner's log prints the
+secret it found in whatever format it has, so from that log keep only the rule,
+file, and line, for example with `grep -oE`, and never the matched text.
 
 ### atlas first
 
