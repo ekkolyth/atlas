@@ -55,12 +55,15 @@ The dimensions are fixed. The checklist below is the coverage guarantee:
 |---|---|---|
 | Purpose + roles | the outcomes this project exists to produce, and the distinct roles it plays in producing them | drafted |
 | Users | who encounters this, and in what capacity | drafted |
-| Scope + non-goals | what's deliberately in, and what's explicitly out — including future-state ideas parked on purpose | drafted |
-| Operating philosophy | how the project behaves when its goals conflict — what gets sacrificed for what | asked |
-| Role + authority | what the system may decide on its own vs. what stays with a human or another system | asked |
-| Success criteria | what observably true means "this is working", and which criterion gates the rest | asked |
+| Scope + direction | what's deliberately in, what's explicitly out, which ideas are parked on purpose, and where this grows once the core earns trust | drafted |
 | Why this exists | why this and not an alternative — the differentiator or forcing constraint | asked |
-| Long-term direction | where this grows once the core earns trust | asked |
+| Operating philosophy + authority | how the project behaves when its goals conflict — what gets sacrificed for what — and what the system may decide on its own vs. what stays with a human or another system | asked |
+| Success criteria | what observably true means "this is working", and which criterion gates the rest | asked |
+
+A `vision.md` written before these six may have sections named "Scope +
+non-goals", "Long-term direction", "Operating philosophy", or "Role +
+authority". Each counts as covering the dimension that now includes it, and
+keeps its heading until the user revisits it.
 
 ### 2. Draft the stated dimensions
 
@@ -70,10 +73,11 @@ corrected section again; an approved one is settled and is not shown again.
 Write each section to `vision.md` when it is approved, per step 5.
 
 A drafted dimension the evidence says nothing about moves to step 3 as a
-question. Non-goals are the usual case: docs state what is in and rarely what
-was left out on purpose.
+question. So does the part of one the evidence leaves out. Scope + direction is
+the usual case: docs state what is in, and rarely what was left out on purpose
+or where the project grows next.
 
-**Done when** each of the three is approved or has moved to step 3.
+**Done when** each of the three is approved, and every part the evidence left out has moved to step 3.
 
 ### 3. Ask the rest
 
