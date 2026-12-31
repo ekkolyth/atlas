@@ -20,8 +20,7 @@ ecosystem: typescript
 
 ## No redundant suffixes / stuttering
 
-- Context files: `context/notification.tsx` not `context/notification-context.tsx`
-- Type files: `types/discord.ts` exporting `DiscordUser` not `DiscordUserType`
+- Types: `DiscordUser` not `DiscordUserType`
 - Component props live next to the component as `interface BillRowProps`, never `BillRowComponentProps`
 
 ## Domain-vs-implementation rename trap

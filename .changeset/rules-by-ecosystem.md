@@ -6,7 +6,9 @@ Shipped rules now sit in a folder named for their ecosystem, and rules every rep
 
 Run `atlas upgrade` before `atlas sync`, because an older CLI can't install this release. The first `atlas upgrade` replaces the CLI and then fails on an unknown `lua` field; run it again to finish.
 
-Lua is now its own ecosystem, picked with `--lua`. A repo with a recorded selection loses the Lua rule on its next sync. To keep it, run `atlas sync` with `--lua` and the ecosystem flags you already use.
+If `atlas sync` warns that `.opencode/opencode.json` exists with your own settings, update the rule paths in its `instructions` list by hand. The old paths point at files the sync has moved.
+
+Lua is now its own ecosystem, picked with `--lua`. Pick it on your next sync to keep the Lua rule: choose `lua` when `atlas sync` asks, or pass `--lua` with the ecosystem flags you already use.
 
 The async-results, combobox, form-validation, and mobile component-style rules now install only with `--react`.
 

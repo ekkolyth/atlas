@@ -70,14 +70,22 @@ function skillTargets(text: string): string[] {
     return names.filter((name) => knownSkills.has(name))
 }
 
-const ruleFolders = new Set(
-    [...ruleOwners.keys()].flatMap((path) => path.split('/').slice(0, -1))
-)
+// a folder an earlier release shipped goes here once its last rule leaves it
+const RETIRED_FOLDERS = ['golang']
+const ruleFolders = new Set([
+    ...RETIRED_FOLDERS,
+    ...[...ruleOwners.keys()].flatMap((path) => path.split('/').slice(0, -1)),
+])
 
-// Prose names a rule with or without `.md`. A path that starts with any folder
-// in the rules tree counts, so a stale or shortened path is still caught.
+// prose names a rule by its `.md` path, or without `.md` before the word "rule";
+// a path that starts with any folder in the rules tree counts, so a stale or
+// shortened path is still caught
 function rulePaths(text: string): string[] {
-    return [...text.matchAll(/`((?:[a-z0-9-]+\/)+[a-z0-9-]+)(?:\.md)?`/g)]
+    return [
+        ...text.matchAll(
+            /`(?:rules\/)?((?:[a-z0-9-]+\/)+[a-z0-9-]+)(?:\.md`|`\s+rules?\b)/g
+        ),
+    ]
         .flatMap((match) => (match[1] ? [match[1]] : []))
         .filter((path) => ruleFolders.has(path.split('/')[0] ?? ''))
         .map((path) => `${path}.md`)

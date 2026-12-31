@@ -133,7 +133,7 @@ describe('cross-skill references', () => {
                 .map((file) => relative(contentRoot, file))
         )
         expect(named.sort()).toEqual([
-            'rules/consult-atlas-first.md',
+            'rules/core/consult-atlas-first.md',
             'skills/atlas-init/SKILL.md',
             'skills/atlas-migrate/SKILL.md',
             'skills/atlas-recall/SKILL.md',

@@ -43,20 +43,20 @@ budget.isPending       // state
 - **Verbs are short and generic** — `create`, `update`, `remove`, `complete`, `spend`, `request`
 - **Never suffix with the noun or implementation** — `create` not `createQuest`, `remove` not `removeMutation`, `list` not `bookmarksList`
 - **`remove` not `delete`** — consistent across all hooks
-- **Data keys match the domain noun** — `budget.budgets`, `notes.notes`, not `budget.budgetData`. Hooks backed by TanStack Query return `{ data }` instead — see Return shape below.
+- **Data keys match the domain noun** — `bill.bills`, `recipe.recipes`, not `bill.billData`. Hooks backed by TanStack Query return `{ data }` instead — see Return shape below.
 
 ```typescript
 // ✅
 quest.create()
 quest.remove()
-budget.budgets
-notes.notes
+bill.bills
+recipe.recipes
 
 // ❌
 quest.createQuest()
 quest.deleteMutation()
-budget.budgetList
-notes.notesData
+bill.billList
+recipe.recipesData
 ```
 
 ## Structure

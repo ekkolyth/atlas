@@ -21,3 +21,5 @@ A new atlas entry, `tools/branch-policy.md`, records which branch PRs target, wh
 `ticket` can now rewrite an existing ticket when you ask, and file unrelated bugs or review findings as separate tickets. Each ticket opens with the problem in plain words. `/architecture` can file the candidates you pick as tickets.
 
 `blueprint`, `changeset`, and `ticket` can now start without the command being typed. The `wiki` skill is removed.
+
+`/investigate` is now `/research`. The next `atlas install` or `atlas upgrade` removes the old skill.

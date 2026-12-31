@@ -12,6 +12,7 @@ ecosystem: typescript
 - Default for a new repo, or where nothing is established: **kebab-case** — `recipe-card.tsx`, `use-bill.ts`, `api-proxy.ts`. Some ecosystems mandate otherwise (PascalCase component files, Angular's `.component.ts` / `.service.ts` suffixes); those win where they apply.
 - Hooks are prefixed `use`, in whatever casing the repo uses: `use-bill.ts`, `use-recipe-video.ts`
 - Type-only files: domain name without suffix (`discord.ts`, not `discord-types.ts`)
+- Context files: domain name without suffix (`context/notification.tsx`, not `context/notification-context.tsx`)
 - Test files colocated next to source: `recipe-image.ts` + `recipe-image.test.ts`
 
 ## Domain subfolder rule
