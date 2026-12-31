@@ -1,7 +1,6 @@
 ---
 name: ticket
 description: "[atlas] use when filing an agreed design in the issue tracker — one ticket or a parent ticket with dependency-linked sub-tickets"
-disable-model-invocation: true
 ---
 
 A design or a spec forks two ways: continue here, into `blueprint` then `implement`, or leave it for the tracker. `ticket` is the **not now** side of that fork. It writes no plan and no code; its deliverable is tickets in the tracker, not prose in chat.
