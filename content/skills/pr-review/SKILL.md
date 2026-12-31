@@ -27,7 +27,7 @@ Take a PR number, a PR URL, a branch name, or nothing (meaning the current branc
 
 **PR** — read the base branch off the PR rather than assuming: `gh pr view <n> --json baseRefName,headRefName,title,body`. On a non-GitHub host use its equivalent CLI; if none is available, ask for the base branch.
 
-**Branch** — the base is the branch it will merge into. Use the parent's pinned target, the argument, or the repo's confirmed default integration branch. A feature branch's tracking upstream is not necessarily its merge target. Say which source supplied the base; ask if ambiguous.
+**Branch** — the base is the branch it will merge into. Use the parent's pinned target, the argument, the base the atlas entry `tools/branch-policy.md` gives this branch, or the repo's confirmed default integration branch. A feature branch's tracking upstream is not necessarily its merge target. Say which source supplied the base; ask if ambiguous.
 
 Then, once:
 
