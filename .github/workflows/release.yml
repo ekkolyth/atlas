@@ -221,7 +221,18 @@ jobs:
                   Built from \`$SHA\`.
 
                   Targets: \`aarch64-apple-darwin\`, \`x86_64-unknown-linux-musl\`.
-                  Install: \`curl -fsSL https://kenway.me/install/atlas | sh\` — Upgrade: \`atlas upgrade\`
+
+                  Install:
+
+                  \`\`\`sh
+                  curl -fsSL https://kenway.me/install/atlas | sh
+                  \`\`\`
+
+                  Upgrade:
+
+                  \`\`\`sh
+                  atlas upgrade
+                  \`\`\`
                   EOF
             - name: Release
               uses: softprops/action-gh-release@v3

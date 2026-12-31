@@ -43,7 +43,7 @@ If nothing warrants a release, explain why and stop.
 
 ## 4. Draft one note per package
 
-Read [the writing examples](references/writing.md) before drafting. Use a distinct `.changeset/<package>-<topic>.md` path or the agreed existing path. Start each file with YAML between `---` lines containing one quoted manifest package name mapped to its recommended bump. Keep the reasoning outside the file.
+Read [the changelog entry reference](../writing-for-humans/references/changelog-entry.md) before drafting. Use a distinct `.changeset/<package>-<topic>.md` path or the agreed existing path. Start each file with YAML between `---` lines containing one quoted manifest package name mapped to its recommended bump. Keep the reasoning outside the file.
 
 If an existing note would duplicate a draft, resolve that with the user first.
 
@@ -51,9 +51,9 @@ If an existing note would duplicate a draft, resolve that with the user first.
 
 ## 5. Read it as a teammate
 
-Check old names against the merge base and replacements, examples and links against HEAD. Compare published peer dependencies and runtime requirements before and after. Keep required install steps and versions in the affected package's note, even when shortening it. Check for platform differences. Read each sentence aloud in your head. Cut anything that doesn't help someone understand the change or act on it.
+Check old names against the merge base and replacements, examples and links against HEAD. Compare published peer dependencies and runtime requirements before and after. Keep required install steps and versions in the affected package's note, even when shortening it. Check for platform differences.
 
-Aim for one sentence per fix or feature and under 100 words per package. Spend extra words only on required upgrade steps. Replace export lists with one useful example. For long rename lists, show the pattern and exceptions, pointing to a verified migration guide for the full mapping. Skip details about other platforms.
+Hold each note to the length the changelog entry reference sets.
 
 **Done when** every claim has evidence, each consumer change appears once per relevant package and the first sentence tells the reader what matters.
 

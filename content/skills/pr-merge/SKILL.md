@@ -128,21 +128,7 @@ Never `--force`, `--force-with-lease`, or `--no-verify`, and never a refspec tha
 
 `gh pr list --head <staging> --base <base> --state open --json number,url` first: a release PR already open for this branch gets its title and body updated with `gh pr edit <n> --title "$title" --body-file -`, built the same way as the create command below, never a second PR. Don't use `gh pr view` for this, because it also returns a merged PR from the same branch.
 
-**Title:** `[Release] <title>`. The title names the one to three changes a user of the product would notice, in sentence case.
-
-**Body**, in this order:
-
-```markdown
-<two or three sentences: what this release changes for the people using it>
-
-## Changes
-
-- <one line per change, grouped by area when there are more than six>
-
-## Included pull requests
-
-- #<n> <child PR title> (<ticket key, where the child PR or its branch names one>)
-```
+Write the title and the body per [the PR summary reference](../writing-for-humans/references/pr-summary.md#a-release-pull-request). The body opens with the release notes, written from the diff and the child PR bodies, then lists the child PRs under `## Included pull requests`.
 
 Where the PR base differs from the base, the release also carries PRs merged into the PR base earlier. List those under `## Included pull requests` too:
 
@@ -152,19 +138,9 @@ gh pr list --state merged --base <pr-base> --limit 100 --json number,title,merge
 
 A PR belongs in the list when its `mergeCommit.oid` is an ancestor of `HEAD` and not of `origin/<base>`, and it isn't already listed as a child PR. The list is ordered by when each PR was opened, so when it comes back with as many PRs as the limit, raise the limit and run it again.
 
-Omit `## Before merging` by default. Append it only when at least one action meets all three conditions:
+Append `## Before merging` only when an action meets all three conditions the reference gives, one bullet per action.
 
-- A human must perform it.
-- It must happen before the merge.
-- Skipping it causes a specific, identifiable failure.
-
-Exclude merge-method reminders, work CI handles, information already visible on the PR, local environment limitations, routine QA reminders and generic verification gaps.
-
-Write one bullet per qualifying action. State what to do and what will fail if skipped. For example:
-
-- Add the new callback URL to the production OAuth allowlist. Otherwise users will be unable to sign in after deployment.
-
-Write the summary from the diff and the child PR bodies. A listed `#<n>` links the child PR. A bare ticket key lets the tracker link itself; `general-behavior.md` → Tickets governs, and the child PRs already own their tickets' status, so change none here. No tool or assistant attribution (`output-discipline.md`).
+`general-behavior.md` → Tickets governs the ticket keys, and the child PRs already own their tickets' status, so change none here.
 
 ```sh
 title=$(cat <<'EOF'
