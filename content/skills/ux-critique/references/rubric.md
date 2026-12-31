@@ -15,7 +15,7 @@ Answer each question for the target. Every "no" is a finding.
 - **Related things together.** Are related items grouped by spacing, a border, or a shared background?
 - **Clear order of importance.** Is the most important thing on the screen obvious at a glance?
 - **One decision at a time.** Can the user settle one decision before the next one appears?
-- **Few choices.** Does every decision point show four options or fewer?
+- **Few choices.** Does every decision point show four options or fewer? Top-level navigation may show five.
 - **Nothing to carry over.** Can the user act on this screen without remembering something from an earlier one?
 - **Detail on demand.** Does complexity stay hidden until the user needs it?
 

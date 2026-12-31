@@ -18,5 +18,6 @@ Use one of these only when the user asks for it, when the project's atlas record
 - **Committed:** one brand color fills large areas, such as a hero, a navigation rail, or a full section, and neutrals carry the rest.
 - **Full palette:** three or four colors, each with one named job, such as primary action, secondary area, highlight, and status. Name the job before adding the token.
 - **Drenched:** the page background is the brand color, and text and surfaces are tuned to it. Suits a marketing or showcase page; an app surface keeps neutral work areas.
+- In dark mode the large brand-colored areas go back to the dark background, as [Dark mode](dark-mode.md) says, and the brand color stays on accents.
 - Whichever is chosen, keep the contrast ratios in [Accessibility](accessibility.md), and keep status colors (success, warning, destructive) distinct from the brand color.
 - The colors table in the [Catalog](catalog.md) suggests starting values by product type for a mockup.

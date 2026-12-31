@@ -16,7 +16,7 @@ To judge whether a finished screen works for the people using it, use the `ux-cr
 The references use four words for what a page is for. The kind is set per page, so a tool's landing page is marketing and its settings page is app.
 
 - **app** — business apps, dashboards, and tools: someone working through a task.
-- **marketing** — landing, pricing, and product pages: someone deciding whether to act.
+- **marketing** — landing, pricing, sign-up, and product pages: someone deciding whether to act.
 - **docs** — documentation and articles: someone reading.
 - **showcase** — portfolios and galleries: someone looking at the work.
 

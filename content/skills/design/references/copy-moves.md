@@ -34,7 +34,7 @@ How each part of a marketing page is written, from the hero to the footer. Open 
   - A name with a claim in the line under it: "Delivery", then "Two vans, every weekday before noon."
   - A verb and its object, where the reader does something: "Print labels from your phone".
   - A full-sentence claim: "Refunds arrive within the hour".
-  - A real figure from the brief: "38 beds and one shared kitchen".
+  - A real figure from the brief: "38 beds on the harbor".
 - Use a question only in the FAQ and the close.
 - Vary the shapes. Don't repeat a noun in neighboring headings or a phrase in any two.
 - Test each heading: if a competitor could use it unchanged, rewrite it from the fact sheet.

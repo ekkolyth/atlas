@@ -13,12 +13,7 @@ Neighbors: `ui-audit` checks code against the UI library's primitives, and `revi
 
 Take one target: a page, a screen, or a flow. If the request could mean several, ask which, once, through the harness question prompt (`list-nesting.md`).
 
-Name its surface kind:
-
-- **app** — a product people work in: dashboards, settings, forms, tools.
-- **marketing** — a page that persuades: landing, pricing, sign-up.
-- **docs** — pages people read to learn or look something up.
-- **showcase** — pages that display work: a portfolio, a gallery, a case study.
+Name its surface kind: **app**, **marketing**, **docs**, or **showcase**, as [the `design` skill defines them](../design/SKILL.md#surface-kinds).
 
 Name the primary action: the one thing the target exists for the user to do.
 
@@ -42,7 +37,7 @@ Open [`references/rubric.md`](references/rubric.md) and apply each of these in f
 
 - **Specific to this product.** Could an unrelated product use this layout, copy, and visual style unchanged? Name what ties the screen to this product, or that nothing does.
 - **Hierarchy and information architecture.** Compare what the eye lands on first with the primary action. Check the grouping, order, and labels of navigation and content, and whether the user can tell where they are and where to go next.
-- **Cognitive load.** Answer every item on the rubric's checklist, and count the visible options at every decision point. More than four is a finding.
+- **Cognitive load.** Answer every item on the rubric's checklist, and count the visible options at every decision point against the rubric's limits.
 - **Heuristics.** Score each of the rubric's ten heuristics from 0 to 4, or mark it n/a where the rubric allows.
 - **Users.** Pick two or three kinds of user from the rubric's table. Walk each through the primary action to its end and record the exact element or interaction that stops them.
 - **Design references.** Check the target against each of these:
@@ -51,6 +46,7 @@ Open [`references/rubric.md`](references/rubric.md) and apply each of these in f
   - Accessibility: [`../design/references/accessibility.md`](../design/references/accessibility.md)
   - Performance: [`../design/references/performance.md`](../design/references/performance.md)
   - Generic looks: [`../design/references/generic-looks.md`](../design/references/generic-looks.md)
+  - Native screens only: [`../design/references/mobile-navigation.md`](../design/references/mobile-navigation.md), and [`../design/references/ios.md`](../design/references/ios.md) or [`../design/references/android.md`](../design/references/android.md) for the platform
 
 Write each defect as its own finding with four parts:
 

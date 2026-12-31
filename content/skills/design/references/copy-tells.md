@@ -8,6 +8,7 @@ The patterns that make marketing copy read as written by a language model, each 
 - One hit proves little, because people write these too. Several different tells on one page, or one tell repeated, is what a reader notices. Fix clusters and repeats first.
 - Replace each tell with a fact. Swapping a word for its synonym only produces the next tell.
 - The list changes as models change. Learn why each pattern reads as generic so you can spot the ones not listed here.
+- `copy-tells.csv` beside this file holds the patterns `atlas design copy-check` counts. A pattern added or removed here that a word search can find changes there too.
 
 ## Older tells
 

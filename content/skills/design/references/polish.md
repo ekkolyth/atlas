@@ -27,7 +27,7 @@ The last pass over an existing screen or flow before it ships: fixing what is br
 - Layout: align to the project's spacing scale, and adjust by eye where the numbers are right but it looks off. Related items sit close together and groups sit apart.
 - Type: text with the same job has the same style. Check line length, wrapping, zoom, and longer translated strings.
 - Color and images: use semantic tokens in every theme. Check contrast for text, controls, and focus in every state ([Accessibility](accessibility.md)). Icons come from one family. Images have an aspect ratio, so the layout doesn't shift, and alt text.
-- Interaction: every control has its default, hover, focus, active, disabled, loading, error, and success states, a visible focus ring, a sensible tab order, a label, and a large enough touch target.
+- Interaction: every control has the component states in [States](states.md), a visible focus ring, a sensible tab order, a label, and a large enough touch target.
 - Motion: make existing motion consistent and interruptible ([Motion](motion.md)). Add none to show that polish happened.
 - Copy: make terms, capitalization, and punctuation consistent ([Copywriting](copywriting.md)). Changing a claim is the user's call.
 - Cleanup: remove debug code, dead styles, and duplication this pass created.

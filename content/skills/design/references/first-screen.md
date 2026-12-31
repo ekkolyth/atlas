@@ -1,6 +1,6 @@
 # First screen
 
-What the first screen of a new page must do before anyone scrolls, for each kind of surface: app, marketing, docs, and showcase. The kind is set per page, so a tool's landing page is marketing and a brand's documentation is docs. The look stays calm and minimal on all four; this file is about content and order.
+What the first screen of a new page must do before anyone scrolls, for each of the surface kinds [`SKILL.md`](../SKILL.md#surface-kinds) defines: app, marketing, docs, and showcase. The look stays calm and minimal on all four; this file is about content and order.
 
 ## Every surface
 
@@ -11,7 +11,7 @@ What the first screen of a new page must do before anyone scrolls, for each kind
 
 ## App
 
-Business apps, dashboards, and tools. The user came to do a job, so the first screen is the working product.
+The user came to do a job, so the first screen is the working product.
 
 - Build the shell first: the navigation, the work areas and what each is for. See [Navigation](navigation.md).
 - Start inside the task. The first screen shows the data the user reads first, with no welcome banner or hero in front of it.
@@ -21,7 +21,7 @@ Business apps, dashboards, and tools. The user came to do a job, so the first sc
 
 ## Marketing
 
-Landing, pricing, and product pages. The visitor is deciding whether this is for them.
+The visitor is deciding whether this is for them.
 
 - Within three seconds the visitor can say what is offered and what to do next.
 - One subject dominates the first screen: the product, an image of it, or the headline. Everything else is smaller and grouped around it.
