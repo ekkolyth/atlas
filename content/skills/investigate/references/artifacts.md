@@ -12,7 +12,7 @@ Each stage of work hands the next one a written artifact. The contract below is 
 
 **Handoff** — what the next agent must accomplish, the boundaries of what it may touch, and pointers to the prior artifacts by path or URL. It points; it does not restate what it points at.
 
-**Ticket** — the problem in plain words first: what goes wrong, who it affects, and what should be true instead. Then the observable behaviour, how to reproduce it or where it was seen, and what a fix or a build would have to make true. Written for a reader with no access to the conversation that produced it.
+**Ticket** — the problem in plain words first: what goes wrong, or for new work what people can't do today, who it affects, and what should be true instead. Then the observable behaviour, how to reproduce it or where it was seen, and what a fix or a build would have to make true. Written for a reader with no access to the conversation that produced it.
 
 **Todo** — a **Current state** part naming the wrong behaviour today, with the `file:line` and offending code shown where that clarifies faster than prose, plus an **Expected Behavior** list of observable outcomes a fix or build must make true. Written for a reader with no access to the conversation that produced it, in a peer's voice, and handed back in chat rather than filed to a tracker — the heavier detail a spec or plan carries (verification, inline rules, scope, dependency edges) stays out; that's `/ticket`'s job.
 

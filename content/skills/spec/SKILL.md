@@ -61,7 +61,7 @@ This is where `spec` stops — it writes no code and runs no branch itself.
 Otherwise the spec forks two ways:
 
 - **Build it now** → `/blueprint`, the next link in **design → spec → plan → implement**, turning the spec into bite-sized, test-first tasks.
-- **Not now** → `/ticket`, which writes the spec up as a ticket instead, handed back in chat or filed as a GitHub issue per the choice made there.
+- **Not now** → `/ticket`, which files the spec as tickets in the project's tracker instead.
 
 Name the fork that applies — from context if it's already clear, otherwise by asking — and stop.
 
