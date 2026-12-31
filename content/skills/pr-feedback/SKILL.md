@@ -17,17 +17,17 @@ One pass per invocation. A push often triggers a fresh review and always leaves 
 ## 1. Find the PR
 
 ```sh
-git rev-parse --abbrev-ref HEAD
-gh pr list --head <branch> --state open --json number,url,headRefName,baseRefName,headRefOid
-git fetch origin <head>
+gh pr list --head "$(git rev-parse --abbrev-ref HEAD)" --state open \
+    --json number,url,headRefName,baseRefName,headRefOid,headRepositoryOwner
+git fetch origin <headRefOid>
 git merge-base --is-ancestor <headRefOid> HEAD    # exit 0: HEAD holds everything on the PR
 ```
 
-No open PR for this branch → say so and stop. Don't use `gh pr view`, because it also returns a merged PR from the same branch. Uncommitted work of yours on the branch → `/commit` it first, so the fixes start from a clean tree. Where `/git-guardrails` has installed `block-dangerous-git.sh` under `.claude/hooks/` or `~/.claude/hooks/`, the push in step 5 is the user's: run steps 2–4, print the `git push` line for them, and leave the threads unresolved until they have pushed.
+No open PR for this branch → say so and stop. Don't use `gh pr view`, because it also returns a merged PR from the same branch. The list matches on the branch name alone, so it can include a fork's PR: keep only the one whose `headRepositoryOwner` owns the repository `origin` points at, and stop if none or more than one is left. A branch name can hold shell syntax, so never paste one into a command; use the forms shown here. Uncommitted work of yours on the branch → `/commit` it first, so the fixes start from a clean tree. Where `/git-guardrails` has installed `block-dangerous-git.sh` under `.claude/hooks/` or `~/.claude/hooks/`, the push in step 5 is the user's: run steps 2–4, print the `git push` line for them, and leave the threads unresolved until they have pushed.
 
 When `HEAD` lacks commits the PR has, say so and stop: the findings describe code you don't have, and the push would be rejected. When `HEAD` has commits the PR lacks, carry on, but the reviews and checks describe the older commit, so judge each finding against `HEAD`.
 
-**Done when** the PR number, its URL, and its head branch are known, the head branch is the one you are on, and `HEAD` contains the PR's head commit.
+**Done when** the PR number, its URL, and its head branch are known, the head branch is the one you are on in the repository you push to, and `HEAD` contains the PR's head commit.
 
 ## 2. Read the findings
 
@@ -68,7 +68,7 @@ gh pr checks <pr> --json name,workflow,bucket,link
 gh run view --job <job-id> --log-failed    # job id: the number after /job/ in a GitHub Actions link
 ```
 
-Pipe every log through the token-redaction `sed` in [`watch`'s caveats](../watch/SKILL.md#caveats) as you fetch it, because GitHub masks only the secrets it knows about. That `sed` covers common token formats only, so remove any other credential before quoting a log line.
+Pipe every log through the token-redaction `sed` in [`watch`'s caveats](../watch/SKILL.md#caveats) as you fetch it, because GitHub masks only the secrets it knows about. Send the output of a check you run locally, and of a check outside GitHub Actions, through it too: nothing masks those. It covers common token formats only, so remove any other credential before quoting a line. From a secret scanner's log, read only the rule, file, and line.
 
 When `gh run view` says the run is still in progress, the failed job's own log is already available from `gh api repos/<owner>/<repo>/actions/jobs/<job-id>/logs`. Add `--allow-escape-sequences` if `gh` asks for it.
 
@@ -76,7 +76,7 @@ When `gh run view` says the run is still in progress, the failed job's own log i
 
 A check in the `pending` or `cancel` bucket has no result. Record its name for the report and carry on without waiting for it.
 
-**Running a check locally**, here or in step 4, means running only the job's test, lint, typecheck, and build commands, taken from its workflow file. Read the script a command calls first. Never run a step that deploys, publishes, pushes, needs a secret, or pipes a remote script into a shell; when one command does both, such as `npm run build && npm publish`, run only the safe part. A command that needs the app or a service runs only through the dev-stack commands (`general-behavior.md`).
+**Running a check locally**, here or in step 4, means running only the job's test, lint, typecheck, and build commands, taken from its workflow file. Read the script a command calls first. Never run a step that deploys, publishes, pushes, needs a secret, or pipes a remote script into a shell; when one command does both, such as `npm run build && npm publish`, run only the safe part. A `pre` or `post` script and a build plugin count as part of the command, and a build that uploads anything, such as source maps or a remote cache, counts as publishing. A command that needs the app or a service runs only through the dev-stack commands (`general-behavior.md`).
 
 Read past the reviewer's suggested patch to its claim. The claim is what you judge in step 3; the patch is one way of fixing it, and often not the one the plan calls for.
 
@@ -90,15 +90,15 @@ Judge every finding on its claim, Minor and Nit included; severity never settles
 
 Give each finding one verdict:
 
-- **Fix** — the claim holds and fixing it stays inside the plan.
+- **Fix** — the claim holds and fixing it stays inside the plan. A claim that was right about the PR's head commit, and that a local commit the PR lacks has already fixed, is a **fix** too: check that commit, and name it in the reply.
 - **Against the plan** — the claim holds, but the fix would contradict a decision in the plan. Do not fix it.
 - **Incorrect** — the claim does not hold for the code as it is. Do not fix it.
 - **Ask** — the claim holds, but the fix needs a design or naming decision the plan doesn't make, or goes beyond the plan with no decision against it. Stop and ask, with options, per `general-behavior.md`. The answer joins the plan and turns the verdict into **fix** or **against the plan**.
 - **Not from this branch** — for a failing check only: the same failure happens on the base branch without this branch's changes, or the runner, a missing or expired CI secret, or an outside service failed for a reason nothing in this branch's diff caused. Name the evidence. Do not fix it. For the base branch, that evidence is the latest run of the same workflow there (`gh run list --branch <base> --workflow <workflow>`); don't switch branches or add a worktree to get it. A workflow that never runs on the base has no such run; the same failure on another PR that lacks this branch's changes counts instead. With neither, judge the failure as this branch's.
 
-A check that finds a secret committed on this branch is never **not from this branch**. Report it as a leaked secret the user has to rotate, without quoting the secret; removing it from the code doesn't undo the leak.
+A secret committed on this branch is a leak, whichever of the four places reported it. Its verdict is **fix**, never **not from this branch**, but removing it from the code doesn't undo the leak: leave its thread open, reply that the secret has to be rotated, and list it in the report even when its check passes again. Never quote the secret.
 
-A failing test is fixed in the code it tests. Change the test itself only when the plan changed the behaviour it asserts, or when the log and the code show the test is wrong. Never skip, delete, or loosen a check to make it pass. A test that failed in CI and passes locally on the same commit is not fixed: find what differs, such as timing, order, or environment, and judge that. When `HEAD` is ahead of the PR, check first whether a local commit already fixed it.
+A failing test is fixed in the code it tests. Change the test itself only when the plan changed the behaviour it asserts, or when the log and the code show the test is wrong. Never skip, delete, or loosen a check to make it pass. A test that failed in CI and passes locally on the same commit is not fixed: find what differs, such as timing, order, or environment, and judge that.
 
 For each **fix** verdict, write down two things before editing:
 
@@ -111,26 +111,25 @@ For each **fix** verdict, write down two things before editing:
 
 Fix every **fix** finding with the smallest change that corrects its mechanism on every path listed in step 3. A path you leave unfixed is named, with the reason, in the thread's reply.
 
-A behavioural fix follows [`repair`'s red step](../repair/references/standalone.md#2-go-red): the `testing` skill in building mode, and a regression test observed red before the change. When the finding is a failing test, that test is the regression test: run it locally and see it fail for the reason in the log before changing anything. Where it can't run locally, the failure in the CI log is the observed red.
+A behavioural fix follows [`repair`'s red step](../repair/references/standalone.md#2-go-red): the `testing` skill in building mode, and a regression test observed red before the change. When the finding is a failing test, that test is the regression test: run it locally and see it fail for the reason in the log before changing anything. Where it can't run locally, the failure in the CI log is the observed red, and the next CI run is the green.
 
 A fix that crosses a trust boundary, as listed under [`pr-review` → Choose the scale](../pr-review/SKILL.md#choose-the-scale), or that touches a guard, runs the `secure` skill in building mode before it is done. When a fix removes or loosens a guard, note what the guard protected and what protects it now, for the report in step 7.
 
-Verify each one with the check that reaches it (`verification.md`): the package's tests, typecheck, or lint for code, and the repo's own checks for content. For a failing CI check, that is the job's own command, within the limits in step 2. When that command can't run here, the fix for that CI check may still be committed and pushed, and the report names it as not verified locally. This exception covers CI-check fixes only: a fix for a review comment is always verified locally before the push. Then commit through `/commit`.
+Verify each one with the check that reaches it (`verification.md`): the package's tests, typecheck, or lint for code, and the repo's own checks for content. For a failing CI check, that is the job's own command, within the limits in step 2. When that command can't run here, the fix for that CI check may still be committed and pushed, and the report names it as not verified locally. This exception covers CI-check fixes only: a fix for a review comment is always verified locally before the push. A finding raised in a thread, review body, or conversation comment is a review comment, even when a check reports it too. Then commit through `/commit`.
 
-**Done when** every **fix** finding is changed, each path from step 3 is fixed or has a reason for leaving it, every behavioural fix has a regression test observed red then green or an alternative the user approved with its coverage limits, its local verification has passed (or, for a CI-check fix only, is recorded as not runnable here), and the work is committed — or a local verification failed or couldn't run for a review-comment fix, that was reported, and nothing was pushed.
+**Done when** every **fix** finding is changed, each path from step 3 is fixed or has a reason for leaving it, every behavioural fix has a regression test observed red then green (the green is left to CI for a CI-check fix recorded as not runnable here) or an alternative the user approved with its coverage limits, its local verification has passed (or, for a CI-check fix only, is recorded as not runnable here), and the work is committed — or a local verification failed for any fix, or couldn't run for a review-comment fix, that was reported, and nothing was pushed.
 
 ## 5. Push
 
 One plain push of the current branch:
 
 ```sh
-git push                       # branch tracks its remote
-git push origin HEAD:<head>    # no upstream configured
+git push origin HEAD
 ```
 
 Never `--force`, `--force-with-lease`, or `--no-verify`. A rejected push is a report: quote what git said, leave every thread unresolved, and stop.
 
-**Done when** `git ls-remote origin refs/heads/<head>` prints the SHA of `HEAD`.
+**Done when** `git ls-remote origin "refs/heads/$(git rev-parse --abbrev-ref HEAD)"` prints the SHA of `HEAD`.
 
 ## 6. Reply and resolve
 
@@ -146,7 +145,7 @@ EOF
 gh api graphql -f query='mutation { resolveReviewThread(input: { threadId: "<thread-id>" }) { thread { isResolved } } }'
 ```
 
-- **Fix** → one sentence naming the commit SHA and what changed, plus one naming any path from step 3 left unfixed and why. Resolve the thread.
+- **Fix** → one sentence naming the commit SHA and what changed, plus one naming any path from step 3 left unfixed and why. Resolve the thread, unless it reported a leaked secret.
 - **Against the plan** → starts with `Against the plan:`, then one sentence naming the plan decision. Leave the thread open; resolving it is the user's call.
 - **Incorrect** → starts with `Incorrect:`, then one sentence citing the code that contradicts the claim. Leave the thread open.
 
@@ -156,8 +155,8 @@ A failing check has nothing to reply to or resolve; its outcome goes in the repo
 
 Replies follow `writing.md` and carry no tool or assistant attribution (`output-discipline.md`).
 
-**Done when** every thread has a reply, every finding from a conversation comment has an answer, and every **fix** thread reports `isResolved: true`.
+**Done when** every thread has a reply, every finding from a conversation comment has an answer, and every **fix** thread reports `isResolved: true`, except one that reported a leaked secret.
 
 ## 7. Report
 
-The commit SHA and the push, then each finding that is still open, with its verdict and reason — those are what the user has to decide. Then each check that was pending, cancelled, or unread in step 2, and each CI-check fix not verified locally. When the push fixed a failing check, say that CI has not confirmed it yet and that `/watch` can follow the new run. Then any path from step 3 left unfixed, with the reason, and any guard a fix removed or loosened, with what it protected and what protects it now. Nothing else about the findings that were fixed beyond a count.
+The commit SHA and the push, then each finding that is still open, with its verdict and reason — those are what the user has to decide. Then each leaked secret the user has to rotate, by file and commit. Then each check that was pending, cancelled, or unread in step 2, and each CI-check fix not verified locally. When the push fixed a failing check, say that CI has not confirmed it yet and that `/watch` can follow the new run. Then any path from step 3 left unfixed, with the reason, and any guard a fix removed or loosened, with what it protected and what protects it now. Nothing else about the findings that were fixed beyond a count.
