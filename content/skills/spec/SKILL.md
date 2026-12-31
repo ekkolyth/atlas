@@ -5,7 +5,7 @@ description: "[atlas] use when an approved design needs writing down as a spec b
 
 # Spec
 
-Specification judgments use `frontier` per the [dispatch policy](../investigate/references/model-tiers.md); use its host-resolution rules rather than assuming the parent can switch models.
+Specification judgments use `frontier` per the [dispatch policy](../research/references/model-tiers.md); use its host-resolution rules rather than assuming the parent can switch models.
 
 Turn an approved design into a spec precise enough for `/blueprint` to plan against, or for `/ticket` to capture unbuilt. `spec` is the second link in **design → spec → plan → implement**: it takes a design — the one just approved in a `/dream` session earlier in this conversation, or one the user describes from scratch — writes it down, checks it, gets it approved, then ends at a fork.
 
@@ -23,7 +23,7 @@ Ask the user to describe the design before writing anything: the problem, the ap
 
 ## 1. Write the spec
 
-Follow the **Spec** contract in [the artifact contract](../investigate/references/artifacts.md), including its location ladder for where the document lands. Write it per `writing.md`, in a peer's voice — an agent reads this cold, so keep every contract item, cut the padding around them.
+Follow the **Spec** contract in [the artifact contract](../research/references/artifacts.md), including its location ladder for where the document lands. Write it per `writing.md`, in a peer's voice — an agent reads this cold, so keep every contract item, cut the padding around them.
 
 **Done when** the spec exists at the location the ladder resolved to, every
 contract item is filled, and the applicable model agreement or evidence-backed

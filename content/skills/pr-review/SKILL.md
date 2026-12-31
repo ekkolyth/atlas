@@ -17,7 +17,7 @@ A reviewer asked to do both at once does neither: hunting rewards suspicion, ver
 
 `pr-review` fixes nothing. The only code it writes is a verifier's failing test (step 6). The fix prompts are the deliverable; a separate agent runs them.
 
-Use the [dispatch policy](../investigate/references/model-tiers.md): `frontier` models for this review's hunters and verifiers; one `mid` compatible Code Reviewer curates verifier evidence on large diffs. When called by `/implement`, run once for the completed implementation; the parent owns the milestone and [repair routing](../implement/references/final-review.md). It does not call another whole-branch review after repairs. A standalone user invocation remains available.
+Use the [dispatch policy](../research/references/model-tiers.md): `frontier` models for this review's hunters and verifiers; one `mid` compatible Code Reviewer curates verifier evidence on large diffs. When called by `/implement`, run once for the completed implementation; the parent owns the milestone and [repair routing](../implement/references/final-review.md). It does not call another whole-branch review after repairs. A standalone user invocation remains available.
 
 Assign a report directory before dispatch, using the parent's run folder when supplied or a `pr-review/<run>/` folder per the [logs layout](../atlas-log/references/logs.md) otherwise, whose path `../atlas-log/scripts/workspace pr-review <run>` prints. Save each hunter, curator manifest, scoped package, and verifier result there. Resume missing stages from those files after interruption; don't repeat finished work. Subagents return compact counts/status and paths; the human-facing report remains step 7's deliverable.
 

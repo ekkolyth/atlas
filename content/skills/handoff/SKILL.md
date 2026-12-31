@@ -6,7 +6,7 @@ argument-hint: "What will the next session be used for?"
 
 Write a handoff document so a fresh agent can continue the work. Output directly in chat — do NOT write to a file. The user copies it into a new agent.
 
-The output satisfies the **Handoff** contract in [the artifact contract](../investigate/references/artifacts.md).
+The output satisfies the **Handoff** contract in [the artifact contract](../research/references/artifacts.md).
 
 ## Inputs
 
@@ -60,7 +60,7 @@ Only names from the list below may appear in the "Suggested skills" section. Not
 
 **Skills shipped by this rule/skill package**:
 
-architecture, atlas-cleanup, atlas-init, atlas-log, atlas-modeling, atlas-recall, atlas-tools, atlas-update, blueprint, brand-kit, canvas, codebase-quality, commit, convex, design, diagnose, dream, git-guardrails, github-ci, handoff, ideas, implement, investigate, learn, markup-from-image, minutes, nextjs, pr, pr-review, relay, repair, resolve-conflicts, review, secure, setup, spec, tailwind, tanstack-form, tanstack-pacer, tanstack-query, tanstack-start, tanstack-table, ticket, triage, ui-audit, unify, watch, wiki, writing-for-agents, zod
+architecture, atlas-cleanup, atlas-init, atlas-log, atlas-modeling, atlas-recall, atlas-tools, atlas-update, blueprint, brand-kit, canvas, codebase-quality, commit, convex, design, diagnose, dream, git-guardrails, github-ci, handoff, ideas, implement, learn, markup-from-image, minutes, nextjs, pr, pr-review, relay, repair, research, resolve-conflicts, review, secure, setup, spec, tailwind, tanstack-form, tanstack-pacer, tanstack-query, tanstack-start, tanstack-table, ticket, triage, ui-audit, unify, watch, wiki, writing-for-agents, zod
 
 Suggest only names from the list that are installed.
 

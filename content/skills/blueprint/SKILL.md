@@ -6,9 +6,9 @@ disable-model-invocation: true
 
 # Blueprint
 
-Turn an approved spec into a plan an engineer executes without re-deriving contracts. Give exact files, behavior, interfaces, inspected patterns, and verification commands. Examples prevent invented patterns; they are not a demand for line-for-line copying. Use `frontier` planning and plan review per the [dispatch policy](../investigate/references/model-tiers.md).
+Turn an approved spec into a plan an engineer executes without re-deriving contracts. Give exact files, behavior, interfaces, inspected patterns, and verification commands. Examples prevent invented patterns; they are not a demand for line-for-line copying. Use `frontier` planning and plan review per the [dispatch policy](../research/references/model-tiers.md).
 
-Read the approved spec, and save the plan, wherever [the artifact contract](../investigate/references/artifacts.md) resolves the location — don't hardcode a path.
+Read the approved spec, and save the plan, wherever [the artifact contract](../research/references/artifacts.md) resolves the location — don't hardcode a path.
 
 Apply the router-resolved `contract-first.md` rule before planning dependent
 work. Reuse the spec’s agreed shape or no-change evidence; a missing agreement

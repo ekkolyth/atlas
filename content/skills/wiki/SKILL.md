@@ -39,7 +39,7 @@ QUALITY    architecture → dream
 - `diagnose` — something is broken and the cause isn't known yet.
 - `repair` — a diagnosis planned the fix; execute it.
 - `triage` — a pile of reports needs grouping before any of it is diagnosed.
-- `investigate` — unknowns need resolving before a decision or a fix.
+- `research` — unknowns need resolving before a decision or a fix.
 - `resolve-conflicts` — a merge or rebase is stuck mid-conflict.
 
 ## Quality

@@ -51,7 +51,7 @@ Write each ticket at the **altitude** of a mid-sized implementation slice:
 
 ## 4. Write the bodies
 
-Each body follows the **Ticket** contract in [the artifact contract](../investigate/references/artifacts.md). An agent picks it up cold — no access to this conversation — so it has to stand on its own. Write it per `writing.md`, in a peer's voice, not a formal report: short, direct, only what changes what the assignee does.
+Each body follows the **Ticket** contract in [the artifact contract](../research/references/artifacts.md). An agent picks it up cold — no access to this conversation — so it has to stand on its own. Write it per `writing.md`, in a peer's voice, not a formal report: short, direct, only what changes what the assignee does.
 
 - Current state, cited from the code read in step 1 — real paths, counts, field types. Show the offending lines where that's faster than describing them.
 - What a build or fix has to make true, as observable outcomes.

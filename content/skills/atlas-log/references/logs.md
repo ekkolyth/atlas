@@ -1,6 +1,6 @@
 # The logs layout
 
-Logs hold the working files a run produces and nobody else publishes: briefs, reports, review packages, and ledgers. Specs and plans are not logs; [the artifact contract](../../investigate/references/artifacts.md) places them.
+Logs hold the working files a run produces and nobody else publishes: briefs, reports, review packages, and ledgers. Specs and plans are not logs; [the artifact contract](../../research/references/artifacts.md) places them.
 
 ## Where a file goes
 

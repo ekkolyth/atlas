@@ -32,7 +32,7 @@ Do not skip this because the docs "look consistent with each other." Two docs ca
 
 ## 3. Name each contradiction as a thread
 
-One contradiction per thread, named and presented in `investigate`'s format (see the `investigate` skill), with the Evidence pulled from step 2 rather than restated. Rank the set most-severe-first: which thread, once resolved, collapses the others. That **load-bearing** thread heads the list.
+One contradiction per thread, named and presented in `research`'s format (see the `research` skill), with the Evidence pulled from step 2 rather than restated. Rank the set most-severe-first: which thread, once resolved, collapses the others. That **load-bearing** thread heads the list.
 
 Watch the framing error: contradictions that look like "two different designs" are often one system whose layers you misread. State your read, hold it loosely — step 4 corrects it.
 
@@ -40,7 +40,7 @@ Watch the framing error: contradictions that look like "two different designs" a
 
 ## 4. Route each thread
 
-These are design decisions — not yours to make. Drive every thread through `investigate`'s routing step, taking the load-bearing thread first since its answer often collapses the others.
+These are design decisions — not yours to make. Drive every thread through `research`'s routing step, taking the load-bearing thread first since its answer often collapses the others.
 
 Record each decision as it lands. When an answer contradicts a doc, that doc gets edited in step 6 — not silently dropped.
 
