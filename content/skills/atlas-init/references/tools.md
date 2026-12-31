@@ -1,6 +1,6 @@
 # Tools entries — `tools/<domain-slug>.md`
 
-Reads or writes one `tools/<domain-slug>.md` entry — the atlas surface recording exactly one approved tool per domain — library, CLI, or workflow tool alike, plus what else was considered and why it lost. A registered domain is a pure lookup: read the file, hand back the approved pick, and don't relitigate a decision that's already made. An unregistered domain flips into a short interview — what's approved, what else was considered, why the alternatives lost — and the answer gets written down so the next lookup for the same domain is instant. This is the direct, single-domain hit; `atlas-recall` is the fuzzy cross-surface search for when the domain key itself isn't known yet. Every write overwrites the target file in place; there's no separate history field to maintain by hand, because git already carries whatever came before once the atlas opts into tracking.
+Reads or writes one `tools/<domain-slug>.md` entry — the atlas surface recording exactly one approved tool per domain — library, CLI, or workflow tool alike, plus what else was considered and why it lost. A registered domain is a pure lookup: read the file, hand back the approved pick, and don't relitigate a decision that's already made. An unregistered domain gets a drafted entry — what's approved, what else was considered, why the alternatives lost — and once the user approves it, it gets written down so the next lookup for the same domain is instant. This is the direct, single-domain hit; `atlas-recall` is the fuzzy cross-surface search for when the domain key itself isn't known yet. Every write overwrites the target file in place; there's no separate history field to maintain by hand, because git already carries whatever came before once the atlas opts into tracking.
 
 ## Steps
 
@@ -29,7 +29,7 @@ Reads or writes one `tools/<domain-slug>.md` entry — the atlas surface recordi
 
 ### 2. Generate the slug
 
-Kebab-case the domain — lowercase, collapse every run of non-alphanumeric characters to a single `-`, trim leading/trailing `-`. Same rule every other surface's slug follows. Unlike a context `title` or a vocabulary `term`, a domain has no separate human-readable label — the frontmatter `domain` field IS the slug, so write the normalized string into both the filename and the `domain` field rather than keeping the user's original casing or spacing (`HTTP Client` → `http-client`, in the filename and in the frontmatter alike). Show the generated slug and let the user override it before anything gets written.
+Kebab-case the domain — lowercase, collapse every run of non-alphanumeric characters to a single `-`, trim leading/trailing `-`. Same rule every other surface's slug follows. Unlike a context `title` or a vocabulary `term`, a domain has no separate human-readable label — the frontmatter `domain` field IS the slug, so write the normalized string into both the filename and the `domain` field rather than keeping the user's original casing or spacing (`HTTP Client` → `http-client`, in the filename and in the frontmatter alike). The slug is part of the draft in step 4, so the user can change it there.
 
 ### 3. Check whether the entry exists — this is the branch
 
@@ -38,7 +38,7 @@ Check whether `$ATLAS/tools/<slug>.md` already exists, then reconcile it against
 | atlas | Source | Do |
 |---|---|---|
 | nothing | nothing | ask for the approved choice |
-| nothing | one tool | ask whether it's approved |
+| nothing | one tool | draft it as `approved` |
 | a tool | same tool | agree — don't re-ask |
 | anything | two or more, or a mismatch | ask: migration drift, or intentional coexistence? |
 
@@ -49,15 +49,17 @@ Check whether `$ATLAS/tools/<slug>.md` already exists, then reconcile it against
 
 The resulting entry either names the approved tool and says what the rejected alternatives were, or defines the explicit boundary that justifies coexistence — two form libraries in one repo is a reconciliation question for the user, never a silent pick.
 
-### 4. Collect approved, alternatives, reason, and usage notes
+### 4. Draft approved, alternatives, reason, and usage notes
 
-`issue-tracker`, `branch-naming`, and `branch-policy` have their own schemas in [the entry format](entry-format.md); collect every field the schema shows. `branch-policy` has no `approved`, `alternatives`, or `reason`, so skip those three. In step 3, its source is the evidence listed under its schema, not manifests and imports.
+Draft every field below from the conversation and the source, then show the whole entry once, with its slug and path, for the user to approve or correct. Write nothing before the user approves the draft.
 
-- **Approved** — always ask: "what should the project use for `<domain>`?" When the domain is a well-known category, offer 2-3 sensible defaults inline based on the project's existing stack rather than asking the user to name one blind.
-- **Alternatives** — ask what else was considered, or what's already used elsewhere in the repo for the same need. Optional list of strings — omit the key if there's nothing to list.
-- **Reason** — ask for one sentence on why the alternatives lost, not why the approved pick is good — that's what usage notes are for. Optional.
+`issue-tracker`, `branch-naming`, and `branch-policy` have their own schemas in [the entry format](entry-format.md); draft every field the schema shows. `branch-policy` has no `approved`, `alternatives`, or `reason`, so skip those three. In step 3, its source is the evidence listed under its schema, not manifests and imports.
+
+- **Approved** — the tool the source shows, or the one the conversation settled. With neither, ask: "what should the project use for `<domain>`?" When the domain is a well-known category, offer 2-3 sensible defaults inline based on the project's existing stack rather than asking the user to name one blind.
+- **Alternatives** — what else the conversation says was considered, or what's already used elsewhere in the repo for the same need. Optional list of strings — omit the key if there's nothing to list.
+- **Reason** — one sentence on why the alternatives lost, not why the approved pick is good — that's what usage notes are for. Optional. When the conversation gives neither `alternatives` nor `reason`, ask for both in one line under the draft.
 - **Usage notes (body)** — the free prose: how to use it, an install command if one's worth recording (there's no dedicated frontmatter field for that), `[[related-context-slug]]` links to a `context/` decision that explains the pick — a wiki-link resolves by slug alone, so it never names the kind folder the target sits in. Optional, but worth writing once there's anything real to say.
-- **Vision check** — `$ATLAS/vision.md` present → judge whether the pick diverges from what it says. Divergence → propose one line naming it for the body prose (this surface has no `tension:` frontmatter key — that's context-only), for the user to confirm, edit, or drop. **The entry lands either way** — divergence is never grounds to reject or renegotiate the pick.
+- **Vision check** — `$ATLAS/vision.md` present → judge whether the pick diverges from what it says. Divergence → put one line naming it in the drafted body prose (this surface has no `tension:` frontmatter key — that's context-only), for the user to confirm, edit, or drop. **The entry lands either way** — divergence is never grounds to reject or renegotiate the pick.
 
 ### 5. Write the file
 
@@ -80,7 +82,7 @@ Reading is the cheap, habitual half — a lookup, a plain `ls $ATLAS/tools/`, or
 - **A domain has two competing choices in different packages** — one workspace package already uses one library for a need, another package reaches for a different one for the same need. Pin down which is canonical repo-wide and record the other as an alternative that lost.
 - **An alternative was tried and rejected** — the project actually attempted something and moved off it. `alternatives` + `reason` capture that so nobody re-proposes the same rejected pick the next time the domain comes up.
 
-None of these fitting is a real answer too — the first time an unregistered domain shows up mid-task, step 4's plain interview is enough; a domain nobody's ever debated doesn't need more than the obvious pick recorded.
+None of these fitting is a real answer too — the first time an unregistered domain shows up mid-task, step 4's draft is enough; a domain nobody's ever debated doesn't need more than the obvious pick recorded.
 
 ## Read-mode behavior
 

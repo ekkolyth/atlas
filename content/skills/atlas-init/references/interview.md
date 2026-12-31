@@ -6,23 +6,30 @@ Each pass drafts what the evidence states and shows the drafts in one message. I
 
 ## 1. Scaffold
 
-No atlas yet → follow **Scaffold** in [SKILL.md](../SKILL.md), then ask the one question in [ask about tracking](ask-about-tracking.md).
+No atlas yet → follow **Scaffold** in [SKILL.md](../SKILL.md).
 
 Atlas exists → keep everything in it and ask only about what's missing. A candidate whose slug is taken is already covered; drop it.
 
+When [the scan](scan.md) ran earlier in this conversation, nobody has confirmed what it wrote. Its report sets what the passes open with:
+
+- each entry it wrote goes first in its pass's list, for the same keep, edit, or drop
+- each conflict is a question in the pass it belongs to
+- each entry it reported as diverging from `vision.md` gets a drafted `tension:` line to confirm
+- its gaps are candidates: the vision dimensions nothing stated, and a missing `issue-tracker`, `branch-naming`, or `branch-policy`
+
 ## 2. Read the evidence
 
-Two inputs feed every pass: the original prompt and the code. Read the files listed under **Read the evidence** in [vision](vision.md) once, and don't re-read them per pass.
+Two inputs feed every pass: the original prompt and the repo. Find and read the sources as steps 2 and 3 of [the scan](scan.md) do: the docs, the tool evidence, and the tracker and branch evidence. Read them once, and don't re-read them per pass. When the scan ran earlier in this conversation, reuse what it read.
 
 The evidence supplies the drafts and decides what to ask. Neither the prompt nor a project plan gets written into the atlas unconfirmed. A new repo with only a prompt is a normal case, and so is existing code with no prompt; neither is a reason to skip a pass.
 
-**Done when** every file in that set that exists has been read.
+**Done when** every source on the scan's list has been read or falls under one of its exclusions.
 
 ## 3. Review a list of drafts
 
 The vocabulary, tools, and context passes each show their candidates as one numbered list in one message. The vision pass has its own steps.
 
-- **Draft every field.** Each candidate shows its slug and every field its schema in [the entry format](entry-format.md) takes, filled from the evidence. [Vocabulary](vocabulary.md), [tools](tools.md), and [context](context.md) say what earns an entry, how to build the slug, and what to check against the existing entries and the vision. Follow those parts and skip their per-field questions.
+- **Draft every field.** Each candidate shows its slug and every field its schema in [the entry format](entry-format.md) takes, filled from the evidence. [Vocabulary](vocabulary.md), [tools](tools.md), and [context](context.md) say what earns an entry, how to draft each field, and what to check against the existing entries and the vision. Follow them, and show the drafts in the list instead of one entry at a time.
 - **Mark what the evidence doesn't give.** Leave that field out of the draft and name it under the candidate, so the user can supply it in the same reply. A field the user doesn't supply stays out of the entry.
 - **Ask once per list.** The user replies keep, edit, or drop for each number. An edit that changes a draft gets shown again; a kept draft is settled.
 - **Write the kept and edited candidates** after the reply, before the next pass.
@@ -69,6 +76,11 @@ The evidence rarely shows these, so under the list ask in one line what else has
 
 ## 8. Report
 
-State what was scaffolded, what was proposed, and what was written. Tracked atlas → invoke `/commit`. Untracked → there is nothing to commit. Close by naming `/atlas-recall` for reading, and `/atlas-init` for every later change.
+State what was scaffolded, what was proposed, and what was written. Then run `git -C "$REPO_ROOT" check-ignore -q .agents/atlas/README.md`:
+
+- Exit 1, git sees the atlas → invoke `/commit`.
+- Exit 0, git ignores it → ask the one question in [ask about tracking](ask-about-tracking.md). On no, there is nothing to commit.
+
+Close by naming `/atlas-recall` for reading, and `/atlas-init` for every later change.
 
 **Done when** all four passes ran or were skipped for a stated reason, and every confirmed candidate is a file.

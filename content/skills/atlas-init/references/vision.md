@@ -33,7 +33,7 @@ The steps and forbidden patterns below are for the interview. [The scan](scan.md
 
 ### 1. Read the evidence
 
-Bounded, not a repo crawl. The interview reads this same set once for all its passes:
+Bounded, not a repo crawl. [The interview](interview.md) reads the scan's wider set instead, once for all its passes:
 
 - The root manifest for whatever ecosystem this is (`package.json`, `go.mod`,
   `Cargo.toml`, `pyproject.toml` — whichever exists).
@@ -67,6 +67,7 @@ The dimensions are fixed. The checklist below is the coverage guarantee:
 Write the three drafted dimensions as sections from what the evidence states,
 and show all three in one message. The user approves or corrects each. Show a
 corrected section again; an approved one is settled and is not shown again.
+Write each section to `vision.md` when it is approved, per step 5.
 
 A drafted dimension the evidence says nothing about moves to step 3 as a
 question. Non-goals are the usual case: docs state what is in and rarely what
@@ -107,15 +108,17 @@ complexity, and show them together in one message. The user approves or
 corrects each. A section the user corrects gets re-presented, not silently
 amended. Composite positions are normal: when the interview surfaced several
 complementary roles, the synthesis unifies them rather than forcing a pick
-between parts of the same vision.
+between parts of the same vision. Write each section to `vision.md` when it is
+approved, per step 5.
 
 ### 5. Write `vision.md`
 
-Only after every section is approved. Plain markdown at `$ATLAS/vision.md`: a
-`# Vision` title, then one `##` section per approved dimension in the table's
-order, prose bodies, no frontmatter. The approved section text is the file —
-synthesis happened in steps 2 and 4, so writing is transcription, not another
-edit pass.
+Write a section as soon as the user approves it, and never before, so an
+interview that stops early keeps what was approved. Plain markdown at
+`$ATLAS/vision.md`: a `# Vision` title, then one `##` section per approved
+dimension in the table's order, prose bodies, no frontmatter. The approved
+section text is the file — synthesis happened in steps 2 and 4, so writing is
+transcription, not another edit pass.
 
 ### 6. Report
 
@@ -132,10 +135,12 @@ diverging from it should carry a `tension:` line.
 `$ATLAS/vision.md` present → never re-interview from scratch and never
 overwrite wholesale.
 
-1. Read the current doc. Show its section list.
+1. Read the current doc. Show its section list, and name the dimensions that
+   have no section: an interview that stopped early leaves those.
 2. `[dimension]` argument given → revisit that dimension. Otherwise ask which
-   dimensions the user wants revisited — direction shifts rarely touch all of
-   them.
+   dimensions the user wants revisited or finished — direction shifts rarely
+   touch all of them. A dimension with no section runs through steps 2 to 5
+   above, not the diff below.
 3. Interview only those dimensions, with the current section text as the
    starting position to challenge rather than a blank slate.
 4. Present every changed section **as a diff against the current text** — what
