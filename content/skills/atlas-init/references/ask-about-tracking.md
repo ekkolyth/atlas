@@ -11,10 +11,11 @@ Yes → only the secrets stay out:
 That line is not optional. Nothing else ignores `.atlas/`, so without it the
 next commit ships every token in `creds.json`.
 
-No → the whole atlas stays out:
+No → the atlas stays out, except the sync record `atlas sync` reads on a fresh clone:
 
 ```gitignore
-.atlas/
+.atlas/*
+!.atlas/.atlas.config.json
 ```
 
 Tell the user to verify with `git check-ignore -q` against a real *file* path,

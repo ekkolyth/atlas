@@ -251,8 +251,9 @@ Nothing ignores `.atlas/` on its own, so a tracked atlas needs one line in
 ```
 
 **That line is not optional.** Without it the next commit ships every bearer
-token in the file. A project that keeps its atlas local ignores `.atlas/`
-instead.
+token in the file. A project that keeps its atlas local ignores `.atlas/*`
+instead, keeping `!.atlas/.atlas.config.json` so a fresh clone still has the
+sync record.
 
 **Verify rather than assume.** Run `git check-ignore -q` against
 a real *file* path, never a directory. Exit 0 means ignored and exit 1 means

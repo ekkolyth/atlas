@@ -110,9 +110,6 @@ pub(crate) fn scaffold_shared_home(root: &Path) -> Result<SharedHome, String> {
     scaffold_local_layer(&root.join(".agents/rules/local"))?;
     // Zed uses the shared rules directory, so another harness must not clear it.
     let mut warnings = Vec::new();
-    if move_legacy_credentials(root)? {
-        warnings.push("credentials moved from .claude/atlas/credentials".into());
-    }
     let scaffolded_creds = scaffold_credentials(&root.join(config::REPO_DIR))?;
     // a pre-migration repo keeps its own rules and atlas where no harness
     // installed today will look; say so on every install, not just Claude's
@@ -128,87 +125,6 @@ pub(crate) fn scaffold_shared_home(root: &Path) -> Result<SharedHome, String> {
         scaffolded_creds,
         warnings,
     })
-}
-
-// Populated credentials never get replaced by an empty scaffold. A preexisting
-// destination directory is merged only when none of its entries collide.
-fn move_legacy_credentials(root: &Path) -> Result<bool, String> {
-    let legacy = root.join(".claude/atlas/credentials");
-    let current = root.join(config::REPO_DIR).join("credentials");
-    if !legacy.is_dir()
-        || (current.join("creds.json").exists() && legacy.join("creds.json").exists())
-    {
-        return Ok(false);
-    }
-    match fs::symlink_metadata(&legacy) {
-        Ok(metadata) if metadata.file_type().is_symlink() => {
-            return Err(format!(
-                "refusing symlinked credentials directory: {}",
-                legacy.display()
-            ));
-        }
-        Ok(_) => {}
-        Err(error) => return Err(format!("failed to inspect {}: {error}", legacy.display())),
-    }
-    match fs::symlink_metadata(&current) {
-        Ok(metadata) if metadata.file_type().is_symlink() => {
-            return Err(format!(
-                "refusing symlinked credentials directory: {}",
-                current.display()
-            ));
-        }
-        Ok(metadata) if !metadata.is_dir() => {
-            return Err(format!(
-                "credentials destination is not a directory: {}",
-                current.display()
-            ));
-        }
-        Ok(_) => {
-            let legacy_entries = fs::read_dir(&legacy)
-                .map_err(|error| format!("failed to read {}: {error}", legacy.display()))?;
-            let mut entries = Vec::new();
-            for entry in legacy_entries {
-                let entry = entry
-                    .map_err(|error| format!("failed to read legacy credential entry: {error}"))?;
-                let destination = current.join(entry.file_name());
-                match fs::symlink_metadata(&destination) {
-                    Ok(_) => {
-                        return Err(format!(
-                            "refusing to overwrite credential during migration: {}",
-                            destination.display()
-                        ));
-                    }
-                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-                    Err(error) => {
-                        return Err(format!(
-                            "failed to inspect credential destination {}: {error}",
-                            destination.display()
-                        ));
-                    }
-                }
-                entries.push((entry.path(), destination));
-            }
-            for (source, destination) in entries {
-                fs::rename(&source, &destination).map_err(|error| {
-                    format!(
-                        "failed to move legacy credential {} to {}: {error}",
-                        source.display(),
-                        destination.display()
-                    )
-                })?;
-            }
-            fs::remove_dir(&legacy)
-                .map_err(|error| format!("failed to remove empty {}: {error}", legacy.display()))?;
-            return Ok(true);
-        }
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-        Err(error) => return Err(format!("failed to inspect {}: {error}", current.display())),
-    }
-    fs::create_dir_all(root.join(config::REPO_DIR))
-        .map_err(|error| format!("failed to create {}: {error}", config::REPO_DIR))?;
-    fs::rename(&legacy, &current)
-        .map_err(|error| format!("failed to move legacy credentials: {error}"))?;
-    Ok(true)
 }
 
 fn mirror_local_layer(agent: Agent, root: &Path) -> Result<(), String> {
@@ -1240,120 +1156,28 @@ mod tests {
     }
 
     #[test]
-    fn shared_home_moves_populated_legacy_credentials_instead_of_scaffolding() {
-        let fixture = fixture_dir();
-        let root = fixture.join("repo");
-        write(
-            &root.join(".claude/atlas/credentials/creds.json"),
-            "{\"token\":\"keep\"}\n",
-        );
-        write(&root.join(".claude/atlas/credentials/other-token"), "x");
-        let stage = codex_stage(&fixture);
-
-        let report = install_agent(Agent::Codex, &stage, &root).unwrap();
-
-        assert_eq!(
-            std::fs::read_to_string(root.join(".atlas/credentials/creds.json")).unwrap(),
-            "{\"token\":\"keep\"}\n"
-        );
-        assert!(root.join(".atlas/credentials/other-token").exists());
-        assert!(!root.join(".claude/atlas/credentials").exists());
-        assert!(!report.scaffolded_creds);
-        assert!(report
-            .warnings
-            .iter()
-            .any(|w| w == "credentials moved from .claude/atlas/credentials"));
-        std::fs::remove_dir_all(fixture).unwrap();
-    }
-
-    #[test]
-    fn shared_home_keeps_existing_credentials_when_moving_legacy_credentials() {
+    fn shared_home_leaves_legacy_credentials_for_atlas_migrate() {
         let fixture = fixture_dir();
         let root = fixture.join("repo");
         write(
             &root.join(".claude/atlas/credentials/creds.json"),
             "{\"token\":\"legacy\"}\n",
         );
-        write(&root.join(".atlas/credentials/other-token"), "current");
         let stage = codex_stage(&fixture);
 
         let report = install_agent(Agent::Codex, &stage, &root).unwrap();
 
         assert_eq!(
-            std::fs::read_to_string(root.join(".atlas/credentials/creds.json")).unwrap(),
+            std::fs::read_to_string(root.join(".claude/atlas/credentials/creds.json")).unwrap(),
             "{\"token\":\"legacy\"}\n"
         );
         assert_eq!(
-            std::fs::read_to_string(root.join(".atlas/credentials/other-token")).unwrap(),
-            "current"
-        );
-        assert!(!root.join(".claude/atlas/credentials").exists());
-        assert!(!report.scaffolded_creds);
-        std::fs::remove_dir_all(fixture).unwrap();
-    }
-
-    #[test]
-    fn shared_home_retries_remaining_legacy_credentials_after_partial_migration() {
-        let fixture = fixture_dir();
-        let root = fixture.join("repo");
-        write(
-            &root.join(".atlas/credentials/creds.json"),
-            "{\"token\":\"current\"}\n",
-        );
-        write(
-            &root.join(".claude/atlas/credentials/other-token"),
-            "legacy",
-        );
-        let stage = codex_stage(&fixture);
-
-        let report = install_agent(Agent::Codex, &stage, &root).unwrap();
-
-        assert_eq!(
             std::fs::read_to_string(root.join(".atlas/credentials/creds.json")).unwrap(),
-            "{\"token\":\"current\"}\n"
+            "{}\n"
         );
-        assert_eq!(
-            std::fs::read_to_string(root.join(".atlas/credentials/other-token")).unwrap(),
-            "legacy"
-        );
-        assert!(!root.join(".claude/atlas/credentials").exists());
-        assert!(!report.scaffolded_creds);
         assert!(report
             .warnings
-            .iter()
-            .any(|w| w == "credentials moved from .claude/atlas/credentials"));
-        std::fs::remove_dir_all(fixture).unwrap();
-    }
-
-    #[test]
-    fn shared_home_refuses_to_overwrite_existing_credential_during_migration() {
-        let fixture = fixture_dir();
-        let root = fixture.join("repo");
-        write(
-            &root.join(".claude/atlas/credentials/creds.json"),
-            "{\"token\":\"legacy\"}\n",
-        );
-        write(
-            &root.join(".claude/atlas/credentials/other-token"),
-            "legacy",
-        );
-        write(&root.join(".atlas/credentials/other-token"), "current");
-        let stage = codex_stage(&fixture);
-
-        let error = match install_agent(Agent::Codex, &stage, &root) {
-            Ok(_) => panic!("credential collision should fail migration"),
-            Err(error) => error,
-        };
-
-        assert!(error.contains("refusing to overwrite credential during migration"));
-        assert_eq!(
-            std::fs::read_to_string(root.join(".claude/atlas/credentials/other-token")).unwrap(),
-            "legacy"
-        );
-        assert_eq!(
-            std::fs::read_to_string(root.join(".atlas/credentials/other-token")).unwrap(),
-            "current"
-        );
+            .contains(&"legacy .claude/atlas present; run /atlas-migrate".to_string()));
         std::fs::remove_dir_all(fixture).unwrap();
     }
 
