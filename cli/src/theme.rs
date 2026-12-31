@@ -21,6 +21,10 @@ pub(crate) fn muted() -> console::Style {
     console::Style::new().dim()
 }
 
+pub(crate) fn strong() -> console::Style {
+    console::Style::new().bold()
+}
+
 // the error line goes to stderr, so its color support is what counts
 pub(crate) fn error() -> console::Style {
     console::Style::new().red().bold().for_stderr()

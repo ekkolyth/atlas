@@ -19,7 +19,7 @@ Extracting an existing page, section, or prototype into reusable components, and
 - Merge classes with the project's class-merge helper (`cn`, `clsx`, or similar). Use whatever the project already has.
 - Extract form controls by HTML element: one `Input` for every `<input>` type, one `Select`, one `Textarea`. Never make type-specific components like `EmailInput` or `PasswordInput`. Check for existing ones first.
 - When two or more elements share structure and styling and differ only in props such as label, placeholder, or type, make one component parameterized by those props.
-- After extracting, scan for shared patterns that are still duplicated: section container with max-width and padding, heading group (eyebrow, heading, subheading), card shell, button styles. Extract those too.
+- After extracting, scan for shared patterns that are still duplicated: section container with max-width and padding, heading group (heading, subheading), card shell, button styles. Extract those too.
 - Always use existing project components when they exist, rather than creating new ones.
 
 ## Check

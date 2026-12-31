@@ -1,6 +1,6 @@
 ---
 name: changeset
-description: "[atlas] use when a branch needs its changeset release notes drafted against the base branch and approved before any file is written"
+description: "[atlas] use when a branch needs changelog entries drafted as changeset files against the base branch, approved before any are written"
 ---
 
 # Changeset
@@ -23,37 +23,37 @@ Use only commits since the merge base. Read files with `git --no-pager show HEAD
 
 **Done when** you have the branch name, the base branch, both commit IDs and the complete changed-path list.
 
-## 2. Resolve existing notes
+## 2. Resolve existing changelog entries
 
-Compare `.changeset/` at the two commits. Identify pending changeset Markdown files, excluding documentation and config. Distinguish new or modified notes from unchanged notes inherited from the base branch. Leave inherited notes alone. A deleted note isn't pending.
+Compare `.changeset/` at the two commits. Identify pending changeset Markdown files, excluding documentation and config. Distinguish new or modified entries from unchanged entries inherited from the base branch. Leave inherited entries alone. A deleted entry isn't pending.
 
-If the branch has existing notes or local note changes, list paths and committed package bumps, flag local changes separately and ask how to handle them. Offer only choices that leave one note per package, or pause. For a combined note, ask whether to split it or stop. If the user wants to keep it combined, stop rather than adding duplicates. Protect local work: if a proposed edit overlaps it, ask the user to resolve the overlap before writing.
+If the branch has existing entries or local changes to entries, list paths and committed package bumps, flag local changes separately and ask how to handle them. Offer only choices that leave one entry per package, or pause. For a combined entry, ask whether to split it or stop. If the user wants to keep it combined, stop rather than adding duplicates. Protect local work: if a proposed edit overlaps it, ask the user to resolve the overlap before writing.
 
-**Done when** there are no such notes or the user has decided how to handle them. This decision isn't approval to write.
+**Done when** there are no such entries or the user has decided how to handle them. This decision isn't approval to write.
 
 ## 3. Identify what ships
 
 Read the committed release guidance, `.changeset/config.json` and workspace manifests. Read `git --no-pager diff --find-renames <base>...HEAD -- <paths>` in manageable groups. Trace shared code to each public entry point. Check changes against actual callers, tests and docs on both sides. Skip internal work unless it changes what consumers experience.
 
-For every affected package, recommend a bump independently, even if a note already exists. Follow release policy and precedent, especially before 1.0. Otherwise use patch for fixes, minor for compatible additions and major for breaking changes. Flag assumptions and explain differences from existing bumps.
+For every affected package, recommend a bump independently, even if an entry already exists. Follow release policy and precedent, especially before 1.0. Otherwise use patch for fixes, minor for compatible additions and major for breaking changes. Flag assumptions and explain differences from existing bumps.
 
 If nothing warrants a release, explain why and stop.
 
 **Done when** every changed area is accounted for and each releasable package has a supported list of consumer changes and a bump recommendation.
 
-## 4. Draft one note per package
+## 4. Draft one changelog entry per package
 
-Read [the writing examples](references/writing.md) before drafting. Use a distinct `.changeset/<package>-<topic>.md` path or the agreed existing path. Start each file with YAML between `---` lines containing one quoted manifest package name mapped to its recommended bump. Keep the reasoning outside the file.
+Read [the changelog entry reference](../writing-for-humans/references/changelog-entry.md) before drafting. Use a distinct `.changeset/<package>-<topic>.md` path or the agreed existing path. Start each file with YAML between `---` lines containing one quoted manifest package name mapped to its recommended bump. Keep the reasoning outside the file.
 
-If an existing note would duplicate a draft, resolve that with the user first.
+If an existing entry would duplicate a draft, resolve that with the user first.
 
-**Done when** each package has one complete note that makes sense on its own.
+**Done when** each package has one complete changelog entry that makes sense on its own.
 
 ## 5. Read it as a teammate
 
-Check old names against the merge base and replacements, examples and links against HEAD. Compare published peer dependencies and runtime requirements before and after. Keep required install steps and versions in the affected package's note, even when shortening it. Check for platform differences. Read each sentence aloud in your head. Cut anything that doesn't help someone understand the change or act on it.
+Check old names against the merge base and replacements, examples and links against HEAD. Compare published peer dependencies and runtime requirements before and after. Keep required install steps and versions in the affected package's entry, even when shortening it. Check for platform differences.
 
-Aim for one sentence per fix or feature and under 100 words per package. Spend extra words only on required upgrade steps. Replace export lists with one useful example. For long rename lists, show the pattern and exceptions, pointing to a verified migration guide for the full mapping. Skip details about other platforms.
+Hold each entry to the length the changelog entry reference sets.
 
 **Done when** every claim has evidence, each consumer change appears once per relevant package and the first sentence tells the reader what matters.
 
@@ -67,9 +67,9 @@ For revisions, show the revised preview and ask again.
 
 ## 7. Apply, check and commit
 
-Recheck HEAD, the merge base and affected note paths. If the comparison or any target changed, stop and refresh the preview. Write only approved changeset files and apply only approved removals. Leave versioning and publishing out of this workflow.
+Recheck HEAD, the merge base and affected entry paths. If the comparison or any target changed, stop and refresh the preview. Write only approved changeset files and apply only approved removals. Leave versioning and publishing out of this workflow.
 
-Run `changeset status --verbose` with the repo's package manager, and `git --no-pager diff --check -- .changeset`. Take the package manager from the atlas `tools/` entry, else from the manifest's `packageManager` field or the lockfile. Inspect new files separately because Git's diff omits untracked files. Compare the resulting package names and bumps with the approved plan, accounting for inherited notes and dependency bumps.
+Run `changeset status --verbose` with the repo's package manager, and `git --no-pager diff --check -- .changeset`. Take the package manager from the atlas `tools/` entry, else from the manifest's `packageManager` field or the lockfile. Inspect new files separately because Git's diff omits untracked files. Compare the resulting package names and bumps with the approved plan, accounting for inherited entries and dependency bumps.
 
 When the result matches the approved plan, commit the written and removed changeset files with `/commit`. The approval in step 6 covers this commit, so don't ask again. On a discrepancy or a check that couldn't run, leave the files uncommitted and say why.
 

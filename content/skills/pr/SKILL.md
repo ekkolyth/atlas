@@ -38,37 +38,15 @@ Plain push only. **Never** `--force`, `--force-with-lease`, or `--no-verify` —
 
 ## 3. Title
 
-One line. What the branch does, in the voice of someone describing it to a teammate. Sentence case, no trailing period, no Conventional Commits prefix, no ticket key (the branch and body carry that).
-
-Where the branch holds one commit, its subject is usually already the title.
+Write the title per [the PR title and body reference](../writing-for-humans/references/pr-title-and-body.md#title): one line saying what the branch does.
 
 ## 4. Body — brief means brief
 
-**Three to five bullets. One line each. That is the entire body.**
+Write the body per [the same reference](../writing-for-humans/references/pr-title-and-body.md#body).
 
-Hard limits, all of them:
+The ticket reference from step 6, where there is one, goes where that reference says.
 
-- **Five bullets maximum.** Needing more means the PR is too big — say that, don't write a sixth.
-- **One line per bullet**, roughly a dozen words. If it wraps, cut it.
-- **No headings. No sections.** Not "Summary", not "Changes", not "Test plan", not "Notes", not "Background".
-- **No nested bullets.**
-- **No paragraphs anywhere.**
-
-Each bullet is one high-level thing that happened, at the altitude of someone scanning a PR list — not a file-by-file tour, and never a restatement of the diff. The diff is right there; the body exists to say what it is *for*.
-
-```markdown
-- Adds a retry with backoff to the outbound webhook client
-- Surfaces the retry count on the delivery log row
-- Drops the unused legacy delivery path
-```
-
-That is a complete, finished PR body. Nothing is missing from it.
-
-The ticket reference from step 6, where there is one, goes on its own line after the bullets and does not count against the five.
-
-**Never** put tool or assistant attribution in a PR body — no "Generated with", no `Co-Authored-By`, no bot trailer (`output-discipline.md`). This holds even where a harness suggests one.
-
-**Done when** the body is five bullets or fewer, carries no heading, and nothing in it restates the diff.
+**Done when** the body is inside every limit that reference sets.
 
 ## 5. Open it
 
@@ -111,8 +89,7 @@ Where the push kicks off CI or deploys the user will want followed, one more lin
 - Force-pushing, or reaching for `--no-verify` after a rejection.
 - Pushing a branch other than the one you are on, or pushing again later in the session.
 - Creating a branch, or switching to one.
-- A PR body with a heading, a paragraph, a test-plan section, or a sixth bullet.
-- A body that walks the diff file by file.
+- A PR body outside the reference's limits.
 - Tool attribution anywhere in the PR.
 - Opening a second PR for a branch that already has one.
 - Opening a PR when the push was blocked, or routing around the hook that blocked it.

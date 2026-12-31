@@ -16,6 +16,7 @@ Dark-mode styling, converting a light-only UI, auditing contrast, and dark-mode 
 - Dark mode keeps the same contrast ratios as light mode. It doesn't invert colors.
 - Dark mode needn't keep every detail of the light design. It only has to look good.
 - Follow the operating system's `prefers-color-scheme` through Tailwind's `dark:`. Add a manual toggle only when the user asks for one.
+- A surface that ships in one theme is the user's call. When they ask for one, pick it from where the surface is used: dark for a screen read in a dim room or beside video, light for one read in daylight or printed. Never pick dark because the product is technical.
 - Remove shadows in dark mode with `dark:shadow-none`.
 - On a dark-only site, add `scheme-only-dark` to `<html>` or the top-level element, so scrollbars, form controls, and `color-scheme` render dark.
 

@@ -1,6 +1,6 @@
 # Heading groups
 
-The headline, subheadline, and optional eyebrow at the top of a marketing or landing page section: hero, feature grid, team grid, pricing table, testimonials, CTA. These rules apply to promotional sections only, not to blog posts, articles, documentation, or editorial content.
+The headline and subheadline at the top of a marketing or landing page section: hero, feature grid, team grid, pricing table, testimonials, CTA. These rules apply to promotional sections only, not to blog posts, articles, documentation, or editorial content.
 
 - Never constrain the width of the heading group's wrapper. No `max-w-*`, no `max-lg:max-w-*`, no width of any kind on the wrapper `<div>`. Constrain each text element on its own with `max-w-[*ch]`, by its text size:
 
@@ -22,5 +22,6 @@ The headline, subheadline, and optional eyebrow at the top of a marketing or lan
   </div>
   ```
 
+- For a label above the headline, see [Generic looks](generic-looks.md).
 - Left-align the heading group when the subheadline is longer than about 120 characters, roughly three lines when centered.
 - **Ask the user** if they request a centered layout and the subheadline is longer than about 120 characters. Offer a shortened rewrite that fits, and center only if they accept it. See the conflict rule in `SKILL.md`.

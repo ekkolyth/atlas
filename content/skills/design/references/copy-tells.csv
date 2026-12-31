@@ -1,0 +1,111 @@
+id,kind,text,fix
+hype-word,phrase,delve*,Write the fact the word stands in for.
+hype-word,phrase,tapestry,Write the fact the word stands in for.
+hype-word,phrase,testament,Write the fact the word stands in for.
+hype-word,phrase,realm,Write the fact the word stands in for.
+hype-word,phrase,embark*,Write the fact the word stands in for.
+hype-word,phrase,beacon,Write the fact the word stands in for.
+hype-word,phrase,myriad,Write the fact the word stands in for.
+hype-word,phrase,plethora,Write the fact the word stands in for.
+hype-word,phrase,elevat*,Write the fact the word stands in for.
+hype-word,phrase,unlock*,Write the fact the word stands in for.
+hype-word,phrase,unleash*,Write the fact the word stands in for.
+hype-word,phrase,empower*,Write the fact the word stands in for.
+hype-word,phrase,harness*,Write the fact the word stands in for.
+hype-word,phrase,supercharg*,Write the fact the word stands in for.
+hype-word,phrase,seamless*,Write the fact the word stands in for.
+hype-word,phrase,effortless*,Write the fact the word stands in for.
+hype-word,phrase,revolutionary,Write the fact the word stands in for.
+hype-word,phrase,transformative,Write the fact the word stands in for.
+hype-word,phrase,holistic,Write the fact the word stands in for.
+hype-word,phrase,bespoke,Write the fact the word stands in for.
+hype-word,phrase,synerg*,Write the fact the word stands in for.
+hype-word,phrase,leverag*,Write the fact the word stands in for.
+hype-word,phrase,reimagin*,Write the fact the word stands in for.
+hype-word,phrase,powerful,Write the fact the word stands in for.
+hype-word,phrase,robust,Write the fact the word stands in for.
+hype-word,phrase,nestled,Write the fact the word stands in for.
+hype-word,phrase,unparalleled,Write the fact the word stands in for.
+hype-word,phrase,cutting edge,Write the fact the word stands in for.
+hype-word,phrase,next level,Write the fact the word stands in for.
+hype-word,phrase,world class,Write the fact the word stands in for.
+hype-word,phrase,best in class,Write the fact the word stands in for.
+hype-word,phrase,game changing,Write the fact the word stands in for.
+hype-word,phrase,state of the art,Write the fact the word stands in for.
+soft-hype-word,phrase,innovative,Fine where literal. Replace it with a fact when it carries the claim.
+soft-hype-word,phrase,streamlined,Fine where literal. Replace it with a fact when it carries the claim.
+soft-hype-word,phrase,curated,Fine where literal. Replace it with a fact when it carries the claim.
+soft-hype-word,phrase,high quality,Fine where literal. Replace it with a fact when it carries the claim.
+soft-hype-word,phrase,hassle free,Fine where literal. Replace it with a fact when it carries the claim.
+soft-hype-word,phrase,unforgettable,Fine where literal. Replace it with a fact when it carries the claim.
+stock-phrase,phrase,in today's,Delete the line and start on the fact after it.
+stock-phrase,phrase,the power of,Delete the line and start on the fact after it.
+stock-phrase,phrase,the future of * is here,Delete the line and start on the fact after it.
+stock-phrase,phrase,say goodbye to,Delete the line and start on the fact after it.
+stock-phrase,phrase,whether you're,Delete the line and start on the fact after it.
+stock-phrase,phrase,join thousands of,Delete the line and start on the fact after it.
+stock-phrase,phrase,ready to transform,Delete the line and start on the fact after it.
+stock-phrase,phrase,made simple,Delete the line and start on the fact after it.
+stock-phrase,phrase,it's not just,Delete the line and start on the fact after it.
+leftover,phrase,i hope this helps,Remove it and reread the whole page.
+leftover,phrase,lorem ipsum,Remove it and reread the whole page.
+leftover,text,[Company Name],Remove it and reread the whole page.
+leftover,text,Certainly!,Remove it and reread the whole page.
+leftover,text,{{,Remove it and reread the whole page.
+leftover,text,**,Remove it and reread the whole page.
+held-back-fact,phrase,price on request,"Give the fact, or mark it as a labeled placeholder."
+held-back-fact,phrase,prices on request,"Give the fact, or mark it as a labeled placeholder."
+held-back-fact,phrase,sent after booking,"Give the fact, or mark it as a labeled placeholder."
+ing-clause,text,", ensuring",End the sentence at the fact.
+ing-clause,text,", making",End the sentence at the fact.
+ing-clause,text,", helping",End the sentence at the fact.
+ing-clause,text,", allowing",End the sentence at the fact.
+ing-clause,text,", enabling",End the sentence at the fact.
+ing-clause,text,", giving",End the sentence at the fact.
+question-reveal,phrase,the catch,State the answer as a plain sentence.
+question-reveal,phrase,the best part,State the answer as a plain sentence.
+question-reveal,phrase,the secret,State the answer as a plain sentence.
+inflated-verb,phrase,serves as,"Use ""is"" or ""has""."
+inflated-verb,phrase,stands as,"Use ""is"" or ""has""."
+inflated-verb,phrase,plays a key role,"Use ""is"" or ""has""."
+inflated-verb,phrase,plays a vital role,"Use ""is"" or ""has""."
+inflated-verb,phrase,plays a crucial role,"Use ""is"" or ""has""."
+em-dash,text,—,"Use a comma, a colon, or a period."
+exclamation-mark,text,!,Use a period in body text.
+typed-arrow,text,→,Drop the arrow after the link.
+typed-arrow,text,->,Drop the arrow after the link.
+worn-metaphor,phrase,landscape,Name the street or the thing.
+worn-metaphor,phrase,ecosystem,Name the street or the thing.
+worn-metaphor,phrase,journey,Name the street or the thing.
+worn-metaphor,phrase,hub,Name the street or the thing.
+worn-metaphor,phrase,where * meets,Name the street or the thing.
+worn-metaphor,phrase,in the heart of,Name the street or the thing.
+contrast-frame,phrase,isn't just,State the positive fact alone. Two per page at most.
+contrast-frame,phrase,not just,State the positive fact alone. Two per page at most.
+contrast-frame,phrase,not only,State the positive fact alone. Two per page at most.
+contrast-frame,phrase,more than just,State the positive fact alone. Two per page at most.
+contrast-frame,phrase,isn't another,State the positive fact alone. Two per page at most.
+contrast-frame,phrase,rather than,State the positive fact alone. Two per page at most.
+contrast-frame,phrase,instead of,State the positive fact alone. Two per page at most.
+contrast-frame,phrase,without the,State the positive fact alone. Two per page at most.
+negation-run,phrase,no * no,"Keep one run per page, and only when the reader can check each item."
+virtue-word,phrase,honest*,Show it with a fact or an admitted limit.
+virtue-word,phrase,calm,Show it with a fact or an admitted limit.
+virtue-word,phrase,quiet*,Show it with a fact or an admitted limit.
+virtue-word,phrase,genuinely,Show it with a fact or an admitted limit.
+virtue-word,phrase,truly,Show it with a fact or an admitted limit.
+virtue-word,phrase,simply,Show it with a fact or an admitted limit.
+virtue-word,phrase,thoughtful*,Show it with a fact or an admitted limit.
+virtue-word,phrase,intentional*,Show it with a fact or an admitted limit.
+virtue-word,phrase,dependable,Show it with a fact or an admitted limit.
+template-line,phrase,most popular,Keep it only where it is true and the reader needs it.
+template-line,phrase,no card required,Keep it only where it is true and the reader needs it.
+template-line,phrase,no credit card required,Keep it only where it is true and the reader needs it.
+reply-time,phrase,within one business day,"Say it once, from the brief."
+reply-time,phrase,within 24 hours,"Say it once, from the brief."
+round-proof-figure,phrase,#x faster,"Use only figures the brief gives, with their unit, in a sentence."
+round-proof-figure,text,",000+","Use only figures the brief gives, with their unit, in a sentence."
+page-describes-itself,phrase,this section,Delete it.
+page-describes-itself,phrase,below you'll find,Delete it.
+page-describes-itself,phrase,here are,Delete it.
+page-describes-itself,phrase,here's what,Delete it.

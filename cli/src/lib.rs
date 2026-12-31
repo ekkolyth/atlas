@@ -2,6 +2,7 @@ use clap::{Parser, Subcommand};
 
 mod atomic;
 mod config;
+mod design;
 mod ecosystem;
 mod global;
 pub mod home;
@@ -32,6 +33,8 @@ enum Commands {
     Sync(sync::AtlasArgs),
     /// Replace this binary with the latest CLI release
     Upgrade,
+    /// Search the design catalog or check a page's copy
+    Design(design::DesignArgs),
 }
 
 pub fn run_cli() {
@@ -41,6 +44,7 @@ pub fn run_cli() {
         Commands::Install(args) => install::run(&args, &releases),
         Commands::Sync(args) => sync::run(&args, &releases),
         Commands::Upgrade => upgrade::run(&releases),
+        Commands::Design(args) => design::run(&args),
     };
     if let Err(error) = result {
         eprintln!("{} {error}", theme::error().apply_to("atlas:"));

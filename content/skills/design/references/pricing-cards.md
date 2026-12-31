@@ -2,7 +2,7 @@
 
 Pricing tiers, pricing tables, plan comparisons, and emphasized or recommended plans.
 
-- Emphasize a plan with its button styling and optional "Popular" or "Recommended" text. Never give the whole card a different background color.
+- Emphasize a plan with its button styling and optional "Recommended" text. Use "Popular" only when the brief says which plan is chosen most ([Copy tells](copy-tells.md)). Never give the whole card a different background color.
 - Make feature checkmarks follow [Icons](icons.md): `size-4 h-lh`, so they center with the text.
 - Keep the emphasized card a grid sibling of the others, never a separate section.
 - Align the buttons across cards. Put `flex flex-col justify-between` on each card and wrap everything above the button in one `<div>`, so the button sits at the bottom:

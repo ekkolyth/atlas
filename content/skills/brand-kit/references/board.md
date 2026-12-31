@@ -41,7 +41,14 @@ The board follows the design-under-review exception in `../../canvas/SKILL.md` Â
 
 ## Art direction
 
-Pick one bold, concept-appropriate direction, such as brutally minimal, maximalist, retro-futuristic, organic, luxury, playful, editorial, brutalist, art deco, soft, or industrial. Define:
+Derive the direction from the people the product is for, not from a list of style names:
+
+1. Write one sentence each for what the product does that others don't, who uses it and where, and what the page has to prove.
+2. List five to seven things that audience already knows by sight: publications, tools, places, packaging, signage, notation, screens. For each, note its background and main colors, its type, and the one detail that makes it recognizable.
+3. Drop the look every product in this category ships, and drop its plain opposite.
+4. Pick the candidate that best carries the sentence from step 1, and build the direction from its colors, type, and one detail.
+
+Define:
 
 - Purpose: what visitors should understand, trust, and do.
 - Tone: three to five strong adjectives.
@@ -50,6 +57,7 @@ Pick one bold, concept-appropriate direction, such as brutally minimal, maximali
 
 Avoid:
 
+- The four looks generated pages fall into whatever the subject: a cream background with a high-contrast serif and a terracotta or red accent; near-black with one neon accent and glowing edges; newspaper-style hairlines with an italic serif and small tracked monospace labels; flat saturated color with black boxes, hard offset shadows, and heavy condensed type. Use one only when the brief calls for it.
 - Inter, Roboto, Arial, system fonts, or other overused neutral type unless requested.
 - Purple-blue gradients on white, generic glassmorphism, bland SaaS dashboards, default rounded cards, cookie-cutter layouts, and decoration unrelated to the brand.
 - Cramped layouts, busy collages, overfilled sections, dense rows of tiny cards, and excessive annotations.

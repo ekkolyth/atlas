@@ -5,7 +5,8 @@ applyTo: "**/*.tsx"
 
 # UI / Design
 
-- Minimal, calm UI.
+- Minimal, calm UI is the default on every surface.
+- A project can pivot to a louder look. The pivot is a decision the user makes and the project's atlas records; the `design` skill's references describe the options. Without a recorded pivot or a direct request, stay calm.
 
 ## Text Colors
 
