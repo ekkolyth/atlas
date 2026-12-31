@@ -1,6 +1,6 @@
-# All out
+# Advanced effects
 
-Pushing one part of an existing interface with heavier browser capabilities, such as view transitions, scroll-driven animation, or canvas and WebGL. This is the furthest move away from the calm default, so open it only when the user asks for a named part to go all out.
+Pushing one part of an existing interface with heavier browser capabilities, such as view transitions, scroll-driven animation, or canvas and WebGL. This is the furthest move away from the calm default, so open it only when the user asks for these effects on a named part.
 
 ## Procedure
 

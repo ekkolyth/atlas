@@ -96,7 +96,7 @@ Use a native `<input type="radio">`, styled the same way. Center it with text th
 
 ## Toggles
 
-Use a native `<input type="checkbox">`. Use `w-9` as the default width and change only the width to resize. Keep the label or `aria-label` rules above.
+Use a native `<input type="checkbox">`. Use `w-9` as the default width and change only the width to resize. Keep the visible-label rule above.
 
 ```html
 <div

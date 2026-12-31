@@ -38,7 +38,6 @@ How each part of a marketing page is written, from the hero to the footer. Open 
 - Use a question only in the FAQ and the close.
 - Vary the shapes. Don't repeat a noun in neighboring headings or a phrase in any two.
 - Test each heading: if a competitor could use it unchanged, rewrite it from the fact sheet.
-- Never set a small label above a heading. The heading names its part alone.
 
 ## About and story
 

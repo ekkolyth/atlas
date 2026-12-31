@@ -45,7 +45,7 @@ These look like good copy, which is why they pass review.
 - **Three polished testimonials,** each a small story with a number and a punchline. Fix: only quotes the brief gives, word for word. None is fine.
 - **The same few names on unrelated pages.** Models reuse a small set of first names, company names, and cities. Fix: names of people come from the brief. A stand-in person follows [Placeholder content](placeholder-content.md).
 - **Every section built the same way:** a claim heading, a short paragraph, three or four cards. Step numbers on features that read in any order, "Most popular" on the middle plan, and "No card required" under every button belong to the same pattern. Fix: shape each section from the reader's questions, as in [Copy method](copy-method.md).
-- **A small label set above a heading.** Fix: remove it. The heading names its part alone.
+- **A small label set above a heading.** Fix: see [Generic looks](generic-looks.md).
 - **A promised reply time** ("We reply within one business day") or **"since" with a year,** repeated across the page. Fix: once each, from the brief.
 - **Round, unsourced proof figures:** "2x faster", "5,000+ customers". Fix: only figures the brief gives, with their unit, in a sentence.
 - **Perfectly even lengths:** every card and paragraph the same size. Fix: spend words where the brief knows most. One section may run long and another may be two lines.

@@ -22,6 +22,6 @@ The headline and subheadline at the top of a marketing or landing page section: 
   </div>
   ```
 
-- Never set a small label above the headline. The headline names its section alone. See [Generic looks](generic-looks.md).
+- For a label above the headline, see [Generic looks](generic-looks.md).
 - Left-align the heading group when the subheadline is longer than about 120 characters, roughly three lines when centered.
 - **Ask the user** if they request a centered layout and the subheadline is longer than about 120 characters. Offer a shortened rewrite that fits, and center only if they accept it. See the conflict rule in `SKILL.md`.

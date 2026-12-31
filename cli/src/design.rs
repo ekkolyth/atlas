@@ -403,9 +403,12 @@ fn decode_entities(source: &str) -> String {
     while let Some(start) = rest.find('&') {
         text.push_str(&rest[..start]);
         rest = &rest[start..];
-        let decoded = rest
-            .find(';')
-            .and_then(|end| Some((entity(&rest[1..end])?, end + 1)));
+        // stopping at the first character no entity name holds keeps a file full
+        // of `&` from being rescanned to its end each time
+        let decoded = rest[1..]
+            .find(|c: char| !c.is_ascii_alphanumeric() && c != '#')
+            .filter(|end| rest[1 + end..].starts_with(';'))
+            .and_then(|end| Some((entity(&rest[1..1 + end])?, end + 2)));
         let (character, length) = decoded.unwrap_or(('&', 1));
         text.push(character);
         rest = &rest[length..];
@@ -429,7 +432,8 @@ fn entity(name: &str) -> Option<char> {
 }
 
 enum Pattern {
-    // a run of words; `*` stands for any one word, and a trailing `*` for any ending
+    // a run of words; `*` stands for any one word, a trailing `*` for any ending,
+    // and a leading `#` for a number
     Phrase(Vec<String>),
     // exact characters, for punctuation and symbols
     Text(String),
@@ -439,6 +443,30 @@ struct Tell {
     id: String,
     pattern: Pattern,
     fix: String,
+}
+
+// split like the page's words, with `*` and `#` kept as wildcards
+fn phrase(text: &str) -> Pattern {
+    Pattern::Phrase(
+        text.replace('’', "'")
+            .to_lowercase()
+            .split(|c: char| !c.is_alphanumeric() && !"'*#".contains(c))
+            .filter(|word| !word.is_empty())
+            .map(str::to_string)
+            .collect(),
+    )
+}
+
+fn fits(word: &str, wanted: &str) -> bool {
+    if let Some(end) = wanted.strip_prefix('#') {
+        return word
+            .strip_suffix(end)
+            .is_some_and(|number| !number.is_empty() && number.chars().all(|c| c.is_numeric()));
+    }
+    match wanted.strip_suffix('*') {
+        Some(start) => word.starts_with(start),
+        None => word == wanted,
+    }
 }
 
 fn read_tells(path: &Path) -> Result<Vec<Tell>, String> {
@@ -461,12 +489,7 @@ fn read_tells(path: &Path) -> Result<Vec<Tell>, String> {
         .iter()
         .map(|row| {
             let pattern = match row[kind].as_str() {
-                "phrase" => Pattern::Phrase(
-                    row[text]
-                        .split_whitespace()
-                        .map(|word| word.replace('’', "'").to_lowercase())
-                        .collect(),
-                ),
+                "phrase" => phrase(&row[text]),
                 "text" => Pattern::Text(row[text].clone()),
                 other => {
                     return Err(format!(
@@ -488,20 +511,23 @@ fn read_tells(path: &Path) -> Result<Vec<Tell>, String> {
 fn lines_with(pattern: &Pattern, text: &str, words: &[Word]) -> Vec<usize> {
     match pattern {
         Pattern::Phrase(phrase) if phrase.is_empty() => Vec::new(),
-        Pattern::Phrase(phrase) => words
-            .windows(phrase.len())
-            .filter(|window| window[0].block == window[window.len() - 1].block)
-            .filter(|window| {
-                window
-                    .iter()
-                    .zip(phrase)
-                    .all(|(word, wanted)| match wanted.strip_suffix('*') {
-                        Some(start) => word.text.starts_with(start),
-                        None => &word.text == wanted,
-                    })
-            })
-            .map(|window| window[0].line)
-            .collect(),
+        Pattern::Phrase(phrase) => {
+            let mut lines = Vec::new();
+            let mut at = 0;
+            while let Some(window) = words.get(at..at + phrase.len()) {
+                let matched = window[0].block == window[window.len() - 1].block
+                    && window
+                        .iter()
+                        .zip(phrase)
+                        .all(|(word, wanted)| fits(&word.text, wanted));
+                if matched {
+                    lines.push(window[0].line);
+                }
+                // a run such as "no a, no b, no c" is one hit
+                at += if matched { phrase.len() } else { 1 };
+            }
+            lines
+        }
         Pattern::Text(wanted) if wanted.is_empty() => Vec::new(),
         Pattern::Text(wanted) => text
             .lines()
@@ -624,6 +650,16 @@ mod tests {
         }
 
         #[test]
+        fn puts_the_shorter_of_two_equal_matches_first() {
+            let tables = [table(&[
+                "magazine with many more words about nothing the reader asked for",
+                "magazine grid",
+            ])];
+            let hits = rank(&tables, "magazine", 5);
+            assert_eq!(hits[0].row[0], "magazine grid");
+        }
+
+        #[test]
         fn ignores_the_row_number() {
             let numbered = Table {
                 name: "styles".into(),
@@ -683,7 +719,83 @@ mod tests {
         fn keeps_line_numbers_and_decodes_entities() {
             let text = strip_html("<style>\na{}\n</style>\n<p>Fast&mdash;really &amp; truly</p>");
             assert_eq!(text.lines().count(), 4);
-            assert!(text.lines().nth(3).unwrap().contains("Fast—really & truly"));
+            assert!(
+                text.lines().nth(3).unwrap().contains("Fast—really & truly"),
+                "got: {text:?}"
+            );
+        }
+    }
+
+    mod errors {
+        use super::*;
+        use std::sync::atomic::{AtomicU32, Ordering};
+
+        static NEXT_FIXTURE: AtomicU32 = AtomicU32::new(0);
+
+        struct Fixture(PathBuf);
+
+        impl Fixture {
+            fn path(&self) -> &Path {
+                &self.0
+            }
+        }
+
+        impl Drop for Fixture {
+            fn drop(&mut self) {
+                let _ = fs::remove_dir_all(&self.0);
+            }
+        }
+
+        fn file(name: &str, contents: &str) -> Fixture {
+            let dir = std::env::temp_dir().join(format!(
+                "atlas-design-errors-{}-{}",
+                std::process::id(),
+                NEXT_FIXTURE.fetch_add(1, Ordering::Relaxed)
+            ));
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join(name), contents).unwrap();
+            Fixture(dir)
+        }
+
+        #[test]
+        fn a_table_without_a_header() {
+            let dir = file("styles.csv", "\n");
+            let error = read_table(&dir.path().join("styles.csv")).err().unwrap();
+            assert!(error.contains("has no header row"), "got: {error}");
+        }
+
+        #[test]
+        fn a_row_of_the_wrong_width() {
+            let dir = file("styles.csv", "a,b\n1,2\n3\n");
+            let error = read_table(&dir.path().join("styles.csv")).err().unwrap();
+            assert!(
+                error.contains("row 3 has 1 columns but the header has 2"),
+                "got: {error}"
+            );
+        }
+
+        #[test]
+        fn a_catalog_without_tables() {
+            let dir = file("notes.txt", "a");
+            let error = read_catalog(dir.path()).err().unwrap();
+            assert!(error.contains("holds no tables"), "got: {error}");
+        }
+
+        #[test]
+        fn a_patterns_file_missing_a_column() {
+            let dir = file("tells.csv", "id,kind,text\na,text,b\n");
+            let error = read_tells(&dir.path().join("tells.csv")).err().unwrap();
+            assert!(error.contains("has no fix column"), "got: {error}");
+        }
+
+        #[test]
+        fn an_unknown_pattern_kind() {
+            let dir = file("tells.csv", "id,kind,text,fix\nem-dash,regex,b,c\n");
+            let error = read_tells(&dir.path().join("tells.csv")).err().unwrap();
+            assert!(
+                error.contains("em-dash has kind regex; expected phrase or text"),
+                "got: {error}"
+            );
         }
     }
 
@@ -691,20 +803,35 @@ mod tests {
         use super::*;
 
         #[test]
+        fn counts_one_run_of_three_once() {
+            let text = "No setup, no fees, no contracts.";
+            let run = phrase("no * no");
+            assert_eq!(lines_with(&run, text, &words(text)), vec![1]);
+        }
+
+        #[test]
+        fn matches_a_hyphenated_phrase_and_a_leading_number() {
+            let text = "Cutting-edge ovens bake 10X faster. Relax faster at home.";
+            assert_eq!(
+                lines_with(&phrase("cutting-edge"), text, &words(text)),
+                vec![1]
+            );
+            assert_eq!(
+                lines_with(&phrase("#x faster"), text, &words(text)),
+                vec![1]
+            );
+        }
+
+        #[test]
         fn matches_a_phrase_across_case_curly_quotes_and_a_wildcard() {
             let text = "Plain line\nIt’s not just bread. It's not only cake.";
-            let phrase = Pattern::Phrase(vec![
-                "it's".into(),
-                "not".into(),
-                "*".into(),
-                "bread".into(),
-            ]);
+            let phrase = phrase("it’s not * bread");
             assert_eq!(lines_with(&phrase, text, &words(text)), vec![2]);
         }
 
         #[test]
         fn stays_inside_one_block_but_crosses_inline_tags() {
-            let phrase = Pattern::Phrase(vec!["not".into(), "just".into()]);
+            let phrase = phrase("not just");
             let apart = strip_html("<h2>We deliver bread, not</h2><p>Just ask.</p>");
             let together = strip_html("<p>It's not <em>just</em> bread.</p>");
             assert!(lines_with(&phrase, &apart, &words(&apart)).is_empty());
@@ -714,7 +841,7 @@ mod tests {
         #[test]
         fn matches_any_ending_after_a_trailing_star() {
             let text = "We elevate bread.\nElevating cake since 2019.\nAn elevator.";
-            let phrase = Pattern::Phrase(vec!["elevat*".into()]);
+            let phrase = phrase("elevat*");
             assert_eq!(lines_with(&phrase, text, &words(text)), vec![1, 2, 3]);
         }
 

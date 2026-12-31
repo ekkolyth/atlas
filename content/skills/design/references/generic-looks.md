@@ -1,6 +1,6 @@
 # Generic looks
 
-Looks that mark a page as made from a template, and what to build in their place. Load this file on every build. Each look below is a default to avoid: build it only when the user asks for it or the supplied content calls for it. The one exception is the label above a heading, which is banned.
+Looks that mark a page as made from a template, and what to build in their place. Load this file on every build. Each look below is a default to avoid: build it only when the user asks for it or the supplied content calls for it. The one exception is the label above a heading, which the shipped `core/frontend/typography.md` rule bans.
 
 ## Page structure
 
@@ -9,7 +9,7 @@ Looks that mark a page as made from a template, and what to build in their place
 - **A hero built from one big number, a small label, and a row of supporting stats.** Open with what the product does, following [First screen](first-screen.md). Show a number only when the user supplied it, and place it beside the thing it measures.
 - **Section numbers such as 01, 02, 03.** Number items only when the order is information, such as the steps of a procedure. A section that could move without loss gets a heading and no number.
 - **A modal for a task that could happen in place.** Edit inline, open a disclosure, or use a page. A dialog is for a task that must interrupt the user or needs their full attention, such as confirming a deletion.
-- **A label above a heading (an eyebrow or kicker). Banned.** Write the heading alone. When the label says something the heading doesn't, move that into the heading or the subheadline. **Ask the user** if they request one; see the conflict rule in `SKILL.md`.
+- **A label above a heading (an eyebrow or kicker).** Banned by the shipped `core/frontend/typography.md` rule. When the label says something the heading doesn't, move that into the heading or the subheadline.
 
 ## Surface
 

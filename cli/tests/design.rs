@@ -64,6 +64,14 @@ fn search_ranks_rows_from_the_shipped_tables() {
         );
     }
 
+    fs::remove_dir_all(&home).unwrap();
+}
+
+#[test]
+fn search_limits_the_rows_to_one_table() {
+    let home = fixture("one-table");
+    let catalog = format!("{REFERENCES}/catalog");
+
     let fonts = stdout(&atlas(
         &home,
         &[
@@ -150,6 +158,42 @@ fn search_stops_quietly_when_the_reader_closes_the_pipe() {
         "stderr: {}",
         String::from_utf8_lossy(&output.stderr)
     );
+    fs::remove_dir_all(&home).unwrap();
+}
+
+#[test]
+fn copy_check_counts_every_hype_word_the_reference_lists() {
+    let home = fixture("hype");
+    let prose = fs::read_to_string(format!("{REFERENCES}/copy-tells.md")).unwrap();
+    let tells = format!("{REFERENCES}/copy-tells.csv");
+    let page = home.join("page.txt");
+
+    for (start, id) in [
+        ("- **Hype words:** ", "hype-word"),
+        ("- **Weaker hype words,** ", "soft-hype-word"),
+    ] {
+        let line = prose.lines().find(|line| line.starts_with(start)).unwrap();
+        let list = line.trim_start_matches(start);
+        let list = list.split_once("claim: ").map_or(list, |(_, list)| list);
+        let list = list.split('.').next().unwrap();
+        for word in list.split(", ") {
+            fs::write(&page, word).unwrap();
+            let report = stdout(&atlas(
+                &home,
+                &[
+                    "design",
+                    "copy-check",
+                    page.to_str().unwrap(),
+                    "--tells",
+                    &tells,
+                ],
+            ));
+            assert!(
+                report.contains(&format!("  {id}  ")),
+                "{word:?} has no {id} row, got:\n{report}"
+            );
+        }
+    }
     fs::remove_dir_all(&home).unwrap();
 }
 
@@ -313,7 +357,7 @@ fn copy_check_counts_shipped_patterns_in_the_text_a_visitor_reads() {
 }
 
 #[test]
-fn commands_read_the_design_skill_installed_under_home() {
+fn search_reads_the_design_skill_installed_under_home() {
     let home = fixture("installed");
     let references = home.join(".agents/skills/design/references");
     fs::create_dir_all(references.join("catalog")).unwrap();
@@ -322,6 +366,19 @@ fn commands_read_the_design_skill_installed_under_home() {
         "No,Style Category,Keywords\n1,Swiss,\"grid, calm\"\n",
     )
     .unwrap();
+
+    let found = stdout(&atlas(&home, &["design", "search", "calm"]));
+
+    assert!(found.contains("styles Swiss"), "got:\n{found}");
+    assert!(found.contains("Keywords: grid, calm"), "got:\n{found}");
+    fs::remove_dir_all(&home).unwrap();
+}
+
+#[test]
+fn copy_check_reads_the_design_skill_installed_under_home() {
+    let home = fixture("installed-tells");
+    let references = home.join(".agents/skills/design/references");
+    fs::create_dir_all(&references).unwrap();
     fs::write(
         references.join("copy-tells.csv"),
         "id,kind,text,fix\nem-dash,text,—,Use a comma.\n",
@@ -330,14 +387,11 @@ fn commands_read_the_design_skill_installed_under_home() {
     let page = home.join("page.txt");
     fs::write(&page, "Fresh — daily.\n").unwrap();
 
-    let found = stdout(&atlas(&home, &["design", "search", "calm"]));
     let report = stdout(&atlas(
         &home,
         &["design", "copy-check", page.to_str().unwrap()],
     ));
 
-    assert!(found.contains("styles Swiss"), "got:\n{found}");
-    assert!(found.contains("Keywords: grid, calm"), "got:\n{found}");
     assert!(report.contains("em-dash"), "got:\n{report}");
     fs::remove_dir_all(&home).unwrap();
 }

@@ -2,10 +2,10 @@
 "@ekkolyth/atlas": patch
 ---
 
-A small label above a heading is no longer allowed: the typography rule and the `design` skill drop the eyebrow, so remove them from existing sections. Form fields now always need a visible label, and marketing headlines may go up to `text-7xl`.
+Remove small labels above headings from existing sections: the typography rule and `design` no longer allow them. Form fields always need a visible label, and marketing headlines may go up to `text-7xl`.
 
-`design` now covers motion, component states, accessibility, performance, charts, marketing copy, and native iOS and Android screens. Calm stays the default; more color, shadow-only or border-only edges, and other fonts are documented as pivots a project records in its atlas.
+`design` now also covers motion, states, accessibility, charts, marketing copy, and native screens. `brand-kit` derives its art direction from the product's audience.
 
-New commands: `atlas design search <words>` searches the style, palette, and font tables that ship with `design`, and `atlas design copy-check <file>` counts the patterns of model-written copy in a page.
+`atlas design search <words>` finds styles, palettes, and fonts. `atlas design copy-check <file>` counts patterns of model-written copy.
 
-New skill: `ux-critique` judges whether a rendered screen works for its users and hands the fixes to `design`.
+Two new skills: `ux-critique` judges a rendered screen, and `writing-for-humans` sets how commits, PRs, changelog entries, release notes, and tickets are written.

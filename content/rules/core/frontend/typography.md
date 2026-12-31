@@ -25,7 +25,7 @@ Use the Tailwind scale. Don't invent values (no `text-[13px]`, no
 | `text-lg`  | Card titles, widget headers                                  | 18 / 28     |
 | `text-2xl` | Page headlines, greeting hero                                | 24 / 32     |
 | `text-3xl` | Marketing landing-page headlines only                        | 30 / 36     |
-| `text-4xl`–`text-7xl` | Marketing hero and section headlines; `text-5xl` also as below | 36 – 72     |
+| `text-4xl`–`text-7xl` | Marketing hero and section headlines; `text-5xl` also as below | 36 / 40 – 72 / 1 |
 | `text-5xl` | Hero numerics (weather temp, big stat values)                | 48 / 1      |
 
 `text-xs` is **never** used for body text. If a label is too small at `text-sm`,

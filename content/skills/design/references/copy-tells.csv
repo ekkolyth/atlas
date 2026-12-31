@@ -103,7 +103,7 @@ template-line,phrase,no card required,Keep it only where it is true and the read
 template-line,phrase,no credit card required,Keep it only where it is true and the reader needs it.
 reply-time,phrase,within one business day,"Say it once, from the brief."
 reply-time,phrase,within 24 hours,"Say it once, from the brief."
-round-proof-figure,text,x faster,"Use only figures the brief gives, with their unit, in a sentence."
+round-proof-figure,phrase,#x faster,"Use only figures the brief gives, with their unit, in a sentence."
 round-proof-figure,text,",000+","Use only figures the brief gives, with their unit, in a sentence."
 page-describes-itself,phrase,this section,Delete it.
 page-describes-itself,phrase,below you'll find,Delete it.

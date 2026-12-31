@@ -107,7 +107,7 @@ Open one of these only when the user asks for what it covers.
 - [Simpler](references/simpler.md) — removing what a screen doesn't need
 - [Personality](references/personality.md) — character at first use, success, waiting, and error recovery
 - [Polish](references/polish.md) — the last pass before shipping
-- [All out](references/all-out.md) — one part pushed with heavier browser capabilities
+- [Advanced effects](references/advanced-effects.md) — one part pushed with heavier browser capabilities
 
 ## When a reference conflicts with the user's input
 
