@@ -22,7 +22,7 @@ Never model-invoke this. It runs because the user typed it, and for no other rea
   - A branch's `accepts` names this one by a pattern other than `*`, such as `hotfix/*` → that branch. Where `prBase` is among several, `prBase`; otherwise ask.
   - Anything else → `prBase`.
 
-  In branch patterns, `*` matches any characters, `/` included.
+  [The entry format](../atlas-init/references/entry-format.md) says how branch patterns match.
 - **The base accepts this branch.** Where `branch-policy.md` lists the base under `branches`, the current branch must match one of its `accepts` names or globs. No match → stop before pushing, name the base and what it accepts, and ask which base to use. A PR from `release.from` into `release.into` always passes.
 - **No push-blocking hook.** Where `/git-guardrails` has been installed — `block-dangerous-git.sh` under `.claude/hooks/` or `~/.claude/hooks/` — the push is the user's, on purpose. Say so, print the exact `git push` line for them to run, and stop. Do not open a PR for a branch that isn't on the remote, and do not look for a way around the hook.
 

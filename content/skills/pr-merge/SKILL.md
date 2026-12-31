@@ -20,7 +20,7 @@ Resolve two branches first. The **PR base** is the branch the child PRs target. 
 - **The user named any other base** → it is both.
 - **Neither** → the default branch is both.
 
-The policy's `release` section applies only when the base is `release.into`. For any other base, use that branch's own `method` and `accepts`. In branch patterns, `*` matches any characters, `/` included.
+The policy's `release` section applies only when the base is `release.into`. For any other base, use that branch's own `method` and `accepts`. [The entry format](../atlas-init/references/entry-format.md) says how branch patterns match.
 
 The release PR has to land with a merge commit, or the child PRs' own commits never reach the base and the host can't mark them merged. When the policy's method for it (`release.method` where the section applies, otherwise the base's `method`) is `squash` or `rebase`, stop before merging anything, say so, and ask how to proceed.
 
