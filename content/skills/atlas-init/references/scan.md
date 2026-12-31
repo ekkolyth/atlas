@@ -2,7 +2,7 @@
 
 Creates the atlas, finds the docs, specs, and plans the repo already has, and writes entries from what they state. Ask the user nothing. They correct the entries afterwards.
 
-The scan has no one to confirm its entries, so it writes only what a source states outright, and every entry names its source.
+The scan has no one to confirm its entries, so it writes only what a source states outright, plus a tool the manifests and imports show to be the only one for its domain. Every entry names its source.
 
 ## 1. Scaffold
 

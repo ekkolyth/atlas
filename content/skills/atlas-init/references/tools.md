@@ -16,13 +16,11 @@ Reads or writes one `tools/<domain-slug>.md` entry — the atlas surface recordi
 | `orm` | database query / migration layer |
 | `testing` | unit + integration test runner |
 | `http-client` | server-side HTTP fetching |
-| `logging` | structured logging |
 | `forms` | UI form state |
 | `linting` | code linter + formatter |
 | `package-manager` | dependency installation |
 | `auth` | authentication / session |
 | `state` | client-side state |
-| `date` | date / time library |
 | `cache` | app-level cache |
 | `branch-policy` | which branch PRs target, what each long-lived branch accepts, merge method, release PRs |
 | `dev-stack` | running the app and its services for local work and tests |

@@ -1,6 +1,6 @@
 ---
 name: atlas-init
-description: "[atlas] use when creating an atlas or checking its drift, recording a decision, pitfall, constraint, reference, or term, or finding a tool"
+description: "[atlas] use when creating an atlas or checking its drift, revising the vision, recording a decision, pitfall, constraint, or term, or finding a tool"
 argument-hint: "[interview | vision | context | vocabulary | tools | cleanup] [topic]"
 ---
 
@@ -21,7 +21,7 @@ Open only the file for the path you are on. Run the scan only when the user aske
 | Asked for | Path |
 |---|---|
 | `/atlas-init`, no atlas yet | [scan](references/scan.md): scaffold, then write entries from existing docs and code, with no questions |
-| `/atlas-init`, atlas exists | ask what to record or change, then take the matching path below |
+| `/atlas-init`, atlas exists | ask what to record or change, with a rescan as one of the choices, then take the matching path below |
 | a rescan of an existing atlas | [scan](references/scan.md), skipping the scaffold |
 | `interview` | [interview](references/interview.md): scaffold if needed, then ask about vision, vocabulary, tools, and context |
 | `vision [dimension]`, or the project's direction changed | [vision](references/vision.md) |
