@@ -4,11 +4,11 @@
 # Blocked: docker compose|docker-compose up, docker run, bun|npm|pnpm|yarn [run] dev,
 # bun|npm run migrate, and migrate, goose, drizzle-kit migrate, prisma migrate (also behind npx, bunx, pnpm exec, pnpm dlx).
 # Matching skips option tokens, so `docker compose -f x.yml up` is blocked like `docker compose up`.
-BLOCK_MESSAGE="Use the repo's dev-stack commands in .agents/atlas/tools/dev-stack.md instead of starting services directly."
-STALE_HASH_MESSAGE="dev-stack: .agents/atlas/tools/dev-stack.md changed since /dev-stack installed it; rerun /dev-stack to run it from session hooks"
+BLOCK_MESSAGE="Use the repo's dev-stack commands in .atlas/tools/dev-stack.md instead of starting services directly."
+STALE_HASH_MESSAGE="dev-stack: .atlas/tools/dev-stack.md changed since /dev-stack installed it; rerun /dev-stack to run it from session hooks"
 
 repo_root=${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}
-entry="$repo_root/.agents/atlas/tools/dev-stack.md"
+entry="$repo_root/.atlas/tools/dev-stack.md"
 recorded_hash_file="$repo_root/.agents/hooks/dev-stack.sha256"
 
 # Keys are read from the frontmatter only, so a body line can't become a command.

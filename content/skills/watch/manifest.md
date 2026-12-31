@@ -9,7 +9,7 @@ This file defines the **shape** of a manifest; the repo supplies the contents.
 Resolve in this order and stop at the first hit:
 
 1. **The atlas** — a `context/` entry with `kind: reference` describing deploy
-   topology. Resolve the atlas at `<repo-root>/.agents/atlas/`, then
+   topology. Resolve the atlas at `<repo-root>/.atlas/`, then
    look for an entry whose `trigger` or `appliesTo` covers deploys. This is the
    preferred home: it is where the project already keeps decisions and
    constraints, so `/atlas-recall` surfaces the same facts to `/diagnose`,
@@ -20,11 +20,13 @@ Resolve in this order and stop at the first hit:
 
 Whichever file holds it, it is repo-local: it names internal hosts and services,
 and it goes stale whenever deploy topology moves. Keep it out of anything that
-ships. Tracking is the repo's own call — see the tracking opt-in in [entry-format](../atlas-init/references/entry-format.md),
-and note the carve-out there must be stepwise or it silently does nothing.
+ships. The atlas is [tracked by default](../atlas-init/references/entry-format.md#tracking),
+so an entry there gets committed with those names in it.
 
 **If nothing is found**, derive it once, show the user the table, and offer to
-write it into the atlas. Never guess silently — a wrong manifest sends health
+write it into the atlas. Say in the offer whether git tracks the atlas, because a
+tracked entry commits the host names. If the user doesn't want that, write it to
+`.agents/watch/deployables.md` and check that git ignores the file. Never guess silently — a wrong manifest sends health
 checks at the wrong host and reports phantom failures.
 
 ## Row schema
@@ -155,7 +157,7 @@ To derive a manifest for a repo that has none:
 Show the table. Ask before writing. The user knows which rows are parked and
 which host owns what; the repo alone won't always say.
 
-Write the result into the atlas when the project has one — `/atlas-update` with
+Write the result into the atlas when the project has one — `/atlas-init context` with
 `kind: reference` and a trigger naming deploys. That way the next skill to need
 these facts finds them through `/atlas-recall` rather than rediscovering them,
 and the discussion happens once per project instead of once per session.

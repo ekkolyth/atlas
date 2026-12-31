@@ -10,6 +10,9 @@ ecosystem: typescript
 
 - **One casing convention per repo, never mixed.** Match what the surrounding files already do — a rename campaign costs more than the inconsistency it fixes, breaks every import, fights the lint config, and on a case-insensitive filesystem produces a git state that looks clean locally and fails on Linux CI.
 - Default for a new repo, or where nothing is established: **kebab-case** — `recipe-card.tsx`, `use-bill.ts`, `api-proxy.ts`. Some ecosystems mandate otherwise (PascalCase component files, Angular's `.component.ts` / `.service.ts` suffixes); those win where they apply.
+- Hooks are prefixed `use`, in whatever casing the repo uses: `use-bill.ts`, `use-recipe-video.ts`
+- Type-only files: domain name without suffix (`discord.ts`, not `discord-types.ts`)
+- Context files: domain name without suffix (`context/notification.tsx`, not `context/notification-context.tsx`)
 - Test files colocated next to source: `recipe-image.ts` + `recipe-image.test.ts`
 
 ## Domain subfolder rule
@@ -39,9 +42,3 @@ Examples:
 ## Index/barrel files
 
 - Avoid barrel `index.ts` files unless the subfolder is a published-style module that re-exports a deliberate surface. Default: import from the file path directly.
-
-## TanStack Start parity
-
-The conventions above (kebab-case filenames, domain subfolders, colocated tests) apply identically to TanStack Start projects operating in `src/routes/`.
-
-**The colocation prefix differs, and getting it wrong creates a route.** Next.js uses `_components/` — its private-folder convention. TanStack Router does not: `_` is its *pathless layout route* prefix, so a `_components/` directory there becomes a routing construct rather than being ignored. Its ignore prefix is `-`, so colocated components go in `-components/`.

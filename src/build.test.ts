@@ -46,18 +46,11 @@ describe('rule frontmatter by harness', () => {
         })
 
         const claude = readFileSync(
-            join(distRoot, 'rules', 'claude', 'typescript', 'convex.md'),
+            join(distRoot, 'rules', 'claude', 'db', 'convex.md'),
             'utf8'
         )
         const shared = readFileSync(
-            join(
-                distRoot,
-                'rules',
-                'codex',
-                'rules',
-                'typescript',
-                'convex.md'
-            ),
+            join(distRoot, 'rules', 'codex', 'rules', 'db', 'convex.md'),
             'utf8'
         )
 
@@ -95,7 +88,14 @@ describe('Zed agent build', () => {
         })
 
         const rule = readFileSync(
-            join(distRoot, 'rules', 'zed', 'rules', 'general-behavior.md'),
+            join(
+                distRoot,
+                'rules',
+                'zed',
+                'rules',
+                'core',
+                'general-behavior.md'
+            ),
             'utf8'
         )
 
@@ -128,13 +128,13 @@ describe('dev-stack build', () => {
         ).not.toBe(0)
     })
 
-    it('lists dev-stack in the atlas-tools domain table', () => {
+    it('lists dev-stack in the atlas-init tools domain table', () => {
         execFileSync('bun', ['run', 'src/build.ts'], {
             cwd: pkgRoot,
             stdio: 'pipe',
         })
         const tools = readFileSync(
-            join(distRoot, 'skills', 'atlas-tools', 'SKILL.md'),
+            join(distRoot, 'skills', 'atlas-init', 'references', 'tools.md'),
             'utf8'
         )
         expect(tools).toContain(
@@ -151,12 +151,19 @@ describe('dev-stack build', () => {
             stdio: 'pipe',
         })
         const rule = readFileSync(
-            join(distRoot, 'rules', 'zed', 'rules', 'general-behavior.md'),
+            join(
+                distRoot,
+                'rules',
+                'zed',
+                'rules',
+                'core',
+                'general-behavior.md'
+            ),
             'utf8'
         )
         expect(rule).toContain('## Running the app and its services')
         expect(rule).toContain(
-            "only through the repo's dev-stack commands in `.agents/atlas/tools/dev-stack.md`"
+            "only through the repo's dev-stack commands in `.atlas/tools/dev-stack.md`"
         )
         expect(rule).not.toContain('## Processes, services, and external APIs')
     })
@@ -164,10 +171,10 @@ describe('dev-stack build', () => {
     it('leaves no never-start-servers wording that contradicts the rule (decision 24a)', () => {
         const read = (path: string) =>
             readFileSync(join(pkgRoot, 'content', path), 'utf8')
-        expect(read('rules/verification.md')).not.toContain(
+        expect(read('rules/core/verification.md')).not.toContain(
             'A dev server is never the'
         )
-        expect(read('rules/verification.md')).not.toContain(
+        expect(read('rules/core/verification.md')).not.toContain(
             'Never start the dev environment yourself'
         )
         expect(read('skills/pr-merge/SKILL.md')).not.toContain(

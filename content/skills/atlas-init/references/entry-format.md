@@ -1,11 +1,11 @@
 # atlas entry format
 
-The frontmatter schema for each surface, the `kind` taxonomy, and the tracking
-opt-in. Every atlas skill that writes an entry reads this.
+The frontmatter schema for each surface, the `kind` taxonomy, and
+tracking. Read it before writing any entry.
 
 `vision.md` at the atlas root is **not** an entry and follows none of this —
 no frontmatter, no slug, no kind. It's the anchor doc the entries serve,
-written only by `/atlas-vision`. What entries owe it is the `tension:` field
+written per [vision](vision.md). What entries owe it is the `tension:` field
 below.
 
 Filename is a kebab-case slug. The slug identifies the entry — two entries never
@@ -84,7 +84,7 @@ what the usage notes are for.
 ### Required tools entries
 
 ```yaml
-# .agents/atlas/tools/issue-tracker.md  (extends the existing schema)
+# .atlas/tools/issue-tracker.md  (extends the existing schema)
 domain: issue-tracker
 approved: ekkoos             # ekkoos | linear | jira | github-issues | none
 alternatives: [linear, github-issues]
@@ -102,7 +102,7 @@ access:                      # how an agent connects, tried in order; [] when ap
 ```
 
 ```yaml
-# .agents/atlas/tools/branch-naming.md  (new; every atlas has one)
+# .atlas/tools/branch-naming.md  (see below for when it is written)
 domain: branch-naming
 approved: "<key>/<slug>"     # pattern when the work has a ticket
 withoutTicket: "<slug>"      # pattern when it doesn't; never contains <key>
@@ -113,7 +113,61 @@ alternatives: ["ekko/ekk-<n>-<slug>"]
 reason: why the alternatives lost
 ```
 
-Every atlas has both files, and `atlas-init` seeds them.
+```yaml
+# .atlas/tools/branch-policy.md
+domain: branch-policy
+prBase: main                 # where /pr opens a branch no accepts pattern names; one of branches[].name
+branches:                    # long-lived branches only
+  - name: main
+    accepts: ["*"]           # branch names or globs that may open a PR into it
+    method: squash           # merge | squash | rebase
+release:                     # omitted when the repo has no release PRs
+  from: "release-*"          # branch name or glob a release PR comes from
+  into: main                 # the branch a release PR merges into; one of branches[].name
+  method: merge              # merge | squash | rebase
+```
+
+`branch-policy` records a policy, not a tool, so it is the one entry with no
+`approved`, `alternatives`, or `reason`. For a PR from `release.from` into
+`release.into`, the `release` section replaces that branch's `accepts` and
+`method`. A repo with a permanent staging branch, where only releases and hotfixes
+reach `main`, looks like this:
+
+```yaml
+domain: branch-policy
+prBase: staging
+branches:
+  - name: main
+    accepts: ["hotfix/*"]    # [] when only release PRs may open into it
+    method: squash
+  - name: staging
+    accepts: ["*"]
+    method: squash
+release:
+  from: staging
+  into: main
+  method: merge
+```
+
+In `accepts` and `from`, `*` matches any characters, `/` included, so `"*"` accepts
+every branch.
+
+#### Base for a branch
+
+Take the first that applies:
+
+1. The branch matches `release.from` → `release.into`.
+2. A branch's `accepts` names this one by a pattern other than `*` → that branch.
+   With `hotfix/*` under `main`, a hotfix branch goes to `main` even when `prBase`
+   is `staging`. Where `prBase` is among several, `prBase`; otherwise ask.
+3. Anything else → `prBase`.
+
+The entry tells agents what to do; it changes no setting on the Git host.
+
+Evidence for its values: `git branch -r`, `git log --merges --oneline -50`, the bases of recent PRs (`gh pr list --state merged --limit 50 --json baseRefName,headRefName`), and the merge methods the host allows (`gh api repos/{owner}/{repo} --jq '{default_branch,allow_merge_commit,allow_squash_merge,allow_rebase_merge}'`).
+
+Every atlas should have all three files. [The interview](interview.md) always asks
+about them; [the scan](scan.md) writes each one only when the repo shows the answer.
 
 ## Kind taxonomy
 
@@ -127,7 +181,7 @@ reference  — pointer to external system + purpose
 Each value is also the name of the folder its entries live in under `context/`.
 
 Deliberately absent: `fact`, `convention`, `doc`, `dependency`, `stakeholder`.
-Facts are visible from code. Conventions live in the rules layer, except branch naming, which every atlas records in `tools/branch-naming.md` because the harness and several skills need it per repo. Docs are body
+Facts are visible from code. Conventions live in the rules layer, except branch naming and branch policy, which go in `tools/branch-naming.md` and `tools/branch-policy.md` because the harness and several skills need them per repo. Docs are body
 links. Dependencies split into `reference` (external service) and `tools/`
 (approved tool per domain — a CLI or workflow tool owns a domain just as an
 importable library does). `stakeholder` retired outright — ownership has no use
@@ -173,77 +227,57 @@ merge on secrets because compliance requires it"`).
 **Tension never blocks recording.** An entry that diverges from the vision is
 exactly what a future agent most needs to know exists — the alternative is an
 atlas that silently pretends the vision holds everywhere, which is worse than
-no vision. The writing skills check each candidate against `vision.md` when one
+no vision. The writing steps check each candidate against `vision.md` when one
 exists; on divergence they *propose* a `tension:` line for the user to confirm,
 and the entry lands either way. No vision doc → no check, no field.
 
 The field is context-only. A `vocabulary/` or `tools/` entry that diverges
 names the tension in its body prose instead — those schemas gain no new key.
 
-`atlas-recall` prints `tension:` on matched entries, and `/atlas-cleanup` flags
+`atlas-recall` prints `tension:` on matched entries, and `/atlas-init cleanup` flags
 a `tension:` line stranded by a vision rewrite.
 
-## Opting in to tracking
+## Tracking
 
-Tracking is a per-repo choice. Some projects commit their atlas so it survives a
-fresh clone; others keep it on one machine. Skills behave identically either way
-— only the tracking changes.
+Tracking is a per-repo choice. The default is to commit the atlas so it
+survives a fresh clone; some projects keep it on one machine instead. Skills
+behave identically either way — only the tracking changes.
 
-A project that wants to commit its knowledge adds a `.gitignore` carve-out. It
-must be **stepwise** — re-include each directory level, then its contents:
-
-```gitignore
-.agents/*
-!.agents/atlas/
-.agents/atlas/*
-!.agents/atlas/context/
-!.agents/atlas/vocabulary/
-!.agents/atlas/tools/
-!.agents/atlas/README.md
-!.agents/atlas/vision.md
-# ...but never the secrets inside it.
-.agents/atlas/credentials/
-```
-
-**That last line is not optional.** Un-ignoring the atlas re-includes everything
-under it, `credentials/` included — carve the atlas out without it and the next
-commit ships every bearer token in the file.
-
-The obvious two-line form does **not** work:
+Nothing ignores `.atlas/` on its own, so a tracked atlas needs one line in
+`.gitignore`:
 
 ```gitignore
-# ✗ silently does nothing
-!.agents/atlas/
-!.agents/atlas/**
+.atlas/credentials/
 ```
 
-Git will not re-include a file whose parent directory is excluded — it never
-descends into an ignored directory, so a negation below one can never match.
-This fails against both `.claude/` and `.claude/*`, and it fails **silently**:
-no warning, no error, the files just stay untracked. A repo can carry that
-carve-out for months believing its atlas is committed.
+**That line is not optional.** The scaffold also writes a `.gitignore` inside
+`credentials/`, but that file ignores itself and never reaches a fresh clone.
+There, without the root line, the next commit ships every bearer token in the
+file. A project that keeps its atlas local ignores `.atlas/*`
+instead, keeping `!.atlas/.atlas.config.json` so a fresh clone still has the
+sync record.
 
-**Verify rather than assume**, on both counts. Run `git check-ignore -v` against
-a real *file* path, never a directory — a directory path reports only the
-matched parent and reads as a false negative:
+**Verify rather than assume.** Run `git check-ignore -q` against
+a real *file* path, not a directory, except for `credentials`. Exit 0 means ignored and exit 1 means
+not ignored. Don't use `-v`: it also prints the rule that re-includes a file, so
+output doesn't mean ignored.
 
 ```sh
-git check-ignore -v .agents/atlas/context/<kind>/<entry>.md # no output = tracked
-git check-ignore -v .agents/atlas/credentials/creds.json    # must print a match
+git check-ignore -q .atlas/context/<kind>/<entry>.md; echo $? # must print 1
+git check-ignore -q .atlas/credentials; echo $?               # must print 0: the root line covers it
 ```
 
-`git status --porcelain .agents/atlas/` must never list anything under
-`credentials/`. No other changes are needed — skills behave identically; only
-the tracking changes.
+`git status --porcelain .atlas/` must never list anything under
+`credentials/`.
 
 ## Tracked-only audit
 
 No audit-history field, on any surface, ever — one frontmatter shape regardless
-of tracking status. `atlas-update`, `atlas-modeling`, and `atlas-tools` all
-overwrite the target file in place.
+of tracking status. Every write overwrites the target file in
+place.
 
-History exists only when the atlas is git-tracked (the opt-in above): `git log -p
-<file>` holds every prior state. A default, untracked atlas has no history — an
+History exists only when the atlas is git-tracked (the default above): `git log -p
+<file>` holds every prior state. An untracked atlas has no history — an
 overwrite is final, accepted in exchange for one shape everywhere instead of a
 tracked/untracked branch on every entry.
 

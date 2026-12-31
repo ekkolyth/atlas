@@ -71,7 +71,7 @@ Subagent ([ROLE — select per shared dispatch policy]):
 
     - Another agent's edits in the tree: leave them alone, commit only your files.
     - Lint, format, or typecheck errors in files you didn't touch: not yours. Commit your files anyway.
-    - Tests that need a dev server, docker, or the full stack: run `up` first and `down` after when `.agents/atlas/tools/dev-stack.md` maps them. Otherwise never start them another way: run the rest, note the gap in your report, commit.
+    - Tests that need a dev server, docker, or the full stack: run `up` first and `down` after when `.atlas/tools/dev-stack.md` maps them. Otherwise never start them another way: run the rest, note the gap in your report, commit.
 
     ## When you're stuck
 
@@ -180,7 +180,7 @@ Subagent ([ROLE — select per shared dispatch policy]):
 
 ## Placeholders
 
-- `[ROLE]`, `[CONCRETE_MODEL]` — required; see the shared dispatch policy in `investigate/references/model-tiers.md`.
+- `[ROLE]`, `[CONCRETE_MODEL]` — required; see the shared dispatch policy in `research/references/model-tiers.md`.
 - `[DISPATCH_POLICY_FILE]` — absolute path to that shared policy in the installed skill tree.
 - `[BRIEF_FILE]` — from `scripts/task-brief RUN PLAN_FILE N`.
 - `[PLAN_FILE]` — the existing plan or saved compact execution brief. Required at dispatch so the worker can check shared requirements and later dependencies; a separate spec is optional.

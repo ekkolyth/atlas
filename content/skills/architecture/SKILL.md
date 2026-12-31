@@ -11,13 +11,13 @@ Surface architectural friction and propose **deepening opportunities** — refac
 This command is _informed_ by the project's domain model and built on a shared design vocabulary:
 
 - Run the `/codebase-design` skill for the architecture vocabulary (**module**, **interface**, **depth**, **seam**, **adapter**, **leverage**, **locality**) and its principles (the deletion test, "the interface is the test surface", "one adapter = hypothetical seam, two = real"). Use these terms exactly in every suggestion — don't drift into "component," "service," "API," or "boundary."
-- The project's vocabulary in `.agents/atlas/vocabulary/` gives names to good seams; decisions recorded under those terms record choices this command should not re-litigate.
+- The project's vocabulary in `.atlas/vocabulary/` gives names to good seams; decisions recorded under those terms record choices this command should not re-litigate.
 
 ## Process
 
 ### 1. Explore
 
-Read the project's vocabulary (`.agents/atlas/vocabulary/`) and any decisions recorded under terms in the area you're touching first.
+Read the project's vocabulary (`.atlas/vocabulary/`) and any decisions recorded under terms in the area you're touching first.
 
 Then use the Agent tool with `subagent_type=Explore` to walk the codebase. Don't follow rigid heuristics — explore organically and note where you experience friction:
 
@@ -37,26 +37,29 @@ Write the report as a full-document HTML file into the canvas `screen_dir`, so n
 
 For each candidate, render a card with files, problem, solution, wins (in locality/leverage terms), a before/after diagram, and a recommendation-strength badge, closing with a top-recommendation section. The full scaffold, diagram patterns, and styling rules are in [HTML-REPORT.md](HTML-REPORT.md) — follow it rather than improvising a layout.
 
-**Use `.agents/atlas/vocabulary/` for domain vocabulary, and the `/codebase-design` vocabulary for the architecture.** If the vocabulary defines "Order," talk about "the Order intake module" — not "the FooBarHandler," and not "the Order service."
+**Use `.atlas/vocabulary/` for domain vocabulary, and the `/codebase-design` vocabulary for the architecture.** If the vocabulary defines "Order," talk about "the Order intake module" — not "the FooBarHandler," and not "the Order service."
 
 **Decision conflicts**: if a candidate contradicts a decision recorded under a term, only surface it when the friction is real enough to warrant revisiting that decision. Mark it clearly in the card (e.g. a warning callout: _"contradicts decision on [[Order]] from 2026-04-12 — but worth reopening because…"_). Don't list every theoretical refactor a decision forbids.
 
 Do NOT propose interfaces yet. After the file is written, ask the user: "Which of these would you like to explore?"
 
-**Done when** the report is written, the user has the full canvas URL, and they have picked one candidate.
+**If the user asks to ticket candidates**, run the `/ticket` skill for them, whether or not they also pick one to explore. The architecture vocabulary stays in the report: a ticket says what the friction causes, in plain words. The candidate's proposed solution hasn't been investigated yet, so the ticket marks it undecided.
 
-### 3. Drive the picked opportunity through investigate
+**Done when** the report is written, the user has the full canvas URL, and they have picked one candidate or had their chosen candidates filed. Continue to step 3 only for a picked candidate.
 
-The picked candidate's problem, solution, and wins are not yet decisions — they're open questions about constraints, dependencies, the shape of the deepened module, what sits behind the seam, and which tests survive. Turn each into a **thread** and run the `/investigate` skill's router over the set. See `investigate/SKILL.md` for the thread format and the router; this step restates neither.
+### 3. Drive the picked opportunity through research
 
-Side effects happen inline as threads resolve — run the `/atlas-modeling` skill to keep the vocabulary current as you go:
+The picked candidate's problem, solution, and wins are not yet decisions — they're open questions about constraints, dependencies, the shape of the deepened module, what sits behind the seam, and which tests survive. Turn each into a **thread** and run the `/research` skill's router over the set. See `research/SKILL.md` for the thread format and the router; this step restates neither.
 
-- **Naming a deepened module after a concept not in `.agents/atlas/vocabulary/`?** Add the term via `/atlas-modeling`. If `.agents/atlas/` doesn't exist yet, direct the user at `/atlas-init` before continuing.
-- **Sharpening a fuzzy term while resolving a thread?** Update the term via `/atlas-modeling` right there.
+Side effects happen inline as threads resolve — run `/atlas-init vocabulary` to keep the vocabulary current as you go:
+
+- **Naming a deepened module after a concept not in `.atlas/vocabulary/`?** Add the term via `/atlas-init vocabulary`.
+- **Sharpening a fuzzy term while resolving a thread?** Update the term via `/atlas-init vocabulary` right there.
 - **User rejects the candidate with a load-bearing reason?** Offer to record a decision under the relevant term, framed as: _"Want me to record this as a decision under [[Term]] so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing — skip ephemeral reasons ("not worth it right now") and self-evident ones.
+- **The candidate already has a ticket from step 2?** Record what was settled as a comment on that ticket, since its text still says the solution is undecided.
 - **Want to explore alternative interfaces for the deepened module?** Run the `/codebase-design` skill and use its design-it-twice parallel sub-agent pattern.
 
-**Done when** every thread on the picked candidate is `resolved` or `open` with its outstanding question named, per the router's completion criterion.
+**Done when** every thread on the picked candidate is `resolved` or `open` with its outstanding question named, per the router's completion criterion, and a candidate filed in step 2 has a comment on its ticket saying what was settled.
 
 ### 4. Hand off
 

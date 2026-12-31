@@ -1,6 +1,6 @@
 # Typography
 
-Font weights, line heights, text sizes, heading styles, tracking, text width, and eyebrow text. The shipped `frontend/typography.md` rule owns the size and weight scale. These rules sit on top of it.
+Font weights, line heights, text sizes, heading styles, tracking, text width, and eyebrow text. The shipped `core/frontend/typography.md` rule owns the size and weight scale. These rules sit on top of it.
 
 ## Design rules
 

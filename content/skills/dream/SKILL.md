@@ -15,7 +15,7 @@ Every project goes through this, including the ones that look too simple to need
 
 `dream` writes no file. The design lives in the conversation until the skill on the far side of the fork captures it.
 
-Design judgments use `frontier` per the [dispatch policy](../investigate/references/model-tiers.md); bounded evidence gathering can use `fast`. The policy defines host limitations and escalation without moving the entire conversation into another agent.
+Design judgments use `frontier` per the [dispatch policy](../research/references/model-tiers.md); bounded evidence gathering can use `fast`. The policy defines host limitations and escalation without moving the entire conversation into another agent.
 
 **Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
@@ -41,7 +41,7 @@ evidence; dependent approaches have not started before this gate.
 
 ## 3. Clarify
 
-This is where the real interview happens — but every question is pre-filtered before it reaches the user. Run the router in [`investigate`](../investigate/SKILL.md): **evidence** first — what the code, schema, tests, configuration, and history already say, cited — and **authority** only for what evidence cannot settle. A question the repo can already answer is legwork you owe, not a question the user owes you.
+This is where the real interview happens — but every question is pre-filtered before it reaches the user. Run the router in [`research`](../research/SKILL.md): **evidence** first — what the code, schema, tests, configuration, and history already say, cited — and **authority** only for what evidence cannot settle. A question the repo can already answer is legwork you owe, not a question the user owes you.
 
 Read for evidence inline, against the specific question in hand. Don't open with a project survey; the chat is the context. Show the user only the evidence that changes a decision, one line each with its citation. Evidence that settles a question with no effect on what the user picks stays out of the message.
 
@@ -88,7 +88,7 @@ Cut ruthlessly as you go: a feature nobody asked for is cheaper to leave out tha
 
 Otherwise the design forks two ways:
 
-- **Build it** → `/spec`, which writes the design up as a spec document per [the artifact contract](../investigate/references/artifacts.md), self-reviews it, and gets it approved before `/blueprint` and `/implement`.
+- **Build it** → `/spec`, which writes the design up as a spec document per [the artifact contract](../research/references/artifacts.md), self-reviews it, and gets it approved before `/blueprint` and `/implement`.
 - **Not now** → `/ticket`, which captures it for later, elsewhere, or someone else.
 
 Name the fork that applies — from context if it's already clear, otherwise by asking — and stop.

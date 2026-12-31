@@ -22,7 +22,7 @@ User corrections replace earlier assumptions. Do not retain, hedge, or offer alt
 
 One deliverable → one todo; a design that slices into several verticals → one todo each. No tracker, no project, no blocking relations — a todo set is a flat list in chat.
 
-Each body follows the **Todo** contract in [the artifact contract](../investigate/references/artifacts.md). An agent picks it up cold, so it stands on its own — write it per `writing.md`, in a peer's voice, not a formal report. Two parts, nothing else:
+Each body follows the **Todo** contract in [the artifact contract](../research/references/artifacts.md). An agent picks it up cold, so it stands on its own — write it per `writing.md`, in a peer's voice, not a formal report. Two parts, nothing else:
 
 - **Current state** — the wrong behaviour today, with the `file:line` and the offending code shown where that's clearer than describing it. Read the code in step 1 to get it right.
 - **Expected Behavior** — what a build or fix must make true, as observable-outcome bullets, one line each.

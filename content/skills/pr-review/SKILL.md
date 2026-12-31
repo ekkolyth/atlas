@@ -17,7 +17,7 @@ A reviewer asked to do both at once does neither: hunting rewards suspicion, ver
 
 `pr-review` fixes nothing. The only code it writes is a verifier's failing test (step 6). The fix prompts are the deliverable; a separate agent runs them.
 
-Use the [dispatch policy](../investigate/references/model-tiers.md): `frontier` models for this review's hunters and verifiers; one `mid` compatible Code Reviewer curates verifier evidence on large diffs. When called by `/implement`, run once for the completed implementation; the parent owns the milestone and [repair routing](../implement/references/final-review.md). It does not call another whole-branch review after repairs. A standalone user invocation remains available.
+Use the [dispatch policy](../research/references/model-tiers.md): `frontier` models for this review's hunters and verifiers; one `mid` compatible Code Reviewer curates verifier evidence on large diffs. When called by `/implement`, run once for the completed implementation; the parent owns the milestone and [repair routing](../implement/references/final-review.md). It does not call another whole-branch review after repairs. A standalone user invocation remains available.
 
 Assign a report directory before dispatch, using the parent's run folder when supplied or a `pr-review/<run>/` folder per the [logs layout](../atlas-log/references/logs.md) otherwise, whose path `../atlas-log/scripts/workspace pr-review <run>` prints. Save each hunter, curator manifest, scoped package, and verifier result there. Resume missing stages from those files after interruption; don't repeat finished work. Subagents return compact counts/status and paths; the human-facing report remains step 7's deliverable.
 
@@ -27,7 +27,7 @@ Take a PR number, a PR URL, a branch name, or nothing (meaning the current branc
 
 **PR** — read the base branch off the PR rather than assuming: `gh pr view <n> --json baseRefName,headRefName,title,body`. On a non-GitHub host use its equivalent CLI; if none is available, ask for the base branch.
 
-**Branch** — the base is the branch it will merge into. Use the parent's pinned target, the argument, or the repo's confirmed default integration branch. A feature branch's tracking upstream is not necessarily its merge target. Say which source supplied the base; ask if ambiguous.
+**Branch** — the base is the branch it will merge into. Use the parent's pinned target, the argument, the base the atlas entry `tools/branch-policy.md` gives this branch ([the entry format](../atlas-init/references/entry-format.md#base-for-a-branch) says how to find it), or the repo's confirmed default integration branch. A feature branch's tracking upstream is not necessarily its merge target. Say which source supplied the base; ask if ambiguous.
 
 Then, once:
 
@@ -166,7 +166,7 @@ A Minor or Nit finding that skipped step 6 says `not verified` there instead. A 
 
 After the ranked findings, list the other pre-existing defects under `### Pre-existing, not caused by this change`, one line each with file and line. They were not verified, they get no fix prompt, and they are not repair tasks for this change. Omit the heading when there are none.
 
-Then one fix prompt per actionable finding (confirmed serious findings and evidenced Minor/Nit findings), each self-contained enough for a delegated `/repair` worker. These are repair inputs, not instructions to spawn one worker per finding; the parent batches them through its routing table. When a solution needs a decision, including a subjective smell or naming preference, report that decision instead of inventing fix instructions. Carry any already-run reproduction command, setup references, and short redacted result into the prompt by reference; identify unrun verification as proposed, not observed.
+Then one fix prompt per actionable finding (confirmed serious findings and evidenced Minor/Nit findings), each self-contained enough for a delegated `/repair` worker. These are repair inputs, not instructions to spawn one worker per finding; the parent batches them through its routing table. Minor and Nit prompts are routed like the rest; only a decision in the [plan, as `pr-feedback` defines it](../pr-feedback/SKILL.md#3-judge-each-finding-against-the-plan), leaves one unfixed. When a solution needs a decision, including a subjective smell or naming preference, report that decision instead of inventing fix instructions. Carry any already-run reproduction command, setup references, and short redacted result into the prompt by reference; identify unrun verification as proposed, not observed.
 
 ```
 ### Fix prompt — [Critical] <same one-liner>

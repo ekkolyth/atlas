@@ -38,7 +38,7 @@ re-invoking `relay` does.
 
 ## 1. Open the parent
 
-Resolve the tracker from the atlas: `tools/issue-tracker.md` at `.agents/atlas/`. Its frontmatter names the approved tracker and, under `project`, the project to work under; its body says how to call the tracker. Missing entry → say so and stop; do not guess a tracker.
+Resolve the tracker from the atlas: `tools/issue-tracker.md` at `.atlas/`. Its frontmatter names the approved tracker and, under `project`, the project to work under; its body says how to call the tracker. Missing entry → say so and stop; do not guess a tracker.
 
 Load the parent ticket named in the arguments; a sub-ticket key in the arguments resolves to its parent. No key → ask for the parent ticket key. Never work from the whole project's ticket list: it mixes this design with unrelated work.
 
@@ -84,7 +84,7 @@ Return here and go to step 5.
 
 Post the approved spec as a comment on the ticket.
 
-This is load-bearing rather than bookkeeping. The artifact contract puts specs in the repository's atlas, and the atlas is typically untracked — so the file does not travel to a fresh checkout, another machine, or an agent working elsewhere. **The comment is the copy the baton can point at.** Post the spec itself, not a summary of it.
+This is load-bearing rather than bookkeeping. The artifact contract puts specs in the repository's atlas, and that file reaches only a checkout that has this branch, or no other checkout at all when the atlas is untracked. **The comment is the copy the baton can point at.** Post the spec itself, not a summary of it.
 
 A comment holds at most 8000 characters. Where the spec is longer, split it across sequential comments rather than truncating it.
 

@@ -7,7 +7,7 @@ Skills for inspecting and improving an existing codebase. Shared deep-module voc
 - **`/pr-review`** — adversarially review a PR or branch against its merge base. Four hunters told the code is wrong, a verifier told each finding is wrong, then severity-ranked findings with a fix prompt each.
 - **`/review`** — review the diff since a fixed point along two axes: standards (does it follow the repo's documented coding standards?) and spec (does it match what the originating issue/PRD asked for?). Spawns parallel sub-agents per axis.
 - **`/codebase-design`** — shared deep-module vocabulary (**module**, **interface**, **depth**, **seam**, **adapter**, **leverage**, **locality**). Reference for any architecture discussion. Use these terms exactly — don't drift into "component," "service," "API," or "boundary."
-- **`/architecture`** — scan the codebase for deepening opportunities, present them as a visual HTML report, then drive whichever one you pick through `/investigate` as a set of threads.
+- **`/architecture`** — scan the codebase for deepening opportunities, present them as a visual HTML report, then drive whichever one you pick through `/research` as a set of threads.
 
 ## When to reach for which
 

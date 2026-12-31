@@ -7,7 +7,7 @@ description: "[atlas] use when building, restyling, or reviewing UI — pages, s
 
 Design rules for building UI with Tailwind. Use it for new pages, sections, and components, for restyling existing UI, for making a desktop layout work on small screens, for adding dark mode, and for extracting repeated UI into components.
 
-The shipped `frontend/` rules win over any reference here: `typography.md` for sizes and weights, `style.md` for color tokens. Tailwind utility rules, including the authoring conventions, live in the `tailwind` skill. Load it before writing class names.
+The shipped `core/frontend/` rules win over any reference here: `typography.md` for sizes and weights, `style.md` for color tokens. Tailwind utility rules, including the authoring conventions, live in the `tailwind` skill. Load it before writing class names.
 
 ## Load contract
 

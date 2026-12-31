@@ -157,7 +157,7 @@ fn sync_in_the_home_directory_leaves_the_global_record_untouched() {
         fs::read_to_string(home.join(".atlas.config.json")).unwrap(),
         global_record
     );
-    assert!(home.join(".agents/atlas/.atlas.config.json").exists());
+    assert!(home.join(".atlas/.atlas.config.json").exists());
     fs::remove_dir_all(fixture).unwrap();
 }
 
@@ -287,13 +287,9 @@ fn sync_prints_the_install_report_when_the_record_write_fails() {
         "{\n  \"release\": \"v2000.0.0\",\n  \"harnesses\": [\n    \"claude\"\n  ]\n}\n",
     )
     .unwrap();
-    fs::create_dir_all(target.join(".agents/atlas")).unwrap();
+    fs::create_dir_all(target.join(".atlas")).unwrap();
     // load follows the link but the atomic write refuses it, so only the save fails
-    std::os::unix::fs::symlink(
-        &real_record,
-        target.join(".agents/atlas/.atlas.config.json"),
-    )
-    .unwrap();
+    std::os::unix::fs::symlink(&real_record, target.join(".atlas/.atlas.config.json")).unwrap();
 
     let output = run_atlas(&releases, &target, Some(&fixture.join("home")));
 
@@ -327,7 +323,7 @@ fn sync_deselecting_an_ecosystem_removes_its_rules_and_router_lines() {
     fs::write(bundle.join("rules/rules/golang/style.md"), "go style").unwrap();
     fs::write(
         bundle.join("ecosystems.json"),
-        r#"{"ecosystems":{"typescript":[],"react":[],"go":["rules/rules/golang/style.md"],"rust":[],"db":[]}}"#,
+        r#"{"ecosystems":{"typescript":[],"react":[],"go":["rules/rules/golang/style.md"],"rust":[],"db":[],"lua":[]}}"#,
     )
     .unwrap();
     let archive = assets.join("zed.tar.gz");
@@ -375,7 +371,7 @@ fn sync_deselecting_an_ecosystem_removes_its_rules_and_router_lines() {
 
     sync(&[]);
     assert!(target.join(".agents/rules/golang/style.md").exists());
-    let kept = fs::read_to_string(target.join(".agents/atlas/.atlas.config.json")).unwrap();
+    let kept = fs::read_to_string(target.join(".atlas/.atlas.config.json")).unwrap();
     assert!(kept.contains("\"go\""), "{kept}");
 
     sync(&["--rust"]);
@@ -384,7 +380,7 @@ fn sync_deselecting_an_ecosystem_removes_its_rules_and_router_lines() {
         fs::read_to_string(target.join("AGENTS.md")).unwrap(),
         "core line\n"
     );
-    let record = fs::read_to_string(target.join(".agents/atlas/.atlas.config.json")).unwrap();
+    let record = fs::read_to_string(target.join(".atlas/.atlas.config.json")).unwrap();
     assert!(record.contains("\"rust\""), "{record}");
     assert!(!record.contains("\"go\""), "{record}");
     fs::remove_dir_all(fixture).unwrap();

@@ -14,7 +14,7 @@ This is the feature lane. A **fix-shaped plan** — one derived from a root caus
 
 Two entry paths feed the same workflow:
 
-- **Artifacts supplied:** read the feature plan and its spec when available, per [the artifact contract](../investigate/references/artifacts.md). Reuse them; do not rewrite sufficient artifacts. Missing requirements may be supplied by settled conversation context, not guessed.
+- **Artifacts supplied:** read the feature plan and its spec when available, per [the artifact contract](../research/references/artifacts.md). Reuse them; do not rewrite sufficient artifacts. Missing requirements may be supplied by settled conversation context, not guessed.
 - **Conversation supplied:** recover the agreed outcome, exclusions, and constraints; inspect the affected code and applicable patterns. The orchestrator prepares a compact execution brief at `<workspace>/execution.md` using the logs isolation rules below. No prerequisite `/spec` or `/blueprint` invocation, separate spec, transcript dump, or reapproval of settled decisions.
 
 The compact brief contains the agreed requirements and their source (existing artifact references or a concise record of the user's decisions), a `## Global Constraints` section, and ordered `## Task N: <name>` sections. Each task names its owned files, dependencies and interfaces, acceptance/verification criteria, applicable inspected patterns, whether it crosses a trust boundary (the list under [pr-review → Choose the scale](../pr-review/SKILL.md#choose-the-scale)) and which one, and whether it ends green; if not, name the later task supplying the missing piece. Behavioral changes use test-first steps; convention/content-only work names appropriate checks instead of a manufactured failing test. Record the `contract-first.md` Part 1 step 5 checks before dispatching the behavior that depends on them. One task is enough for bounded work. Follow the shared dispatch policy's evidence requirements; concise does not mean leaving workers to design the change.
@@ -61,7 +61,7 @@ Every logs-writing script takes `RUN` and fails hard when it is missing or off t
 
 ## Shape
 
-Read the shared [dispatch policy](../investigate/references/model-tiers.md): explicit compatible role and concrete model on every dispatch, `mid` implementation, `frontier` final review. Use its brief, return, escalation, and sparse codebase-decision contracts.
+Read the shared [dispatch policy](../research/references/model-tiers.md): explicit compatible role and concrete model on every dispatch, `mid` implementation, `frontier` final review. Use its brief, return, escalation, and sparse codebase-decision contracts.
 
 The run has one review: the final review under [Finish](#finish). Tasks are not reviewed one by one or in groups.
 
@@ -125,7 +125,7 @@ When you stop, one specific question, asked through the harness question prompt 
 
 - **Another agent is editing the same tree.** Expected. Leave its files alone, stage only your own, commit, continue.
 - **A lint, format, or typecheck error in a file the task didn't touch.** Not yours. Fix what's in your own files, commit them, continue. Never wait on, fix, or report someone else's file.
-- **Tests that need a dev server, docker, or the full stack.** Run `up` first and `down` after when `.agents/atlas/tools/dev-stack.md` maps them. Otherwise never start them another way: run the tests that don't need one, record the rest as unchecked in the report, commit, continue. A required check left unchecked stays open in the end-of-run report and is never called verified.
+- **Tests that need a dev server, docker, or the full stack.** Run `up` first and `down` after when `.atlas/tools/dev-stack.md` maps them. Otherwise never start them another way: run the tests that don't need one, record the rest as unchecked in the report, commit, continue. A required check left unchecked stays open in the end-of-run report and is never called verified.
 
 A run ends when every task is committed and the final review is done, or on a genuine blocker from the list above. "I committed task 1, may I continue?" is not a blocker.
 
@@ -184,7 +184,8 @@ Before dispatching Task 1 into a worktree:
 
 1. **Copy the config directory across** from the main checkout, dereferencing symlinks (`cp -RL`) — some setups link the tree at build output that isn't valid from another path.
 2. **Unless the repo generates it.** If the config is emitted by a build step, run that build inside the worktree instead of copying — a copy of generated output goes stale, and generated trees are the ones most likely to be symlinked.
-3. **Leave credentials behind.** Don't copy any credentials or secrets directory the config tree carries.
+3. **Copy an uncommitted atlas too.** The worktree gets only what its starting commit holds, which can be a different ref from the main checkout's. When `.atlas/README.md` exists and `diff -rq --exclude=credentials .atlas <worktree>/.atlas` prints anything, replace the new worktree's atlas, leaving the credentials out: `rm -rf <worktree>/.atlas && mkdir <worktree>/.atlas && tar -C .atlas -chf - --exclude=./credentials . | tar -C <worktree>/.atlas -xf -`. Copying over the top instead would bring back entries the user has deleted.
+4. **Leave credentials behind.** Don't copy any credentials or secrets directory the config tree carries.
 
 The logs workspace resolves against the repo root at its own fixed path, not against the config directory you just copied, so inside a worktree the ledger lives in *that* worktree. Removing the worktree destroys it — finish the run, or move the ledger out, before tearing the worktree down.
 

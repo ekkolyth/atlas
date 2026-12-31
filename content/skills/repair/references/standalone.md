@@ -8,7 +8,7 @@ Create the repair report at startup, in a `repair/<run>/` folder per the [logs l
 
 Three ways in, all valid:
 
-- **A fix-shaped plan** from `/diagnose` — a Plan per [the artifact contract](../../investigate/references/artifacts.md), each task naming its files and the failing test that must precede the change. Follow it; it governs.
+- **A fix-shaped plan** from `/diagnose` — a Plan per [the artifact contract](../../research/references/artifacts.md), each task naming its files and the failing test that must precede the change. Follow it; it governs.
 - **Context already in this session.** The cause was found in this conversation, or the work that produced it is still in view. State it back in one or two sentences and carry on — re-running `/diagnose` to write down what you already know is ceremony.
 - **A fix the user hands you** with the cause attached.
 
@@ -34,7 +34,7 @@ Pass the plan path when one exists, or the stated cause and bounded scope otherw
 
 Before the first task, read the project's approved testing tooling and conventions — the local rules layer and the atlas `tools/` entry for the testing domain. That is where the runner, the test file placement, and the naming style live. This skill dictates none of them.
 
-Nothing recorded → ask the user how tests are written and run here, then invoke `/atlas-tools testing` to write the answer down, so every later repair in this project reads instead of asking. No atlas → offer once, and on no, carry the answer for this run only.
+Nothing recorded → ask the user how tests are written and run here, then invoke `/atlas-init tools testing` to write the answer down, so every later repair in this project reads instead of asking. No atlas → offer once, and on no, carry the answer for this run only.
 
 **Done when** the command that runs a single test, the command that runs the full suite, and where a new test file belongs are all known and stated — or the user has declined to record them and has supplied them for this run.
 

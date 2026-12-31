@@ -1,29 +1,37 @@
 # Ask about tracking
 
-"Git-track this atlas? (yes/no, default no)." Yes → print this for the user to add themselves, never edit `.gitignore` directly:
+"Git-track this atlas? (yes/no, default yes)." Either way, print the lines for the user to add themselves, never edit `.gitignore` directly.
 
-```gitignore
-.agents/*
-!.agents/atlas/
-.agents/atlas/*
-!.agents/atlas/context/
-!.agents/atlas/vocabulary/
-!.agents/atlas/tools/
-!.agents/atlas/README.md
-!.agents/atlas/vision.md
-# ...but never the secrets inside it.
-.agents/atlas/credentials/
+Yes → only the secrets stay out. When git ignores the atlas today, adding a line
+can't change that, so find the one that does it:
+
+```sh
+git check-ignore -v .atlas/README.md    # prints <file>:<line>:<pattern>
 ```
 
-The carve-out has to be stepwise like that, and the last line is not optional.
+Have the user delete that line, which can also sit in `.git/info/exclude` or a
+global ignore file, and add this one:
 
-The obvious two-line form — `!.agents/atlas/` followed by `!.agents/atlas/**` —
-silently does nothing: git won't re-include a file whose parent directory is
-excluded, so a negation beneath an ignored directory never matches. It fails against an ignored `.agents/` parent, with no warning. And un-ignoring the
-atlas re-includes `credentials/` along with it — drop that last line and the
+```gitignore
+.atlas/credentials/
+```
+
+That line is not optional. Nothing else ignores `.atlas/`, so without it the
 next commit ships every token in `creds.json`.
 
-Tell the user to verify with `git check-ignore -v` against a real *file* path,
-never a directory. `.agents/atlas/context/<kind>/<entry>.md` should give no output,
-meaning tracked; `.agents/atlas/credentials/creds.json` must still print a
-match.
+No → the atlas stays out, except the sync record `atlas sync` reads on a fresh clone:
+
+```gitignore
+.atlas/*
+!.atlas/.atlas.config.json
+```
+
+If git already tracks a file under `.atlas/credentials/`, an ignore line does
+nothing for it. See the credentials check in **Scaffold** in
+[SKILL.md](../SKILL.md).
+
+Tell the user to verify with `git check-ignore -q` against a real *file* path,
+never a directory. Exit 0 means ignored. The one exception is the folder
+`.atlas/credentials`, which must exit 0 either way: the `.gitignore` inside it
+already covers its files, so checking a file would hide a missing root line. On a tracked atlas, `.atlas/context/<kind>/<entry>.md` must
+exit 1.

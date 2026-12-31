@@ -1,7 +1,6 @@
 ---
 name: changeset
 description: "[atlas] use when a branch needs its changeset release notes drafted against the base branch and approved before any file is written"
-disable-model-invocation: true
 ---
 
 # Changeset

@@ -62,20 +62,20 @@ fn real_tarballs_install_and_deselect_ecosystems() {
     assert!(stdout.contains("skills/rust (retired)"), "{stdout}");
     assert!(!skills.join("rust").exists());
 
-    let golang_rules = work.join(".codex/rules/golang");
+    let go_rules = work.join(".codex/rules/go");
     let router = work.join("AGENTS.md");
     run_atlas(&["sync", "--codex", "--go"], &url, &home, &work);
-    assert!(golang_rules.join("style.md").exists());
+    assert!(go_rules.join("style.md").exists());
     let routed = fs::read_to_string(&router).unwrap();
-    assert!(routed.contains("golang/style.md"));
+    assert!(routed.contains("go/style.md"));
     assert!(!routed.contains("typescript/style.md"));
 
     run_atlas(&["sync", "--codex"], &url, &home, &work);
-    assert!(golang_rules.join("style.md").exists());
+    assert!(go_rules.join("style.md").exists());
 
     run_atlas(&["sync", "--codex", "--rust"], &url, &home, &work);
-    assert!(!golang_rules.exists());
-    assert!(!fs::read_to_string(&router).unwrap().contains("golang/"));
+    assert!(!go_rules.exists());
+    assert!(!fs::read_to_string(&router).unwrap().contains("<rules>/go/"));
 
     fs::remove_dir_all(fixture).unwrap();
 }

@@ -62,6 +62,9 @@ pub struct EcosystemFlags {
     /// Databases (Convex, Postgres)
     #[arg(long)]
     pub db: bool,
+    /// Lua
+    #[arg(long)]
+    pub lua: bool,
 }
 
 impl EcosystemFlags {
@@ -72,6 +75,7 @@ impl EcosystemFlags {
             (self.go, Ecosystem::Go),
             (self.rust, Ecosystem::Rust),
             (self.db, Ecosystem::Db),
+            (self.lua, Ecosystem::Lua),
         ];
         let picked: Vec<Ecosystem> = flags
             .into_iter()
@@ -235,6 +239,7 @@ mod tests {
             go: true,
             rust: true,
             db: true,
+            lua: true,
         };
         assert_eq!(flags.selected(), ALL.to_vec());
     }

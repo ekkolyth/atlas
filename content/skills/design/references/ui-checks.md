@@ -62,6 +62,6 @@ The one definition of R1–R7. `design` runs the writer's checks while UI is bui
 - **Writer's check:** Never fade a theme token at the call site (`bg-muted/10`, `border-border/50`, `text-foreground/70`) or restate a default the global CSS already applies (`border-border`). If the color is wrong, change the token in the theme.
 - Detection:
   - **Opacity-modified semantic token** on any element: `bg-<theme-token>/NN`, `border-<theme-token>/NN`, `text-<theme-token>/NN` (e.g. `bg-muted/10`, `border-border/50`, `text-foreground/70`).
-  - **Redundant restatement** of a global-default token: bare `border-border`, `border-t border-border`, or any variant where the color class matches what the global CSS already applies (see `tailwind.md` → Borders).
+  - **Redundant restatement** of a global-default token: bare `border-border`, `border-t border-border`, or any variant where the color class matches what the global CSS already applies (see the `tailwind` skill → Borders).
 - Fix pattern: drop the opacity modifier; drop the redundant token (bare `border`, `border-t`).
 - Confidence: high on exact matches; medium when the token could legitimately be a semantic promoted variant (`sidebar-border`, `card-border`, `input-border`).

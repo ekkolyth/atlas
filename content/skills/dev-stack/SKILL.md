@@ -41,9 +41,9 @@ Run every mapped value through `bash -c`, the way the guard runs it, from the re
 
 List every miss as a gap with the command and what it did. Don't edit the user's scripts unless they ask.
 
-### 4. Write `.agents/atlas/tools/dev-stack.md`
+### 4. Write `.atlas/tools/dev-stack.md`
 
-Use the contract's entry format and follow the `atlas-tools` skill's write rules ([atlas-tools](../atlas-tools/SKILL.md), step 6). The body names which services start, which APIs run in fixture mode, the gaps from step 3, and links the contract.
+Use the contract's entry format and follow the `atlas-init` skill's write rules for tools entries (**Write the file** in [tools](../atlas-init/references/tools.md)). The body names which services start, which APIs run in fixture mode, the gaps from step 3, and links the contract.
 
 ### 5. Install the guard
 

@@ -1,6 +1,6 @@
 import type { AtlasAgent } from '../tarball'
 
-const ECOSYSTEMS = ['typescript', 'react', 'go', 'rust', 'db'] as const
+const ECOSYSTEMS = ['typescript', 'react', 'go', 'rust', 'db', 'lua'] as const
 
 type Ecosystem = (typeof ECOSYSTEMS)[number]
 
@@ -20,7 +20,7 @@ function ecosystemMarker(ecosystem: Ecosystem): string {
 }
 
 function emptyByEcosystem(): Record<Ecosystem, string[]> {
-    return { typescript: [], react: [], go: [], rust: [], db: [] }
+    return { typescript: [], react: [], go: [], rust: [], db: [], lua: [] }
 }
 
 // dist/ecosystems.json, written by build.ts and read only by tarball.ts

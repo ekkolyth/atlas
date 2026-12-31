@@ -33,7 +33,7 @@ Dropped threads are gone; they appear in no later stage.
 
 ## 3. Investigate
 
-Dispatch `/diagnose` once per group, as a subagent, with the group's threads as its input. Choose the tier by the group's size and risk per [`investigate/references/model-tiers.md`](../investigate/references/model-tiers.md) — a single mechanical thread is not the same job as six threads spanning a subsystem — and follow that reference's dispatch hygiene: the brief is a file, the reply is capped, and the expected return is known before the dispatch goes out.
+Dispatch `/diagnose` once per group, as a subagent, with the group's threads as its input. Choose the tier by the group's size and risk per [`research/references/model-tiers.md`](../research/references/model-tiers.md) — a single mechanical thread is not the same job as six threads spanning a subsystem — and follow that reference's dispatch hygiene: the brief is a file, the reply is capped, and the expected return is known before the dispatch goes out.
 
 What each returns is what `diagnose` delivers: a thread set, each thread cited to `path/to/file:42`, and a **diagnosis outcome** — whichever of `diagnose`'s three exits the group took. Only the *specifiable* exit carries a fix-shaped plan; *needs design* and *not fixable here* carry none, and a group is no less finished for that. Do not ask it for a different shape, and do not re-derive root causes yourself.
 
@@ -43,13 +43,13 @@ Groups are independent; run them in parallel. A group whose diagnosis reveals a 
 
 ## 4. Emit
 
-One handoff per group, meeting the **Handoff** contract in [`investigate/references/artifacts.md`](../investigate/references/artifacts.md). It names the group's diagnosis outcome and points at the group's thread set — and, where the outcome was *specifiable*, at its plan.
+One handoff per group, meeting the **Handoff** contract in [`research/references/artifacts.md`](../research/references/artifacts.md). It names the group's diagnosis outcome and points at the group's thread set — and, where the outcome was *specifiable*, at its plan.
 
 Before writing a group's handoff, walk the user through it: the root causes as diagnosed, the outcome and the plan's shape where there is one, and any thread flagged for regrouping. The handoff is written after that conversation, not instead of it.
 
 Name the route in the handoff. The outcome decides it, and `diagnose` has already decided the outcome — *specifiable* goes to `/repair` with its plan; *needs design* goes to `/spec` → `/blueprint`, or straight to `/blueprint` when a spec already covers the area; *not fixable here* goes onward as-is to another repository or another person.
 
-Where the project keeps an atlas, invoke `/atlas-update` for the durable findings the diagnoses surfaced — pitfalls, decisions, references — not the ephemeral fix detail the plans already carry.
+Where the project keeps an atlas, invoke `/atlas-init context` for the durable findings the diagnoses surfaced — pitfalls, decisions, references — not the ephemeral fix detail the plans already carry.
 
 Never merge domains into one handoff. Related work across groups is a reason to sequence the handoffs, not to fuse them.
 
