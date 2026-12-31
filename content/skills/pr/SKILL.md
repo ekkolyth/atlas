@@ -16,13 +16,8 @@ Never model-invoke this. It runs because the user typed it, and for no other rea
 - **Commits to open.** Run `git fetch origin <base>`, then `git log origin/<base>..HEAD --oneline` must be non-empty. The local base branch may be missing or old.
 - **Nothing uncommitted that belongs in this PR.** Uncommitted work of yours → `/commit` first. Never open a PR against a branch whose point is sitting unstaged.
 - **No existing PR.** `gh pr list --head <branch> --state open --json number,url` — one already open means push to it and stop; never open a second. `gh pr view` also returns a merged PR from the same branch, so don't use it here.
-- **The base is resolved, not assumed.** The base is the branch this one will merge into. Take the first that applies: the argument; the atlas entry `tools/branch-policy.md`, read as described below; the tracked upstream (`git rev-parse --abbrev-ref @{upstream}` names `origin/<base>` where the branch was cut from it); the repo's default branch (`gh repo view --json defaultBranchRef`) — and **say which one you used.** Guessing `main` in a repo whose default is `dev` opens the PR against the wrong branch.
-- **The policy's base**, where the atlas has `tools/branch-policy.md`. Take the first that applies:
-  - The branch matches `release.from` → `release.into`.
-  - A branch's `accepts` names this one by a pattern other than `*`, such as `hotfix/*` → that branch. Where `prBase` is among several, `prBase`; otherwise ask.
-  - Anything else → `prBase`.
-
-  [The entry format](../atlas-init/references/entry-format.md) says how branch patterns match.
+- **The base is resolved, not assumed.** The base is the branch this one will merge into. Take the first that applies: the argument; the atlas entry `tools/branch-policy.md`, read as described in the next bullet; the tracked upstream (`git rev-parse --abbrev-ref @{upstream}` names `origin/<base>` where the branch was cut from it); the repo's default branch (`gh repo view --json defaultBranchRef`) — and **say which one you used.** Guessing `main` in a repo whose default is `dev` opens the PR against the wrong branch.
+- **The policy's base**, where the atlas has `tools/branch-policy.md`: find it as [the entry format](../atlas-init/references/entry-format.md#base-for-a-branch) says.
 - **The base accepts this branch.** Where `branch-policy.md` lists the base under `branches`, the current branch must match one of its `accepts` names or globs. No match → stop before pushing, name the base and what it accepts, and ask which base to use. A PR from `release.from` into `release.into` always passes.
 - **No push-blocking hook.** Where `/git-guardrails` has been installed — `block-dangerous-git.sh` under `.claude/hooks/` or `~/.claude/hooks/` — the push is the user's, on purpose. Say so, print the exact `git push` line for them to run, and stop. Do not open a PR for a branch that isn't on the remote, and do not look for a way around the hook.
 

@@ -150,8 +150,17 @@ release:
 ```
 
 In `accepts` and `from`, `*` matches any characters, `/` included, so `"*"` accepts
-every branch. A more specific pattern also routes: with `hotfix/*` under `main`,
-`/pr` opens a hotfix branch against `main` even when `prBase` is `staging`.
+every branch.
+
+#### Base for a branch
+
+Take the first that applies:
+
+1. The branch matches `release.from` → `release.into`.
+2. A branch's `accepts` names this one by a pattern other than `*` → that branch.
+   With `hotfix/*` under `main`, a hotfix branch goes to `main` even when `prBase`
+   is `staging`. Where `prBase` is among several, `prBase`; otherwise ask.
+3. Anything else → `prBase`.
 
 The entry tells agents what to do; it changes no setting on the Git host.
 
