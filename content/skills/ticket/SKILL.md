@@ -63,7 +63,7 @@ Each body follows the **Ticket** contract in [the artifact contract](../investig
 
 ## 5. Publish
 
-Resolve the tracker from the atlas: `tools/issue-tracker.md` at `.agents/atlas/`. Its frontmatter names the approved tracker and, under `project`, the project to file under; its body says how to call the tracker for each operation below. Confirm the project exists. If the entry is missing, has no calling notes, or the project isn't found, ask which tracker and project the work belongs to and offer to write the entry — don't guess, and don't fall back silently.
+Resolve the tracker from the atlas: `tools/issue-tracker.md` at `.atlas/`. Its frontmatter names the approved tracker and, under `project`, the project to file under; its body says how to call the tracker for each operation below. Confirm the project exists. If the entry is missing, has no calling notes, or the project isn't found, ask which tracker and project the work belongs to and offer to write the entry — don't guess, and don't fall back silently.
 
 Read the existing labels first and apply the ones that fit — creating a label is a user choice, not a default. Then:
 

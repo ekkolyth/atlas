@@ -38,7 +38,7 @@ re-invoking `relay` does.
 
 ## 1. Open the parent
 
-Resolve the tracker from the atlas: `tools/issue-tracker.md` at `.agents/atlas/`. Its frontmatter names the approved tracker and, under `project`, the project to work under; its body says how to call the tracker. Missing entry → say so and stop; do not guess a tracker.
+Resolve the tracker from the atlas: `tools/issue-tracker.md` at `.atlas/`. Its frontmatter names the approved tracker and, under `project`, the project to work under; its body says how to call the tracker. Missing entry → say so and stop; do not guess a tracker.
 
 Load the parent ticket named in the arguments; a sub-ticket key in the arguments resolves to its parent. No key → ask for the parent ticket key. Never work from the whole project's ticket list: it mixes this design with unrelated work.
 

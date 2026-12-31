@@ -24,9 +24,9 @@ const guard = join(
     'dev-stack-guard.sh'
 )
 const staleHashMessage =
-    'dev-stack: .agents/atlas/tools/dev-stack.md changed since /dev-stack installed it; rerun /dev-stack to run it from session hooks'
+    'dev-stack: .atlas/tools/dev-stack.md changed since /dev-stack installed it; rerun /dev-stack to run it from session hooks'
 const blockMessage =
-    "Use the repo's dev-stack commands in .agents/atlas/tools/dev-stack.md instead of starting services directly."
+    "Use the repo's dev-stack commands in .atlas/tools/dev-stack.md instead of starting services directly."
 
 const entry = `---
 domain: dev-stack
@@ -40,8 +40,8 @@ reap: bun run stack:reap
 
 function repoWithEntry(body = entry): string {
     const root = makeTempRepo('dev-stack-')
-    mkdirSync(join(root, '.agents/atlas/tools'), { recursive: true })
-    writeFileSync(join(root, '.agents/atlas/tools/dev-stack.md'), body)
+    mkdirSync(join(root, '.atlas/tools'), { recursive: true })
+    writeFileSync(join(root, '.atlas/tools/dev-stack.md'), body)
     return root
 }
 
@@ -49,7 +49,7 @@ function recordHash(root: string): void {
     const hooks = join(root, '.agents/hooks')
     mkdirSync(hooks, { recursive: true })
     const entryText = readFileSync(
-        join(root, '.agents/atlas/tools/dev-stack.md'),
+        join(root, '.atlas/tools/dev-stack.md'),
         'utf8'
     )
     writeFileSync(
@@ -404,7 +404,7 @@ describe('dev-stack guard --run', () => {
         const root = repoWithTrustedEntry(
             entry.replace('"bun run stack:down"', '"touch down.out"')
         )
-        appendFileSync(join(root, '.agents/atlas/tools/dev-stack.md'), 'edit\n')
+        appendFileSync(join(root, '.atlas/tools/dev-stack.md'), 'edit\n')
         const result = runOperation(root, 'down', '--detach')
         expect(result.status).toBe(0)
         expect(result.stderr.trim()).toBe(staleHashMessage)

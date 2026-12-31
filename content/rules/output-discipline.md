@@ -24,15 +24,15 @@ survives in the repository long after the session that produced it.
   line by carrying what the code cannot — a why, a constraint, a bound. Narrating
   what the next line plainly does is the most common residue of all.
 - **Working artifacts are not project documentation.** Specs, plans, and scratch
-  notes belong under the agent config directory, not in `docs/` or anywhere else
+  notes belong in the atlas `.atlas/docs/`, not in `docs/` or anywhere else
   the repository publishes. They are the by-product of doing the work, not a
   deliverable, and shipping them makes a reader hunt for which documents are real.
 - **The agent config directory is gitignored.** Never `git add` anything under it.
-  Rules, specs, and plans stay local unless the repo has deliberately opted a
-  path into tracking.
+  Local rules stay local unless the repo has deliberately opted a path into
+  tracking. The atlas lives outside it, in `.atlas/`, and is tracked by default.
 - **Credentials never enter the repository or a transcript.** Local test and build
   credentials live in the atlas `credentials/` directory — scaffolded empty, never
   overwritten, never committed, and never echoed into a log, a transcript, or a
   tool result. Read a value in-shell and write it straight to its destination. A
-  repo that tracks its atlas must still re-exclude `credentials/` from the
-  carve-out (see the `atlas-init` skill's `references/entry-format.md`), or committing the atlas commits the tokens.
+  repo that tracks its atlas must list `.atlas/credentials/` in `.gitignore`
+  (see the `atlas-init` skill's `references/entry-format.md`), or committing the atlas commits the tokens.

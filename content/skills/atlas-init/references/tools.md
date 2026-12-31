@@ -70,7 +70,7 @@ Use the tools schema in [the entry format](entry-format.md).
 ### 6. Report
 
 - **Read path** — state the domain, the approved pick, and the file's path. That's the answer; nothing else to do.
-- **Write path** — state what happened (created or edited), the path, and the slug. If the atlas is git-tracked (the `.gitignore` carve-out from [the entry format](entry-format.md) is in place), name `/commit` as the next step; an overwrite nobody commits leaves no trail even on a tracked atlas. Untracked atlas (the default) → nothing to commit, the file itself is the only copy.
+- **Write path** — state what happened (created or edited), the path, and the slug. If the atlas is git-tracked (the default; see [the entry format](entry-format.md)), name `/commit` as the next step; an overwrite nobody commits leaves no trail even on a tracked atlas. Untracked atlas (`.atlas/` in `.gitignore`) → nothing to commit, the file itself is the only copy.
 
 ## When to add a tools entry
 

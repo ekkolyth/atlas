@@ -104,10 +104,9 @@ step 3, so writing is transcription, not another edit pass.
 ### 5. Report
 
 State the path and which dimensions were captured vs. skipped. If the atlas is
-git-tracked (the `.gitignore` carve-out from
-[the entry format](entry-format.md) is in place — it
-must include the `!.agents/atlas/vision.md` line), name `/commit` as the next
-step. Untracked (the default) → nothing to commit. Close by noting that
+git-tracked (the default; see
+[the entry format](entry-format.md)), name `/commit` as the next
+step. Untracked (`.atlas/` in `.gitignore`) → nothing to commit. Close by noting that
 `/atlas-recall` now leads every digest with this vision, and that entries
 diverging from it should carry a `tension:` line.
 

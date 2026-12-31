@@ -1,7 +1,7 @@
 # atlas entry format
 
-The frontmatter schema for each surface, the `kind` taxonomy, and the tracking
-opt-in. Read it before writing any entry.
+The frontmatter schema for each surface, the `kind` taxonomy, and
+tracking. Read it before writing any entry.
 
 `vision.md` at the atlas root is **not** an entry and follows none of this —
 no frontmatter, no slug, no kind. It's the anchor doc the entries serve,
@@ -84,7 +84,7 @@ what the usage notes are for.
 ### Required tools entries
 
 ```yaml
-# .agents/atlas/tools/issue-tracker.md  (extends the existing schema)
+# .atlas/tools/issue-tracker.md  (extends the existing schema)
 domain: issue-tracker
 approved: ekkoos             # ekkoos | linear | jira | github-issues | none
 alternatives: [linear, github-issues]
@@ -102,7 +102,7 @@ access:                      # how an agent connects, tried in order; [] when ap
 ```
 
 ```yaml
-# .agents/atlas/tools/branch-naming.md  (see below for when it is written)
+# .atlas/tools/branch-naming.md  (see below for when it is written)
 domain: branch-naming
 approved: "<key>/<slug>"     # pattern when the work has a ticket
 withoutTicket: "<slug>"      # pattern when it doesn't; never contains <key>
@@ -114,7 +114,7 @@ reason: why the alternatives lost
 ```
 
 ```yaml
-# .agents/atlas/tools/branch-policy.md
+# .atlas/tools/branch-policy.md
 domain: branch-policy
 prBase: main                 # where /pr opens a branch no accepts pattern names; one of branches[].name
 branches:                    # long-lived branches only
@@ -237,59 +237,35 @@ names the tension in its body prose instead — those schemas gain no new key.
 `atlas-recall` prints `tension:` on matched entries, and `/atlas-init cleanup` flags
 a `tension:` line stranded by a vision rewrite.
 
-## Opting in to tracking
+## Tracking
 
-Tracking is a per-repo choice. Some projects commit their atlas so it survives a
-fresh clone; others keep it on one machine. Skills behave identically either way
-— only the tracking changes.
+Tracking is a per-repo choice. The default is to commit the atlas so it
+survives a fresh clone; some projects keep it on one machine instead. Skills
+behave identically either way — only the tracking changes.
 
-A project that wants to commit its knowledge adds a `.gitignore` carve-out. It
-must be **stepwise** — re-include each directory level, then its contents:
-
-```gitignore
-.agents/*
-!.agents/atlas/
-.agents/atlas/*
-!.agents/atlas/context/
-!.agents/atlas/vocabulary/
-!.agents/atlas/tools/
-!.agents/atlas/README.md
-!.agents/atlas/vision.md
-# ...but never the secrets inside it.
-.agents/atlas/credentials/
-```
-
-**That last line is not optional.** Un-ignoring the atlas re-includes everything
-under it, `credentials/` included — carve the atlas out without it and the next
-commit ships every bearer token in the file.
-
-The obvious two-line form does **not** work:
+Nothing ignores `.atlas/` on its own, so a tracked atlas needs one line in
+`.gitignore`:
 
 ```gitignore
-# ✗ silently does nothing
-!.agents/atlas/
-!.agents/atlas/**
+.atlas/credentials/
 ```
 
-Git will not re-include a file whose parent directory is excluded — it never
-descends into an ignored directory, so a negation below one can never match.
-This fails against both `.claude/` and `.claude/*`, and it fails **silently**:
-no warning, no error, the files just stay untracked. A repo can carry that
-carve-out for months believing its atlas is committed.
+**That line is not optional.** Without it the next commit ships every bearer
+token in the file. A project that keeps its atlas local ignores `.atlas/`
+instead.
 
-**Verify rather than assume**, on both counts. Run `git check-ignore -q` against
+**Verify rather than assume.** Run `git check-ignore -q` against
 a real *file* path, never a directory. Exit 0 means ignored and exit 1 means
 not ignored. Don't use `-v`: it also prints the rule that re-includes a file, so
 output doesn't mean ignored.
 
 ```sh
-git check-ignore -q .agents/atlas/context/<kind>/<entry>.md; echo $? # must print 1
-git check-ignore -q .agents/atlas/credentials/creds.json; echo $?    # must print 0
+git check-ignore -q .atlas/context/<kind>/<entry>.md; echo $? # must print 1
+git check-ignore -q .atlas/credentials/creds.json; echo $?    # must print 0
 ```
 
-`git status --porcelain .agents/atlas/` must never list anything under
-`credentials/`. No other changes are needed — skills behave identically; only
-the tracking changes.
+`git status --porcelain .atlas/` must never list anything under
+`credentials/`.
 
 ## Tracked-only audit
 
@@ -297,8 +273,8 @@ No audit-history field, on any surface, ever — one frontmatter shape regardles
 of tracking status. Every write overwrites the target file in
 place.
 
-History exists only when the atlas is git-tracked (the opt-in above): `git log -p
-<file>` holds every prior state. A default, untracked atlas has no history — an
+History exists only when the atlas is git-tracked (the default above): `git log -p
+<file>` holds every prior state. An untracked atlas has no history — an
 overwrite is final, accepted in exchange for one shape everywhere instead of a
 tracked/untracked branch on every entry.
 

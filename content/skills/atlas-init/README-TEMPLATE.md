@@ -9,7 +9,7 @@ The anchor is `vision.md` — a single prose doc recording why this project exis
 ## Layout
 
 ```
-.agents/atlas/
+.atlas/
 ├── README.md     # this file
 ├── vision.md     # the anchor — written by /atlas-init, not an entry
 ├── context/      # one folder per kind — one file per entry inside it
@@ -34,7 +34,7 @@ The anchor is `vision.md` — a single prose doc recording why this project exis
 - JSON, not one-file-per-entry Markdown. No frontmatter, nothing to read as an entry.
 - Never searched or returned by `/atlas-recall`, and never quoted into a response, a log, or a tool result. Read a value in-shell and write it straight to its destination.
 - Scaffolded empty, never overwritten.
-- Stays gitignored even if the rest of this atlas gets carved out of `.gitignore` for tracking — the carve-out has to explicitly re-exclude it, or committing the atlas ships every token in the file.
+- Stays gitignored even though the rest of this atlas is tracked — `.gitignore` has to list `.atlas/credentials/`, or committing the atlas ships every token in the file.
 
 ## Frontmatter schemas
 

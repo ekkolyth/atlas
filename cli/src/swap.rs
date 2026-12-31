@@ -1,3 +1,4 @@
+use crate::config;
 use std::ffi::OsStr;
 use std::fs;
 use std::path::Path;
@@ -112,7 +113,7 @@ pub(crate) fn scaffold_shared_home(root: &Path) -> Result<SharedHome, String> {
     if move_legacy_credentials(root)? {
         warnings.push("credentials moved from .claude/atlas/credentials".into());
     }
-    let scaffolded_creds = scaffold_credentials(&root.join(".agents"))?;
+    let scaffolded_creds = scaffold_credentials(&root.join(config::REPO_DIR))?;
     // a pre-migration repo keeps its own rules and atlas where no harness
     // installed today will look; say so on every install, not just Claude's
     if root.join(".claude/atlas").is_dir() {
@@ -133,7 +134,7 @@ pub(crate) fn scaffold_shared_home(root: &Path) -> Result<SharedHome, String> {
 // destination directory is merged only when none of its entries collide.
 fn move_legacy_credentials(root: &Path) -> Result<bool, String> {
     let legacy = root.join(".claude/atlas/credentials");
-    let current = root.join(".agents/atlas/credentials");
+    let current = root.join(config::REPO_DIR).join("credentials");
     if !legacy.is_dir()
         || (current.join("creds.json").exists() && legacy.join("creds.json").exists())
     {
@@ -203,8 +204,8 @@ fn move_legacy_credentials(root: &Path) -> Result<bool, String> {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
         Err(error) => return Err(format!("failed to inspect {}: {error}", current.display())),
     }
-    fs::create_dir_all(root.join(".agents/atlas"))
-        .map_err(|error| format!("failed to create .agents/atlas: {error}"))?;
+    fs::create_dir_all(root.join(config::REPO_DIR))
+        .map_err(|error| format!("failed to create {}: {error}", config::REPO_DIR))?;
     fs::rename(&legacy, &current)
         .map_err(|error| format!("failed to move legacy credentials: {error}"))?;
     Ok(true)
@@ -1084,14 +1085,14 @@ fn copy_dir(source: &Path, destination: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn scaffold_credentials(claude_dir: &Path) -> Result<bool, String> {
-    let credentials = claude_dir.join("atlas/credentials");
+fn scaffold_credentials(atlas_dir: &Path) -> Result<bool, String> {
+    let credentials = atlas_dir.join("credentials");
     let creds_file = credentials.join("creds.json");
     if creds_file.exists() {
         return Ok(false);
     }
     fs::create_dir_all(&credentials)
-        .map_err(|error| format!("failed to create atlas/credentials: {error}"))?;
+        .map_err(|error| format!("failed to create {}/credentials: {error}", config::REPO_DIR))?;
     fs::write(&creds_file, "{}\n")
         .map_err(|error| format!("failed to scaffold creds.json: {error}"))?;
     #[cfg(unix)]
@@ -1184,9 +1185,9 @@ mod tests {
     fn claude_swap_never_touches_the_atlas() {
         let fixture = fixture_dir();
         let root = fixture.join("repo");
-        write(&root.join(".agents/atlas/vision.md"), "the vision");
+        write(&root.join(".atlas/vision.md"), "the vision");
         write(
-            &root.join(".agents/atlas/credentials/creds.json"),
+            &root.join(".atlas/credentials/creds.json"),
             "{\"secret\":\"keepme\"}",
         );
         let stage = claude_stage(&fixture);
@@ -1194,11 +1195,11 @@ mod tests {
         let report = install_agent(Agent::Claude, &stage, &root).unwrap();
 
         assert_eq!(
-            std::fs::read_to_string(root.join(".agents/atlas/vision.md")).unwrap(),
+            std::fs::read_to_string(root.join(".atlas/vision.md")).unwrap(),
             "the vision"
         );
         assert_eq!(
-            std::fs::read_to_string(root.join(".agents/atlas/credentials/creds.json")).unwrap(),
+            std::fs::read_to_string(root.join(".atlas/credentials/creds.json")).unwrap(),
             "{\"secret\":\"keepme\"}"
         );
         assert!(!report.scaffolded_creds);
@@ -1216,7 +1217,7 @@ mod tests {
 
         let report = install_agent(Agent::Claude, &stage, &root).unwrap();
 
-        let creds = root.join(".agents/atlas/credentials/creds.json");
+        let creds = root.join(".atlas/credentials/creds.json");
         assert_eq!(std::fs::read_to_string(&creds).unwrap(), "{}\n");
         assert!(report.scaffolded_creds);
         let dir_mode = std::fs::metadata(creds.parent().unwrap())
@@ -1252,10 +1253,10 @@ mod tests {
         let report = install_agent(Agent::Codex, &stage, &root).unwrap();
 
         assert_eq!(
-            std::fs::read_to_string(root.join(".agents/atlas/credentials/creds.json")).unwrap(),
+            std::fs::read_to_string(root.join(".atlas/credentials/creds.json")).unwrap(),
             "{\"token\":\"keep\"}\n"
         );
-        assert!(root.join(".agents/atlas/credentials/other-token").exists());
+        assert!(root.join(".atlas/credentials/other-token").exists());
         assert!(!root.join(".claude/atlas/credentials").exists());
         assert!(!report.scaffolded_creds);
         assert!(report
@@ -1273,20 +1274,17 @@ mod tests {
             &root.join(".claude/atlas/credentials/creds.json"),
             "{\"token\":\"legacy\"}\n",
         );
-        write(
-            &root.join(".agents/atlas/credentials/other-token"),
-            "current",
-        );
+        write(&root.join(".atlas/credentials/other-token"), "current");
         let stage = codex_stage(&fixture);
 
         let report = install_agent(Agent::Codex, &stage, &root).unwrap();
 
         assert_eq!(
-            std::fs::read_to_string(root.join(".agents/atlas/credentials/creds.json")).unwrap(),
+            std::fs::read_to_string(root.join(".atlas/credentials/creds.json")).unwrap(),
             "{\"token\":\"legacy\"}\n"
         );
         assert_eq!(
-            std::fs::read_to_string(root.join(".agents/atlas/credentials/other-token")).unwrap(),
+            std::fs::read_to_string(root.join(".atlas/credentials/other-token")).unwrap(),
             "current"
         );
         assert!(!root.join(".claude/atlas/credentials").exists());
@@ -1299,7 +1297,7 @@ mod tests {
         let fixture = fixture_dir();
         let root = fixture.join("repo");
         write(
-            &root.join(".agents/atlas/credentials/creds.json"),
+            &root.join(".atlas/credentials/creds.json"),
             "{\"token\":\"current\"}\n",
         );
         write(
@@ -1311,11 +1309,11 @@ mod tests {
         let report = install_agent(Agent::Codex, &stage, &root).unwrap();
 
         assert_eq!(
-            std::fs::read_to_string(root.join(".agents/atlas/credentials/creds.json")).unwrap(),
+            std::fs::read_to_string(root.join(".atlas/credentials/creds.json")).unwrap(),
             "{\"token\":\"current\"}\n"
         );
         assert_eq!(
-            std::fs::read_to_string(root.join(".agents/atlas/credentials/other-token")).unwrap(),
+            std::fs::read_to_string(root.join(".atlas/credentials/other-token")).unwrap(),
             "legacy"
         );
         assert!(!root.join(".claude/atlas/credentials").exists());
@@ -1339,10 +1337,7 @@ mod tests {
             &root.join(".claude/atlas/credentials/other-token"),
             "legacy",
         );
-        write(
-            &root.join(".agents/atlas/credentials/other-token"),
-            "current",
-        );
+        write(&root.join(".atlas/credentials/other-token"), "current");
         let stage = codex_stage(&fixture);
 
         let error = match install_agent(Agent::Codex, &stage, &root) {
@@ -1356,7 +1351,7 @@ mod tests {
             "legacy"
         );
         assert_eq!(
-            std::fs::read_to_string(root.join(".agents/atlas/credentials/other-token")).unwrap(),
+            std::fs::read_to_string(root.join(".atlas/credentials/other-token")).unwrap(),
             "current"
         );
         std::fs::remove_dir_all(fixture).unwrap();

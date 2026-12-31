@@ -125,7 +125,7 @@ When you stop, one specific question, asked through the harness question prompt 
 
 - **Another agent is editing the same tree.** Expected. Leave its files alone, stage only your own, commit, continue.
 - **A lint, format, or typecheck error in a file the task didn't touch.** Not yours. Fix what's in your own files, commit them, continue. Never wait on, fix, or report someone else's file.
-- **Tests that need a dev server, docker, or the full stack.** Run `up` first and `down` after when `.agents/atlas/tools/dev-stack.md` maps them. Otherwise never start them another way: run the tests that don't need one, record the rest as unchecked in the report, commit, continue. A required check left unchecked stays open in the end-of-run report and is never called verified.
+- **Tests that need a dev server, docker, or the full stack.** Run `up` first and `down` after when `.atlas/tools/dev-stack.md` maps them. Otherwise never start them another way: run the tests that don't need one, record the rest as unchecked in the report, commit, continue. A required check left unchecked stays open in the end-of-run report and is never called verified.
 
 A run ends when every task is committed and the final review is done, or on a genuine blocker from the list above. "I committed task 1, may I continue?" is not a blocker.
 

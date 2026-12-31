@@ -292,7 +292,7 @@ linter, match the surrounding style and don't introduce one.
 ## Running the app and its services
 
 Agents can boot the app, run any test, and create and migrate databases, but
-only through the repo's dev-stack commands in `.agents/atlas/tools/dev-stack.md`.
+only through the repo's dev-stack commands in `.atlas/tools/dev-stack.md`.
 
 - Run `up` before anything that needs the app or a database, and take URLs and
   connection strings from the `KEY=value` lines it prints. A non-zero exit is a

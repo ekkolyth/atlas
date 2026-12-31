@@ -32,8 +32,8 @@ credentials check. Then go straight back to the write.
   belong to a full init. Running either here hijacks a conversation that was
   about something else — the user wanted one entry, not a survey.
 - **No tracking question.** Say in the closing line whether git ignores the atlas
-  and move on; the carve-out is a decision worth making deliberately, not
-  mid-task.
+  and move on; keeping the atlas out of git is a decision worth making
+  deliberately, not mid-task.
 - **No commit.** The task's normal flow decides that.
 
 ## Closing line

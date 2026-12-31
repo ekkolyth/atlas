@@ -9,7 +9,7 @@ The anchor is `vision.md` — a single prose doc recording why this project exis
 ## Layout
 
 ```
-.agents/atlas/
+.atlas/
 ├── README.md     # this file
 ├── vision.md     # the anchor — written by /atlas-init, not an entry
 ├── context/      # one folder per kind — one file per entry inside it
