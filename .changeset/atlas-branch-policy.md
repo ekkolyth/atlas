@@ -6,6 +6,6 @@
 
 In a repo with no atlas, plain `/atlas-init` now writes entries from the existing docs and code without asking, then reports what it wrote. For the guided setup, run `/atlas-init interview`.
 
-A new atlas entry, `tools/branch-policy.md`, records which branch PRs target, what each long-lived branch accepts, how it merges, and how release PRs move. `/pr` and `/pr-merge` follow it. To add it to an existing atlas, run `/atlas-init tools branch-policy`; without it, both skills choose the base as before.
+A new atlas entry, `tools/branch-policy.md`, records which branch PRs target, what each long-lived branch accepts, how it merges, and how release PRs move. `pr` and `pr-merge` follow it. To add it to an existing atlas, run `/atlas-init tools branch-policy`; without it, both skills choose the base as before.
 
 `pr-feedback` and `pr-merge` now fix Minor and Nit findings like any other, and leave one unfixed only when you decided so. `pr` and `pr-merge` no longer mistake a merged release PR for an open one.
