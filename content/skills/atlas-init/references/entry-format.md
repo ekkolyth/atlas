@@ -250,19 +250,21 @@ Nothing ignores `.atlas/` on its own, so a tracked atlas needs one line in
 .atlas/credentials/
 ```
 
-**That line is not optional.** Without it the next commit ships every bearer
-token in the file. A project that keeps its atlas local ignores `.atlas/*`
+**That line is not optional.** The scaffold also writes a `.gitignore` inside
+`credentials/`, but that file ignores itself and never reaches a fresh clone.
+There, without the root line, the next commit ships every bearer token in the
+file. A project that keeps its atlas local ignores `.atlas/*`
 instead, keeping `!.atlas/.atlas.config.json` so a fresh clone still has the
 sync record.
 
 **Verify rather than assume.** Run `git check-ignore -q` against
-a real *file* path, never a directory. Exit 0 means ignored and exit 1 means
+a real *file* path, not a directory, except for `credentials`. Exit 0 means ignored and exit 1 means
 not ignored. Don't use `-v`: it also prints the rule that re-includes a file, so
 output doesn't mean ignored.
 
 ```sh
 git check-ignore -q .atlas/context/<kind>/<entry>.md; echo $? # must print 1
-git check-ignore -q .atlas/credentials/creds.json; echo $?    # must print 0
+git check-ignore -q .atlas/credentials; echo $?               # must print 0: the root line covers it
 ```
 
 `git status --porcelain .atlas/` must never list anything under

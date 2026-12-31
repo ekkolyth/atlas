@@ -1004,11 +1004,18 @@ fn copy_dir(source: &Path, destination: &Path) -> Result<(), String> {
 fn scaffold_credentials(atlas_dir: &Path) -> Result<bool, String> {
     let credentials = atlas_dir.join("credentials");
     let creds_file = credentials.join("creds.json");
+    fs::create_dir_all(&credentials)
+        .map_err(|error| format!("failed to create {}/credentials: {error}", config::REPO_DIR))?;
+    // stays on disk across branch switches, so a branch whose root .gitignore
+    // lacks the credentials line can't expose the tokens
+    let ignore_file = credentials.join(".gitignore");
+    if !ignore_file.exists() {
+        fs::write(&ignore_file, "*\n")
+            .map_err(|error| format!("failed to scaffold credentials .gitignore: {error}"))?;
+    }
     if creds_file.exists() {
         return Ok(false);
     }
-    fs::create_dir_all(&credentials)
-        .map_err(|error| format!("failed to create {}/credentials: {error}", config::REPO_DIR))?;
     fs::write(&creds_file, "{}\n")
         .map_err(|error| format!("failed to scaffold creds.json: {error}"))?;
     #[cfg(unix)]
@@ -1144,6 +1151,37 @@ mod tests {
         let file_mode = std::fs::metadata(&creds).unwrap().permissions().mode() & 0o777;
         assert_eq!(dir_mode, 0o700);
         assert_eq!(file_mode, 0o600);
+        std::fs::remove_dir_all(fixture).unwrap();
+    }
+
+    #[test]
+    fn credentials_scaffold_ignores_the_folder_and_keeps_what_it_holds() {
+        let fixture = fixture_dir();
+        let atlas = fixture.join("repo/.atlas");
+        let credentials = atlas.join("credentials");
+
+        write(&credentials.join("other-token"), "keepme");
+        assert!(super::scaffold_credentials(&atlas).unwrap());
+        let ignore = credentials.join(".gitignore");
+        assert_eq!(std::fs::read_to_string(&ignore).unwrap(), "*\n");
+        assert_eq!(
+            std::fs::read_to_string(credentials.join("creds.json")).unwrap(),
+            "{}\n"
+        );
+        assert_eq!(
+            std::fs::read_to_string(credentials.join("other-token")).unwrap(),
+            "keepme"
+        );
+
+        // a repo synced before the ignore file existed gets it without losing tokens
+        std::fs::remove_file(&ignore).unwrap();
+        write(&credentials.join("creds.json"), "{\"secret\":\"keepme\"}");
+        assert!(!super::scaffold_credentials(&atlas).unwrap());
+        assert_eq!(std::fs::read_to_string(&ignore).unwrap(), "*\n");
+        assert_eq!(
+            std::fs::read_to_string(credentials.join("creds.json")).unwrap(),
+            "{\"secret\":\"keepme\"}"
+        );
         std::fs::remove_dir_all(fixture).unwrap();
     }
 

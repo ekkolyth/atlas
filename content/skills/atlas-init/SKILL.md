@@ -41,6 +41,7 @@ The scan, the interview, and dirty init all start here when no atlas exists.
 ```bash
 mkdir -p "$ATLAS/context" "$ATLAS/vocabulary" "$ATLAS/tools" "$ATLAS/credentials"
 chmod 700 "$ATLAS/credentials"
+[ -f "$ATLAS/credentials/.gitignore" ] || echo '*' > "$ATLAS/credentials/.gitignore"
 if [ ! -f "$ATLAS/credentials/creds.json" ]; then
     echo '{}' > "$ATLAS/credentials/creds.json"
     chmod 600 "$ATLAS/credentials/creds.json"
@@ -51,14 +52,16 @@ Then copy [README-TEMPLATE.md](README-TEMPLATE.md) to `$ATLAS/README.md`, byte f
 
 Create a kind folder under `context/` only when an entry needs it.
 
-Then check that git ignores the credentials file and tracks nothing beside it:
+The `.gitignore` in `credentials/` keeps the tokens out of git on every branch in this checkout. It ignores itself, so it never reaches a fresh clone, and the root `.gitignore` still needs its own line.
+
+Then check that the root `.gitignore` covers the folder and git tracks nothing in it:
 
 ```bash
 git -C "$REPO_ROOT" ls-files -- .atlas/credentials/
-git -C "$REPO_ROOT" check-ignore -q .atlas/credentials/creds.json
+git -C "$REPO_ROOT" check-ignore -q .atlas/credentials
 ```
 
-The first command must print nothing. Git ignores no file it already tracks, so when it lists one, tell the user to run `git rm -r --cached .atlas/credentials/`, which keeps the files on disk, and to rotate any token that was committed. The second must exit 0. On exit 1, tell the user to add `.atlas/credentials/` to `.gitignore`. Both have to be right before anything under `.atlas/` is staged.
+The first command must print nothing. Git ignores no file it already tracks, so when it lists one, tell the user to run `git rm -r --cached .atlas/credentials/`, which keeps the files on disk, and to rotate any token that was committed. The second must exit 0. It names the folder because the inner `.gitignore` already covers the files, which would hide a missing root line. On exit 1, tell the user to add `.atlas/credentials/` to `.gitignore`. Both have to be right before anything under `.atlas/` is staged.
 
 **Done when** the four folders, `credentials/creds.json`, and `README.md` exist, and the credentials check passes or the user has been told what to run and add.
 

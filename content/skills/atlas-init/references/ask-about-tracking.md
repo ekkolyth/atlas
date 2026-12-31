@@ -31,6 +31,7 @@ nothing for it. See the credentials check in **Scaffold** in
 [SKILL.md](../SKILL.md).
 
 Tell the user to verify with `git check-ignore -q` against a real *file* path,
-never a directory. Exit 0 means ignored. `.atlas/credentials/creds.json` must
-exit 0 either way. On a tracked atlas, `.atlas/context/<kind>/<entry>.md` must
+never a directory. Exit 0 means ignored. The one exception is the folder
+`.atlas/credentials`, which must exit 0 either way: the `.gitignore` inside it
+already covers its files, so checking a file would hide a missing root line. On a tracked atlas, `.atlas/context/<kind>/<entry>.md` must
 exit 1.

@@ -4,7 +4,7 @@
 
 The repo atlas now lives in a top-level `.atlas/` folder, and git tracks it by default. To move a repo that has an atlas in `.agents/atlas/` or `.claude/atlas/`, run `atlas upgrade`, then `atlas sync`, then `/atlas-migrate`.
 
-Every repo that syncs needs `.atlas/credentials/` in its `.gitignore`. Nothing else ignores that folder, so without the line a commit can include the tokens in `creds.json`. `/atlas-migrate` adds it, and `/atlas-init` tells you when it is missing.
+Every repo that syncs needs `.atlas/credentials/` in its `.gitignore`. `atlas sync` now also writes a `.gitignore` inside that folder, which keeps `creds.json` out of commits on every branch in your checkout. That file never reaches a fresh clone, so without the root line a commit from one can include tokens. `/atlas-migrate` adds it, and `/atlas-init` tells you when it is missing.
 
 `atlas sync` reads and writes `.atlas/.atlas.config.json` and no longer reads `.agents/atlas/.atlas.config.json`, so the first sync after the upgrade asks for your harnesses again. If you pass them as flags, pass your ecosystems too, or their rules are left out. Sync also no longer moves `.claude/atlas/credentials/`; `/atlas-migrate` does that.
 
