@@ -69,15 +69,16 @@ keeps its heading until the user revisits it.
 
 Write the three drafted dimensions as sections from what the evidence states,
 and show all three in one message. The user approves or corrects each. Show a
-corrected section again; an approved one is settled and is not shown again.
-Write each section to `vision.md` when it is approved, per step 5.
+corrected section again; an approved one is settled, and is shown again only
+when step 3 adds to it. Write each section to `vision.md` when it is approved,
+per step 5.
 
 A drafted dimension the evidence says nothing about moves to step 3 as a
 question. So does the part of one the evidence leaves out. Scope + direction is
 the usual case: docs state what is in, and rarely what was left out on purpose
 or where the project grows next.
 
-**Done when** each of the three is approved, and every part the evidence left out has moved to step 3.
+**Done when** each of the three is approved or has moved to step 3, and every part the evidence left out has moved to step 3.
 
 ### 3. Ask the rest
 
@@ -103,12 +104,14 @@ Mechanics, all mandatory:
   surfaced immediately, as one targeted confirm ("earlier we locked X — does
   this change it?"), never silently reconciled in either direction.
 - **Skip what doesn't apply**, and say so in one line rather than asking a
-  question the repo makes meaningless.
+  question the repo makes meaningless. Save the skip per step 5.
 
 ### 4. Synthesize
 
-Write one section for each asked dimension that produced content, scaled to its
-complexity, and show them together in one message. The user approves or
+Write one section for each dimension that took a question in step 3, scaled to
+its complexity, and show them together in one message. For a drafted dimension
+that step 2 already wrote, show its section again with the answers merged in;
+the approved text replaces the written section. The user approves or
 corrects each. A section the user corrects gets re-presented, not silently
 amended. Composite positions are normal: when the interview surfaced several
 complementary roles, the synthesis unifies them rather than forcing a pick
@@ -123,6 +126,9 @@ interview that stops early keeps what was approved. Plain markdown at
 dimension in the table's order, prose bodies, no frontmatter. The approved
 section text is the file — synthesis happened in steps 2 and 4, so writing is
 transcription, not another edit pass.
+
+A skipped dimension gets its heading and one line, `Skipped: <reason>`, written
+once the user has seen the skip. A later run reads that line as settled.
 
 ### 6. Report
 
@@ -140,7 +146,8 @@ diverging from it should carry a `tension:` line.
 overwrite wholesale.
 
 1. Read the current doc. Show its section list, and name the dimensions that
-   have no section: an interview that stopped early leaves those.
+   have no section: an interview that stopped early leaves those. A `Skipped:`
+   section is settled, not missing; revisit it only when the user names it.
 2. `[dimension]` argument given → revisit that dimension. Otherwise ask which
    dimensions the user wants revisited or finished — direction shifts rarely
    touch all of them. A dimension with no section runs through steps 2 to 5

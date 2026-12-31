@@ -57,9 +57,11 @@ Draft every field below from the conversation and the source, then show the whol
 
 - **Approved** — the tool the source shows, or the one the conversation settled. With neither, ask: "what should the project use for `<domain>`?" When the domain is a well-known category, offer 2-3 sensible defaults inline based on the project's existing stack rather than asking the user to name one blind.
 - **Alternatives** — what else the conversation says was considered, or what's already used elsewhere in the repo for the same need. Optional list of strings — omit the key if there's nothing to list.
-- **Reason** — one sentence on why the alternatives lost, not why the approved pick is good — that's what usage notes are for. Optional. When the conversation gives neither `alternatives` nor `reason`, ask for both in one line under the draft.
+- **Reason** — one sentence on why the alternatives lost, not why the approved pick is good — that's what usage notes are for. Optional. When the conversation gives neither `alternatives` nor `reason`, name both under the draft as missing, so the user can supply them when approving.
 - **Usage notes (body)** — the free prose: how to use it, an install command if one's worth recording (there's no dedicated frontmatter field for that), `[[related-context-slug]]` links to a `context/` decision that explains the pick — a wiki-link resolves by slug alone, so it never names the kind folder the target sits in. Optional, but worth writing once there's anything real to say.
 - **Vision check** — `$ATLAS/vision.md` present → judge whether the pick diverges from what it says. Divergence → put one line naming it in the drafted body prose (this surface has no `tension:` frontmatter key — that's context-only), for the user to confirm, edit, or drop. **The entry lands either way** — divergence is never grounds to reject or renegotiate the pick.
+
+**Done when** the user has approved the draft, or the last draft re-shown after a correction.
 
 ### 5. Write the file
 

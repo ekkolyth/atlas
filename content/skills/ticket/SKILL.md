@@ -33,7 +33,7 @@ Sizing comes from the design's own structure, not from ambition in either direct
 
 Never inflate one requested ticket into a roadmap, and never cram a multi-vertical design into one ticket. Downstream work that merely *consumes* a vertical but isn't part of the design is named in the parent's description as out of scope — it does not get a ticket.
 
-Present the proposed split — titles, one-line scopes, dependency edges — and get the user's confirmation. This is the one gate before publishing: invoking the skill was already the request to file.
+Present the proposed split — titles, one-line scopes, dependency edges — and get the user's confirmation. This is the one gate before publishing, so say in the same message that confirming the split also files the tickets in the tracker.
 
 **Done when** the user has confirmed the set of tickets and their dependency edges, or confirmed the single ticket.
 
