@@ -20,11 +20,12 @@ Use the Tailwind scale. Don't invent values (no `text-[13px]`, no
 | Class      | Use                                                          | Pixels      |
 | ---------- | ------------------------------------------------------------ | ----------- |
 | `text-xs`  | Pills / badges only                                          | 12 / 16     |
-| `text-sm`  | Eyebrows above headings, secondary captions, timestamps      | 14 / 20     |
+| `text-sm`  | Secondary captions, timestamps                               | 14 / 20     |
 | `text-base`| **Body default.** Min size for any prose / row content       | 16 / 24     |
 | `text-lg`  | Card titles, widget headers                                  | 18 / 28     |
 | `text-2xl` | Page headlines, greeting hero                                | 24 / 32     |
 | `text-3xl` | Marketing landing-page headlines only                        | 30 / 36     |
+| `text-4xl`–`text-7xl` | Marketing hero and section headlines only         | 36 – 72     |
 | `text-5xl` | Hero numerics (weather temp, big stat values)                | 48 / 1      |
 
 `text-xs` is **never** used for body text. If a label is too small at `text-sm`,
@@ -74,9 +75,8 @@ List rows inside a card (quests, activity, notes, etc.) use:
 
 ## Headers within sections
 
-Section labels that previously sat as a separate uppercase eyebrow above a
-Widget are **redundant** — the Widget's own title carries the label. Drop the
-outer eyebrow when wrapping content in a Widget.
+Never set a small label above a heading, a section, or a Widget. The heading
+or the Widget's own title names the section.
 
 ```tsx
 // ✅
@@ -111,7 +111,6 @@ Mobile uses the same scale via NativeWind. Tailwind defaults transfer 1:1 —
 3. Off-scale fractional sizes (`text-[0.875rem]` — that's `text-sm`, just write
    `text-sm`).
 4. A weight outside the project's ramp.
-5. Eyebrow labels OUTSIDE Widget/Card chrome that duplicate the Widget's own
-   title.
+5. A small label above a heading, a section, or a Widget.
 6. Per-callsite `className` overrides on `<Card>` / `<CardHeader>` for
    padding/gap. Fix the primitive once if defaults feel wrong.

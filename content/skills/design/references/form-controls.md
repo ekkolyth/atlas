@@ -24,9 +24,9 @@ The snippets below use shadcn-style token names (`bg-primary`, `border-input`, `
 ## Coding rules
 
 - Give every `<input>`, `<select>`, and `<textarea>` a `name` attribute.
-- Give every `<input>`, `<select>`, and `<textarea>` either a `<label>` linked by `id` and `for`, or an `aria-label`.
+- Give every `<input>`, `<select>`, and `<textarea>` a visible `<label>` linked by `id` and `for`. A placeholder is never the label. Use `aria-label` alone only on a control whose purpose a visible icon or button already shows, such as a search field.
 - Give every `<button>` an explicit `type`: `type="submit"` inside forms, `type="button"` elsewhere.
-- In ecommerce and checkout forms where a field's purpose is obvious, use `placeholder` with `aria-label` instead of a visible `<label>`. Still group fields under section headings such as "Shipping address" and "Payment".
+- In ecommerce and checkout forms, group fields under section headings such as "Shipping address" and "Payment".
 - Never toggle classes with JavaScript based on input state. Use CSS states and variants only.
 
 ## Selects
