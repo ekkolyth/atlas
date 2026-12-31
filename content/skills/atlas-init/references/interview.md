@@ -8,7 +8,7 @@ Each pass drafts what the evidence states and shows the drafts in one message. I
 
 No atlas yet → follow **Scaffold** in [SKILL.md](../SKILL.md).
 
-Atlas exists → keep everything in it and ask only about what's missing. A candidate whose slug is taken is already covered; drop it.
+Atlas exists → keep everything in it and ask only about what's missing. A new candidate whose slug is taken is already covered; skip it and leave the file alone. The entries an earlier scan wrote are the exception, as below.
 
 When [the scan](scan.md) ran earlier in this conversation, nobody has confirmed what it wrote. Its report sets what the passes open with:
 
@@ -38,7 +38,9 @@ The vocabulary, tools, and context passes each show their candidates as one numb
 
 A candidate the evidence can't draft at all, or one where two sources disagree, comes after the list as its own question, one per message.
 
-**Done when** every numbered candidate is kept or dropped, each kept one is a file, no dropped one has a file, and every question after the list is answered.
+A candidate the user adds, and one settled by an answer to those questions, is drafted the same way and shown. Write it only after the user keeps it.
+
+**Done when** every candidate, including the ones the user added or an answer settled, is kept or dropped, each kept one is a file, no dropped one has a file, and every question after the list is answered.
 
 ## 4. Pass 0 — vision
 
@@ -83,8 +85,10 @@ The evidence rarely shows these, so the list's one ask names what the user can a
 State what was scaffolded, what was proposed, and what was written. Then run `git -C "$REPO_ROOT" check-ignore -q .atlas/README.md`:
 
 - Exit 1, git sees the atlas → invoke `/commit`.
-- Exit 0, git ignores it → ask the one question in [ask about tracking](ask-about-tracking.md). On yes, print the carve-out, wait for the user to add it, run the check again, and invoke `/commit` once it exits 1. On no, there is nothing to commit.
+- Exit 0, git ignores it → ask the one question in [ask about tracking](ask-about-tracking.md). On yes, follow its steps until the check exits 1, then invoke `/commit`. If it still exits 0 after the user's change, say which line `git check-ignore -v .atlas/README.md` names, say that nothing was committed, and stop there. On no, there is nothing to commit.
+
+Before invoking `/commit`, run the credentials check from **Scaffold** in [SKILL.md](../SKILL.md) and wait until it passes.
 
 Close by naming `/atlas-recall` for reading, and `/atlas-init` for every later change.
 
-**Done when** all four passes ran or were skipped for a stated reason, and every kept candidate is a file.
+**Done when** all four passes ran or were skipped for a stated reason, every kept candidate is a file, and the atlas is committed, the user declined tracking, or the user has been told which ignore line still blocks it.

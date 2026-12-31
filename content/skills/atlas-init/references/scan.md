@@ -70,4 +70,4 @@ Close with three facts:
 
 - `/atlas-init interview` fills the gaps.
 - Whether git ignores the atlas. `git check-ignore -q "$ATLAS/README.md"` exits 0 when it does and 1 when it doesn't. Leave entries that git can see uncommitted, so the user can check them first.
-- The credentials line from **Scaffold**, when its check exits 1. Run that check on a rescan too.
+- What the credentials check in **Scaffold** tells the user to do, when it fails. Run that check on a rescan too.

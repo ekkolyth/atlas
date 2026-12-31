@@ -1,6 +1,6 @@
 # Context entries — `context/<kind>/<slug>.md`
 
-Creates or edits one `context/<kind>/<slug>.md` entry — the atlas surface for decisions, pitfalls, constraints, and references, filed in a folder named for its kind. Reach for it right after a decision gets made, an incident gets understood, or a hard constraint surfaces, not weeks later from memory. Scope stays narrow: skip anything already visible from the code, already written down in `.claude/rules/` or the repo's tracked `README.md`, or that's just a fact rather than a choice with a reason behind it — the atlas exists for what a fresh reader genuinely couldn't derive on their own. Every write overwrites the target file in place; there's no separate history field to maintain by hand, because git already carries whatever came before once the atlas opts into tracking.
+Creates or edits one `context/<kind>/<slug>.md` entry — the atlas surface for decisions, pitfalls, constraints, and references, filed in a folder named for its kind. Reach for it right after a decision gets made, an incident gets understood, or a hard constraint surfaces, not weeks later from memory. Scope stays narrow: skip anything already visible from the code, already written down in `.claude/rules/` or the repo's tracked `README.md`, or that's just a fact rather than a choice with a reason behind it — the atlas exists for what a fresh reader genuinely couldn't derive on their own. Every write overwrites the target file in place; there's no separate history field to maintain by hand, because git already carries whatever came before when the atlas is tracked, which is the default.
 
 ## Steps
 
@@ -20,7 +20,7 @@ Before showing the draft, run steps 2 and 3: build the slug and look for an exis
 
 ### 2. Generate the slug
 
-Kebab-case the title — lowercase, collapse every run of non-alphanumeric characters to a single `-`, trim leading/trailing `-`. The slug is derived from `title` and nothing else, so a slug that says something the title doesn't means one of the two is wrong. The slug is part of the draft, so the user can change it there.
+Kebab-case the title — lowercase, collapse every run of non-alphanumeric characters to a single `-`, trim leading/trailing `-`. The slug is derived from `title` and nothing else, so a slug that says something the title doesn't means one of the two is wrong. The slug is part of the draft, so the user can change it there. When a correction changes the slug, run step 3 again on the new one, and show the draft again if that finds an existing entry or a near-duplicate.
 
 The slug has to be unique across the whole `context/` surface, not just inside the kind folder this entry is headed for — links resolve by slug alone. Check every kind folder (`context/**/<slug>.md`) before settling on one; a collision in a different folder is still a collision.
 

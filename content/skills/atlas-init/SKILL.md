@@ -1,6 +1,6 @@
 ---
 name: atlas-init
-description: "[atlas] use when creating an atlas, checking its drift, or recording or finding a vision, decision, pitfall, constraint, term, or tool"
+description: "[atlas] use when creating an atlas, checking its drift, or recording or finding a vision, context entry, term, or tool"
 argument-hint: "[interview | vision | context | vocabulary | tools | cleanup] [topic]"
 ---
 
@@ -12,7 +12,7 @@ Creates a project's atlas and makes every later change to it. `/atlas-recall` re
 
 Run `git rev-parse --show-toplevel`; outside a git repository, stop. The atlas is `$REPO_ROOT/.atlas/`, called `$ATLAS` in every file here. Resolve every path from `$REPO_ROOT`, never from the current folder.
 
-An atlas exists when `$ATLAS/README.md` exists. The directory alone proves nothing, since `atlas sync` writes config and credentials files there. If the README is missing and the old Claude atlas, `.agents/atlas/README.md`, or a `.agents/atlas/credentials/creds.json` that isn't the empty scaffold exists, stop and say "run `/atlas-migrate`". Test the credentials in-shell, never by reading them: `f="$REPO_ROOT/.agents/atlas/credentials/creds.json"; [ -f "$f" ] && [ "$(tr -d '[:space:]' < "$f")" != '{}' ]` exits 0 only when the file exists and holds more than the empty scaffold.
+An atlas exists when `$ATLAS/README.md` exists. The directory alone proves nothing, since `atlas sync` writes config and credentials files there. If the README is missing and the old Claude atlas, `.agents/atlas/README.md`, or a `.agents/atlas/credentials/creds.json` that isn't the empty scaffold exists, stop and say "run `/atlas-migrate`". Test the credentials in-shell, never by reading them: `f="$(git rev-parse --show-toplevel)/.agents/atlas/credentials/creds.json"; [ -f "$f" ] && [ "$(tr -d '[:space:]' < "$f")" != '{}' ]` exits 0 only when the file exists and holds more than the empty scaffold.
 
 ## Pick the path
 
@@ -51,15 +51,16 @@ Then copy [README-TEMPLATE.md](README-TEMPLATE.md) to `$ATLAS/README.md`, byte f
 
 Create a kind folder under `context/` only when an entry needs it.
 
-Then check that git ignores the credentials file:
+Then check that git ignores the credentials file and tracks nothing beside it:
 
 ```bash
+git -C "$REPO_ROOT" ls-files -- .atlas/credentials/
 git -C "$REPO_ROOT" check-ignore -q .atlas/credentials/creds.json
 ```
 
-Exit 0 means ignored. On exit 1, tell the user to add `.atlas/credentials/` to `.gitignore` before staging anything under `.atlas/`.
+The first command must print nothing. Git ignores no file it already tracks, so when it lists one, tell the user to run `git rm -r --cached .atlas/credentials/`, which keeps the files on disk, and to rotate any token that was committed. The second must exit 0. On exit 1, tell the user to add `.atlas/credentials/` to `.gitignore`. Both have to be right before anything under `.atlas/` is staged.
 
-**Done when** the four folders, `credentials/creds.json`, and `README.md` exist, and the credentials file is ignored or the user has been given the line to add.
+**Done when** the four folders, `credentials/creds.json`, and `README.md` exist, and the credentials check passes or the user has been told what to run and add.
 
 ## On every path
 

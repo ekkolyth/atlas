@@ -1,6 +1,6 @@
 # Tools entries — `tools/<domain-slug>.md`
 
-Reads or writes one `tools/<domain-slug>.md` entry — the atlas surface recording exactly one approved tool per domain — library, CLI, or workflow tool alike, plus what else was considered and why it lost. A registered domain is a pure lookup: read the file, hand back the approved pick, and don't relitigate a decision that's already made. An unregistered domain gets a drafted entry — what's approved, what else was considered, why the alternatives lost — and once the user approves it, it gets written down so the next lookup for the same domain is instant. This is the direct, single-domain hit; `atlas-recall` is the fuzzy cross-surface search for when the domain key itself isn't known yet. Every write overwrites the target file in place; there's no separate history field to maintain by hand, because git already carries whatever came before once the atlas opts into tracking.
+Reads or writes one `tools/<domain-slug>.md` entry — the atlas surface recording exactly one approved tool per domain — library, CLI, or workflow tool alike, plus what else was considered and why it lost. A registered domain is a pure lookup: read the file, hand back the approved pick, and don't relitigate a decision that's already made. An unregistered domain gets a drafted entry — what's approved, what else was considered, why the alternatives lost — and once the user approves it, it gets written down so the next lookup for the same domain is instant. This is the direct, single-domain hit; `atlas-recall` is the fuzzy cross-surface search for when the domain key itself isn't known yet. Every write overwrites the target file in place; there's no separate history field to maintain by hand, because git already carries whatever came before when the atlas is tracked, which is the default.
 
 ## Steps
 
@@ -29,7 +29,7 @@ Reads or writes one `tools/<domain-slug>.md` entry — the atlas surface recordi
 
 ### 2. Generate the slug
 
-Kebab-case the domain — lowercase, collapse every run of non-alphanumeric characters to a single `-`, trim leading/trailing `-`. Same rule every other surface's slug follows. Unlike a context `title` or a vocabulary `term`, a domain has no separate human-readable label — the frontmatter `domain` field IS the slug, so write the normalized string into both the filename and the `domain` field rather than keeping the user's original casing or spacing (`HTTP Client` → `http-client`, in the filename and in the frontmatter alike). The slug is part of the draft in step 4, so the user can change it there.
+Kebab-case the domain — lowercase, collapse every run of non-alphanumeric characters to a single `-`, trim leading/trailing `-`. Same rule every other surface's slug follows. Unlike a context `title` or a vocabulary `term`, a domain has no separate human-readable label — the frontmatter `domain` field IS the slug, so write the normalized string into both the filename and the `domain` field rather than keeping the user's original casing or spacing (`HTTP Client` → `http-client`, in the filename and in the frontmatter alike). The slug is part of the draft in step 4, so the user can change it there. When it changes, run step 3 again on the new one before writing.
 
 ### 3. Check whether the entry exists — this is the branch
 

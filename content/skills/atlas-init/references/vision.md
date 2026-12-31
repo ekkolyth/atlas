@@ -128,7 +128,8 @@ section text is the file — synthesis happened in steps 2 and 4, so writing is
 transcription, not another edit pass.
 
 A skipped dimension gets its heading and one line, `Skipped: <reason>`, written
-once the user has seen the skip. A later run reads that line as settled.
+only after the user agrees to the skip. List the skips with the sections shown in
+step 4, so one reply settles both. A later run reads that line as settled.
 
 ### 6. Report
 

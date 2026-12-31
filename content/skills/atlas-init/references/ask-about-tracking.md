@@ -2,7 +2,15 @@
 
 "Git-track this atlas? (yes/no, default yes)." Either way, print the lines for the user to add themselves, never edit `.gitignore` directly.
 
-Yes → only the secrets stay out:
+Yes → only the secrets stay out. When git ignores the atlas today, adding a line
+can't change that, so find the one that does it:
+
+```sh
+git check-ignore -v .atlas/README.md    # prints <file>:<line>:<pattern>
+```
+
+Have the user delete that line, which can also sit in `.git/info/exclude` or a
+global ignore file, and add this one:
 
 ```gitignore
 .atlas/credentials/
@@ -17,6 +25,10 @@ No → the atlas stays out, except the sync record `atlas sync` reads on a fresh
 .atlas/*
 !.atlas/.atlas.config.json
 ```
+
+If git already tracks a file under `.atlas/credentials/`, an ignore line does
+nothing for it. See the credentials check in **Scaffold** in
+[SKILL.md](../SKILL.md).
 
 Tell the user to verify with `git check-ignore -q` against a real *file* path,
 never a directory. Exit 0 means ignored. `.atlas/credentials/creds.json` must

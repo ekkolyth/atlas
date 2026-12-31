@@ -1,6 +1,6 @@
 # Vocabulary entries — `vocabulary/<term-slug>.md`
 
-Creates or edits one `vocabulary/<term-slug>.md` entry — the atlas surface that pins a concept to one canonical name and lists the names that should never replace it. Reading the vocabulary is a one-line habit any skill can do (`atlas-recall`, or a plain `ls vocabulary/`); this file is for the moment the vocabulary itself needs to change — a term surfaces with two spellings in the same conversation, a codebase read turns up the same idea under three different names, or a new concept is important enough that a canonical spelling is worth fixing before drift starts. Scope stays narrow: a term nobody's confused about doesn't need an entry, and a synonym mentioned once in passing isn't the same as a name being systematically reintroduced. Every write overwrites the target file in place; there's no separate history field to maintain by hand, because git already carries whatever came before once the atlas opts into tracking.
+Creates or edits one `vocabulary/<term-slug>.md` entry — the atlas surface that pins a concept to one canonical name and lists the names that should never replace it. Reading the vocabulary is a one-line habit any skill can do (`atlas-recall`, or a plain `ls vocabulary/`); this file is for the moment the vocabulary itself needs to change — a term surfaces with two spellings in the same conversation, a codebase read turns up the same idea under three different names, or a new concept is important enough that a canonical spelling is worth fixing before drift starts. Scope stays narrow: a term nobody's confused about doesn't need an entry, and a synonym mentioned once in passing isn't the same as a name being systematically reintroduced. Every write overwrites the target file in place; there's no separate history field to maintain by hand, because git already carries whatever came before when the atlas is tracked, which is the default.
 
 ## Steps
 
@@ -21,7 +21,7 @@ Before showing the draft, run steps 2 and 3: build the slug and look for an exis
 
 ### 2. Generate the slug
 
-Kebab-case `term` — lowercase, collapse every run of non-alphanumeric characters to a single `-`, trim leading/trailing `-`. The slug is derived from `term` specifically, not `canonical` — generating it from the wrong field leaves the filename naming something other than the term the entry defines. The slug is part of the draft, so the user can change it there.
+Kebab-case `term` — lowercase, collapse every run of non-alphanumeric characters to a single `-`, trim leading/trailing `-`. The slug is derived from `term` specifically, not `canonical` — generating it from the wrong field leaves the filename naming something other than the term the entry defines. The slug is part of the draft, so the user can change it there. When a correction changes the slug, run step 3 again on the new one, and show the draft again if that finds an existing entry or a near-duplicate.
 
 ### 3. Edit-vs-create branch
 
