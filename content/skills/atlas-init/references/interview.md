@@ -80,7 +80,7 @@ The evidence rarely shows these, so the list's one ask names what the user can a
 
 ## 8. Report
 
-State what was scaffolded, what was proposed, and what was written. Then run `git -C "$REPO_ROOT" check-ignore -q .agents/atlas/README.md`:
+State what was scaffolded, what was proposed, and what was written. Then run `git -C "$REPO_ROOT" check-ignore -q .atlas/README.md`:
 
 - Exit 1, git sees the atlas → invoke `/commit`.
 - Exit 0, git ignores it → ask the one question in [ask about tracking](ask-about-tracking.md). On yes, print the carve-out, wait for the user to add it, run the check again, and invoke `/commit` once it exits 1. On no, there is nothing to commit.
