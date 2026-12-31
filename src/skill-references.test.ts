@@ -76,9 +76,15 @@ describe('cross-skill references', () => {
             )) {
                 for (const match of readFileSync(file, 'utf8').matchAll(LINK)) {
                     const target = match[1] as string
-                    // Links that climb out of a folder are checked above.
-                    if (target.startsWith('../')) continue
-                    if (!existsSync(join(dirname(file), target))) {
+                    // Resolve against the flat install layout, so a link to
+                    // another skill goes through that skill's source folder.
+                    const [skill, ...path] = join(
+                        name,
+                        dirname(relative(dir, file)),
+                        target
+                    ).split(sep)
+                    const owner = skills.get(skill as string)
+                    if (!owner || !existsSync(join(owner, ...path))) {
                         bad.push(`${name}/${relative(dir, file)} -> ${target}`)
                     }
                 }
