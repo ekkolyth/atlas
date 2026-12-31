@@ -17,4 +17,4 @@ Derive the subject from the diff—not the task title, plan, or architecture voc
 
 The subject is finished only when it names what now happens differently without requiring the reader to open the diff. `send failed deliveries to the dead-letter queue` passes; `dead-letter failed deliveries` does not.
 
-Keep the final message to one line unless the _why_ is genuinely non-obvious. Never include attribution, tooling mentions, marketing language, or a Conventional Commits prefix unless the repository enforces one.
+Keep the final message to one line unless the _why_ is genuinely non-obvious. Never include marketing language or a Conventional Commits prefix unless the repository enforces one.

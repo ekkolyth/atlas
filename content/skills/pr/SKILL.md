@@ -38,15 +38,15 @@ Plain push only. **Never** `--force`, `--force-with-lease`, or `--no-verify` —
 
 ## 3. Title
 
-Write the title per [the PR summary reference](../writing-for-humans/references/pr-summary.md#title): one line saying what the branch does.
+Write the title per [the PR title and body reference](../writing-for-humans/references/pr-title-and-body.md#title): one line saying what the branch does.
 
 ## 4. Body — brief means brief
 
-Write the body per [the same reference](../writing-for-humans/references/pr-summary.md#body): three to five bullets, one line each, no headings.
+Write the body per [the same reference](../writing-for-humans/references/pr-title-and-body.md#body).
 
-The ticket reference from step 6, where there is one, goes on its own line after the bullets and does not count against the five.
+The ticket reference from step 6, where there is one, goes where that reference says.
 
-**Done when** the body is five bullets or fewer, carries no heading, and nothing in it restates the diff.
+**Done when** the body is inside every limit that reference sets.
 
 ## 5. Open it
 
@@ -89,8 +89,7 @@ Where the push kicks off CI or deploys the user will want followed, one more lin
 - Force-pushing, or reaching for `--no-verify` after a rejection.
 - Pushing a branch other than the one you are on, or pushing again later in the session.
 - Creating a branch, or switching to one.
-- A PR body with a heading, a paragraph, a test-plan section, or a sixth bullet.
-- A body that walks the diff file by file.
+- A PR body outside the reference's limits.
 - Tool attribution anywhere in the PR.
 - Opening a second PR for a branch that already has one.
 - Opening a PR when the push was blocked, or routing around the hook that blocked it.

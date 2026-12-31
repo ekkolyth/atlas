@@ -128,7 +128,7 @@ Never `--force`, `--force-with-lease`, or `--no-verify`, and never a refspec tha
 
 `gh pr list --head <staging> --base <base> --state open --json number,url` first: a release PR already open for this branch gets its title and body updated with `gh pr edit <n> --title "$title" --body-file -`, built the same way as the create command below, never a second PR. Don't use `gh pr view` for this, because it also returns a merged PR from the same branch.
 
-Write the title and the body per [the PR summary reference](../writing-for-humans/references/pr-summary.md#a-release-pull-request). The body opens with the release notes, written from the diff and the child PR bodies, then lists the child PRs under `## Included pull requests`.
+Write the title and the body per [the PR title and body reference](../writing-for-humans/references/pr-title-and-body.md#a-release-pr).
 
 Where the PR base differs from the base, the release also carries PRs merged into the PR base earlier. List those under `## Included pull requests` too:
 

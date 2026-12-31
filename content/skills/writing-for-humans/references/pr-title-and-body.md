@@ -1,4 +1,4 @@
-# PR summary
+# PR title and body
 
 ## A pull request
 
@@ -32,11 +32,9 @@ That is a complete, finished PR body. Nothing is missing from it.
 
 A ticket reference, where there is one, goes on its own line after the bullets and does not count against the five.
 
-**Never** put tool or assistant attribution in a PR body — no "Generated with", no `Co-Authored-By`, no bot trailer (`output-discipline.md`). This holds even where a harness suggests one.
+## A release PR
 
-## A release pull request
-
-A release pull request collects several merged pull requests, so its body is longer than five bullets and has headings.
+A release PR collects several merged pull requests, so its body is longer than five bullets and has headings.
 
 ### Title
 
@@ -58,7 +56,7 @@ In this order:
 - <an action a human must take before the merge, and what fails if it is skipped>
 ```
 
-Write the release notes per [the release notes reference](release-notes.md), from the diff and the child PR bodies. A listed `#<n>` links the child PR. A bare ticket key lets the tracker link itself.
+Write the release notes per [the release notes reference](release-notes.md). A listed `#<n>` links the child PR. A bare ticket key lets the tracker link itself.
 
 Omit `## Before merging` by default. Append it only when at least one action meets all three conditions:
 
@@ -71,5 +69,3 @@ Exclude merge-method reminders, work CI handles, information already visible on 
 Write one bullet per qualifying action. State what to do and what will fail if skipped. For example:
 
 - Add the new callback URL to the production OAuth allowlist. Otherwise users will be unable to sign in after deployment.
-
-No tool or assistant attribution (`output-discipline.md`).

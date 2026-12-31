@@ -53,7 +53,7 @@ Present the proposed split — titles, one-line scopes, dependency edges — and
 
 Write each ticket at the altitude [the ticket reference](../writing-for-humans/references/ticket.md#altitude) sets: a mid-sized implementation slice.
 
-**Done when** an engineer can understand each slice and its boundaries without receiving an implementation plan.
+**Done when** every ticket sits at that altitude.
 
 ## 4. Write the bodies
 
@@ -61,7 +61,7 @@ Each body follows the **Ticket** contract in [the artifact contract](../research
 
 **Title:** follows the rule in step 2.
 
-**Done when** the user could read only the title and opening of each ticket and say what is wrong and why it matters, and each body stands on its own in a peer's voice, carries the sections that apply with nothing padded to fill space, and holds no placeholder except slots the design left open.
+**Done when** each ticket passes the reference's [check](../writing-for-humans/references/ticket.md#check) and stands on its own.
 
 ## 5. Publish
 
