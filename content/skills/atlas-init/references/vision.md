@@ -10,8 +10,8 @@ project's intent — or guesses.
 
 The interview is the product. Vision is not derivable from code — code shows
 what's built, never what it's *for* — so nothing here is inferred and written
-unconfirmed. The interview asks, locks each answer, and synthesizes only what the
-user approved.
+unconfirmed. The interview drafts the dimensions the evidence states, asks about
+the rest, and writes only what the user approved.
 
 The steps and forbidden patterns below are for the interview. [The scan](scan.md) uses only the list of dimensions and the file format, and writes what a doc already states.
 
@@ -45,28 +45,43 @@ Bounded, not a repo crawl. The interview reads this same set once for all its pa
 
 The original prompt is evidence too — a greenfield repo with a detailed prompt
 is a normal case, and the prompt alone is enough to interview from. Evidence
-shapes *which questions to ask and how to phrase them*; it never becomes
-answers. A README that states a goal is a candidate to confirm, not a fact to
-transcribe.
+supplies the drafts in step 2 and shapes *which questions to ask and how to
+phrase them* in step 3; it never becomes an answer the user didn't confirm. A
+README that states a goal is a candidate to confirm, not a fact to transcribe.
 
-### 2. Interview
+The dimensions are fixed. The checklist below is the coverage guarantee:
 
-Fixed dimensions, adaptive questions. The checklist below is the coverage
-guarantee; the phrasing of each question comes from the evidence, so a personal
-site never gets asked about "authority models" verbatim — it gets the dimension
-translated into its own terms, or the dimension skipped outright when it
-genuinely doesn't apply.
+| Dimension | What it settles | In the interview |
+|---|---|---|
+| Purpose + roles | the outcomes this project exists to produce, and the distinct roles it plays in producing them | drafted |
+| Users | who encounters this, and in what capacity | drafted |
+| Scope + non-goals | what's deliberately in, and what's explicitly out — including future-state ideas parked on purpose | drafted |
+| Operating philosophy | how the project behaves when its goals conflict — what gets sacrificed for what | asked |
+| Role + authority | what the system may decide on its own vs. what stays with a human or another system | asked |
+| Success criteria | what observably true means "this is working", and which criterion gates the rest | asked |
+| Why this exists | why this and not an alternative — the differentiator or forcing constraint | asked |
+| Long-term direction | where this grows once the core earns trust | asked |
 
-| Dimension | What it settles |
-|---|---|
-| Purpose + roles | the outcomes this project exists to produce, and the distinct roles it plays in producing them |
-| Operating philosophy | how the project behaves when its goals conflict — what gets sacrificed for what |
-| Role + authority | what the system may decide on its own vs. what stays with a human or another system |
-| Users | who encounters this, and in what capacity |
-| Scope + non-goals | what's deliberately in, and what's explicitly out — including future-state ideas parked on purpose |
-| Success criteria | what observably true means "this is working", and which criterion gates the rest |
-| Why this exists | why this and not an alternative — the differentiator or forcing constraint |
-| Long-term direction | where this grows once the core earns trust |
+### 2. Draft the stated dimensions
+
+Write the three drafted dimensions as sections from what the evidence states,
+and show all three in one message. The user approves or corrects each. Show a
+corrected section again; an approved one is settled and is not shown again.
+
+A drafted dimension the evidence says nothing about moves to step 3 as a
+question. Non-goals are the usual case: docs state what is in and rarely what
+was left out on purpose.
+
+**Done when** each of the three is approved or has moved to step 3.
+
+### 3. Ask the rest
+
+The asked dimensions are the ones docs and code rarely state, so each gets a
+question even when the evidence hints at an answer; the hint becomes the
+recommended option. The phrasing of each question comes from the evidence, so a
+personal site never gets asked about "authority models" verbatim — it gets the
+dimension translated into its own terms, or the dimension skipped outright when
+it genuinely doesn't apply.
 
 Mechanics, all mandatory:
 
@@ -85,23 +100,24 @@ Mechanics, all mandatory:
 - **Skip what doesn't apply**, and say so in one line rather than asking a
   question the repo makes meaningless.
 
-### 3. Synthesize
+### 4. Synthesize
 
-Present the vision as sections — one per dimension that produced content —
-scaled to their complexity, and get approval after each section before moving
-to the next. A section the user corrects gets re-presented, not silently
+Write one section for each asked dimension that produced content, scaled to its
+complexity, and show them together in one message. The user approves or
+corrects each. A section the user corrects gets re-presented, not silently
 amended. Composite positions are normal: when the interview surfaced several
 complementary roles, the synthesis unifies them rather than forcing a pick
 between parts of the same vision.
 
-### 4. Write `vision.md`
+### 5. Write `vision.md`
 
 Only after every section is approved. Plain markdown at `$ATLAS/vision.md`: a
-`# Vision` title, then one `##` section per approved dimension, prose bodies,
-no frontmatter. The approved section text is the file — synthesis happened in
-step 3, so writing is transcription, not another edit pass.
+`# Vision` title, then one `##` section per approved dimension in the table's
+order, prose bodies, no frontmatter. The approved section text is the file —
+synthesis happened in steps 2 and 4, so writing is transcription, not another
+edit pass.
 
-### 5. Report
+### 6. Report
 
 State the path and which dimensions were captured vs. skipped. If the atlas is
 git-tracked (the `.gitignore` carve-out from
@@ -131,9 +147,8 @@ overwrite wholesale.
 
 ## Forbidden patterns
 
-- Writing any section the user hasn't approved, or auto-generating the vision
-  from code alone — the interview is the only source, and code can't answer
-  "why".
+- Writing any section the user hasn't approved, or drafting an asked
+  dimension from code instead of asking — code can't answer "why".
 - Re-asking a locked answer, or re-presenting settled positions as a fresh menu
   of options.
 - Silently reconciling a contradiction instead of surfacing it as one targeted
