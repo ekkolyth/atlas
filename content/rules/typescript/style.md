@@ -1,5 +1,5 @@
 ---
-description: "TypeScript style — no any, trailing export blocks, and when a class-merging helper is warranted."
+description: "TypeScript style — no any, and trailing export blocks."
 applyTo: "**/*.ts,**/*.tsx"
 ecosystem: typescript
 ---
@@ -7,22 +7,6 @@ ecosystem: typescript
 # TypeScript
 
 - No `any` allowed, ever.
-- On UI files, use the project's established component library and styling
-  system — don't introduce a second alongside it. Where that's shadcn + Tailwind
-  v4, follow `frontend/tailwind.md`.
-
-## Class-merging helpers
-
-Don't reach for a class-merging helper (`cn()`, `clsx`, `twMerge`) at a call site
-where the component already merges its own classes. Every shadcn component does —
-it takes `className` and merges it internally, so wrapping the argument in `cn()`
-is a no-op that spreads by imitation until it's on every element in the tree.
-Pass a plain `className=""` string.
-
-Use one where classes genuinely have to be resolved: conditional classes, or an
-override that conflicts with a class the component already emits. That is the job
-`tailwind-merge` exists for — `px-2` and `px-4` in one string otherwise resolve by
-stylesheet order rather than by intent, which is invisible in review.
 
 ## Exports
 

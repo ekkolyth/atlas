@@ -9,15 +9,17 @@ pub(crate) enum Ecosystem {
     Go,
     Rust,
     Db,
+    Lua,
 }
 
 // the fixed key order: every list the CLI writes follows it
-pub(crate) const ALL: [Ecosystem; 5] = [
+pub(crate) const ALL: [Ecosystem; 6] = [
     Ecosystem::Typescript,
     Ecosystem::React,
     Ecosystem::Go,
     Ecosystem::Rust,
     Ecosystem::Db,
+    Ecosystem::Lua,
 ];
 
 impl Ecosystem {
@@ -28,6 +30,7 @@ impl Ecosystem {
             Ecosystem::Go => "go",
             Ecosystem::Rust => "rust",
             Ecosystem::Db => "db",
+            Ecosystem::Lua => "lua",
         }
     }
 
@@ -56,6 +59,7 @@ struct Members {
     go: Vec<String>,
     rust: Vec<String>,
     db: Vec<String>,
+    lua: Vec<String>,
 }
 
 impl Members {
@@ -66,6 +70,7 @@ impl Members {
             Ecosystem::Go => &self.go,
             Ecosystem::Rust => &self.rust,
             Ecosystem::Db => &self.db,
+            Ecosystem::Lua => &self.lua,
         }
     }
 }

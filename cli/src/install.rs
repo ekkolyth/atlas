@@ -460,8 +460,7 @@ mod tests {
         std::fs::remove_dir_all(fixture).unwrap();
     }
 
-    const RUST_MANIFEST: &str =
-        r#"{"ecosystems":{"typescript":[],"react":[],"go":[],"rust":["skills/rust"],"db":[]}}"#;
+    const RUST_MANIFEST: &str = r#"{"ecosystems":{"typescript":[],"react":[],"go":[],"rust":["skills/rust"],"db":[],"lua":[]}}"#;
 
     fn write_rust_assets(fixture: &Path, assets: &Path) {
         write_assets(
@@ -563,7 +562,7 @@ mod tests {
                 ("skills/foo/SKILL.md", "foo"),
                 (
                     "ecosystems.json",
-                    r#"{"ecosystems":{"typescript":[],"react":[],"go":[],"rust":[],"db":[],"python":[]}}"#,
+                    r#"{"ecosystems":{"typescript":[],"react":[],"go":[],"rust":[],"db":[],"lua":[],"python":[]}}"#,
                 ),
             ],
         );

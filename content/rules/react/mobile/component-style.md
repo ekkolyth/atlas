@@ -1,6 +1,7 @@
 ---
 description: "Mobile UI conventions — card chrome, action button labels."
 applyTo: "**/mobile/**/*.tsx,**/native/**/*.tsx,**/app/**/*.native.tsx"
+ecosystem: react
 ---
 
 # Mobile component style

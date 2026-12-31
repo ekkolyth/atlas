@@ -11,7 +11,7 @@ Written against **v1** (1.33.0 at authoring), every claim below checked against
 Confirm anything version-sensitive against the lockfile before relying on it.
 
 **When** validation should run and **when** errors should appear is not this
-skill's call — that's the `frontend/form-validation` rule, and it holds under
+skill's call — that's the `react/form-validation` rule, and it holds under
 any form library. This skill is how you get that behaviour out of this one,
 plus the three traps that make an apparently correct implementation of it fail.
 
