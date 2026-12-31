@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { walkSkillsFlat } from './lib/walk-skills'
 import { contentRoot } from './paths'
 import { filesUnder } from './test-utils'
 
@@ -10,8 +11,23 @@ const PUBLIC = /^(SKILL\.md|scripts\/.+|references\/.+)$/
 // k `../` segments escape a file nested `depth` levels inside its skill when
 // k === depth + 1; the next segment is then a sibling skill's installed name.
 const REF = /((?:\.\.\/)+)([a-z0-9-]+)\/([A-Za-z0-9_./-]*[A-Za-z0-9_-])/g
-// A Markdown link to a file: no scheme, no bare anchor, no placeholder.
-const LINK = /\]\((?![a-z]+:|#|\/)([A-Za-z0-9_./-]+\.[a-z]+)(?:#[^)]*)?\)/g
+// The target of a Markdown link, inline or as a reference definition, bare or in
+// angle brackets, with or without a title.
+const LINK =
+    /(?:\]\(|^\[[^\]]+\]:[ \t]+)<?([A-Za-z0-9_./-]*)(?:#([\w-]+))?>?(?:[ \t]+(?:"[^"]*"|'[^']*'))?(?:\)|$)/gm
+
+// The anchors GitHub gives a file's headings.
+function anchors(markdown: string): Set<string> {
+    return new Set(
+        [...markdown.matchAll(/^#{1,6} +(.+)$/gm)].map((match) =>
+            (match[1] as string)
+                .trim()
+                .toLowerCase()
+                .replace(/[^\p{L}\p{N}_ -]/gu, '')
+                .replaceAll(' ', '-')
+        )
+    )
+}
 
 function skillDirs(dir: string): string[] {
     if (existsSync(join(dir, 'SKILL.md'))) return [dir]
@@ -68,25 +84,32 @@ describe('cross-skill references', () => {
         expect(bad).toEqual([])
     })
 
-    it('resolve every relative Markdown link', () => {
+    it('resolve every relative Markdown link and its anchor', () => {
+        const installed = new Map(
+            walkSkillsFlat(skillsRoot).map((file) => [
+                `${file.skillName}/${file.relPath}`,
+                file.body,
+            ])
+        )
         const bad: string[] = []
-        for (const [name, dir] of skills) {
-            for (const file of filesUnder(dir).filter((path) =>
-                path.endsWith('.md')
-            )) {
-                for (const match of readFileSync(file, 'utf8').matchAll(LINK)) {
-                    const target = match[1] as string
-                    // Resolve against the flat install layout, so a link to
-                    // another skill goes through that skill's source folder.
-                    const [skill, ...path] = join(
-                        name,
-                        dirname(relative(dir, file)),
-                        target
-                    ).split(sep)
-                    const owner = skills.get(skill as string)
-                    if (!owner || !existsSync(join(owner, ...path))) {
-                        bad.push(`${name}/${relative(dir, file)} -> ${target}`)
-                    }
+        for (const [from, body] of installed) {
+            if (!from.endsWith('.md')) continue
+            for (const match of body.toString('utf8').matchAll(LINK)) {
+                const [, target = '', anchor] = match
+                // A site path, or a bare word in an example such as [text](url).
+                if (target.startsWith('/')) continue
+                if (target ? !/[./]/.test(target) : !anchor) continue
+                const to = target ? join(dirname(from), target) : from
+                const file = installed.get(to)
+                const found = file
+                    ? !anchor || anchors(file.toString('utf8')).has(anchor)
+                    : [...installed.keys()].some((path) =>
+                          path.startsWith(to.endsWith('/') ? to : `${to}/`)
+                      )
+                if (!found) {
+                    bad.push(
+                        `${from} -> ${target}${anchor ? `#${anchor}` : ''}`
+                    )
                 }
             }
         }
