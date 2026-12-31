@@ -9,6 +9,11 @@ thing captured. Losing it to a setup errand is how entries stop getting written
 at all — the atlas ends up empty because recording anything always cost one
 detour more than it was worth.
 
+## Before the offer
+
+Run the check in **Locate the atlas** in [SKILL.md](../SKILL.md). An old atlas
+means `/atlas-migrate`, not a scaffold.
+
 ## The offer
 
 One question, asked once:

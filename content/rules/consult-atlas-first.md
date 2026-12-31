@@ -45,7 +45,9 @@ For a targeted digest: invoke `/atlas-recall <query>`.
 
 ## When there is no atlas
 
-If `.atlas/README.md` doesn't exist, the project hasn't scaffolded one, even when `atlas sync` has created the folder. Don't try to compensate by memorising every past conversation. What to do next depends on whether you were about to read it or write to it.
+If `.atlas/README.md` doesn't exist, the project hasn't scaffolded one, even when `atlas sync` has created the folder. Don't try to compensate by memorising every past conversation. What to do next depends on whether an old atlas is still in place, and then on whether you were about to read it or write to it.
+
+**An old atlas** — `.agents/atlas/README.md` or a Claude atlas at `.claude/atlas/` exists. The project has an atlas that hasn't moved to `.atlas/` yet. Read its entries from where they are, tell the user once to run `/atlas-migrate`, and never scaffold a second one.
 
 **Reading** — consulting the atlas before a change, or running `/atlas-recall` as a preflight. Proceed with rules + code as your only sources. Mention once that `/atlas-init` would seed one, and carry on. Never interrupt a read to scaffold; the user asked for the work, not for setup.
 
