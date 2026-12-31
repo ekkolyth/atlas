@@ -15,7 +15,7 @@ Headings, taglines, subtitles, descriptions, labels, list items, and button text
 Read the whole flow before changing one string: the screen before, the control, and the message that follows it.
 
 - A label says what will happen when the control is used, not the gesture that triggers it: "Export invoices", not "Click here".
-- When the outcome is not obvious from context, use a verb plus its object: "Archive project". On a mobile sheet or modal the action button is a bare verb ("Archive"), because the sheet's title already names the object. `react/mobile/component-style.md` owns that rule and wins.
+- When the outcome is not obvious from context, use a verb plus its object: "Archive project". On a mobile sheet or modal the action button is a bare verb ("Archive"), because the sheet's title already names the object.
 - A confirmation names the action in the message and on the button: "Delete 3 drafts?" with "Delete drafts" and "Keep drafts". Never "Yes", "No", or "OK".
 - For a destructive action, name the object and what is lost. When the action can be reversed safely, offer undo and skip the confirmation.
 - Use one term per concept across the product. If the list says "workspace", the settings, the emails, and the errors say "workspace".

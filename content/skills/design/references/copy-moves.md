@@ -81,7 +81,7 @@ How each part of a marketing page is written, from the hero to the footer. Open 
 
 ## Buttons and the close
 
-- A button is a verb plus what the reader gets, in one to five words: "Book a lesson", "Order a sample". On a mobile sheet or modal it is a bare verb, per `react/mobile/component-style.md`.
+- A button is a verb plus what the reader gets, in one to five words: "Book a lesson", "Order a sample". On a mobile sheet or modal it is a bare verb.
 - Never "Learn more", "Discover", "Explore", or "Click here".
 - Keep it literal in every voice. The button says what happens next.
 - Word the main action the same way everywhere it appears: the navigation, the hero, the close, and the form.

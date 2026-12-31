@@ -7,7 +7,7 @@ Native iOS and iPadOS screens built with SwiftUI, UIKit, React Native, Expo, or 
 - Build the screen from system parts: a tab bar for top-level sections, a navigation stack for hierarchy, a sheet for a self-contained task. A screen should look like it belongs on an iPhone, not like a web page in a frame.
 - Give a top-level screen a large title that collapses to an inline title on scroll. A detail screen deeper in the stack starts with the inline title.
 - Keep every control inside the safe area: clear of the notch, the Dynamic Island, the home indicator, and the rounded corners. See Safe areas in [Mobile navigation](mobile-navigation.md).
-- Put settings-style content in grouped rows on list cards. The shipped `react/mobile/component-style.md` rule owns the card: card background and radius, with no outer border.
+- Put settings-style content in grouped rows on list cards. A list card is card background and radius, with no outer border.
 - Each screen has one primary action. See [Buttons](buttons.md).
 
 ## Touch targets
@@ -35,7 +35,7 @@ Native iOS and iPadOS screens built with SwiftUI, UIKit, React Native, Expo, or 
 
 - Use the project's components where they exist. For anything else, use the system control: switch, segmented control, stepper, picker, alert, action sheet, context menu, swipe action.
 - Use a sheet for a focused task the reader can leave, and a full-screen cover for a flow that needs the whole screen. Both show a close control, and a sheet also closes on a downward swipe. Ask before closing one that holds unsaved changes.
-- The confirm button at the bottom of a sheet or modal is a bare verb, such as `Add` or `Save`. The shipped `react/mobile/component-style.md` rule owns the labels.
+- The confirm button at the bottom of a sheet or modal is a bare verb, such as `Add` or `Save`.
 - Icons come from the project's icon library; see [Icons](icons.md). In SwiftUI or UIKit with no library chosen, SF Symbols are built in and scale with Dynamic Type.
 - Set the keyboard type and content type on every text field, so the right keyboard appears and passwords, codes, and addresses autofill.
 - Loading, empty, error, and success states are in [States](states.md).

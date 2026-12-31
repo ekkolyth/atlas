@@ -7,7 +7,7 @@ description: "[atlas] use when building, restyling, or reviewing UI — web or n
 
 Design rules for building UI: web with Tailwind, and native iOS and Android screens. Use it for new pages, screens, sections, and components, for restyling existing UI, for making a desktop layout work on small screens, for adding dark mode, and for extracting repeated UI into components.
 
-The shipped `core/frontend/` rules win over any reference here: `typography.md` for sizes and weights, `style.md` for color tokens. On a native screen, `react/mobile/component-style.md` wins too. Tailwind utility rules, including the authoring conventions, live in the `tailwind` skill. Load it before writing class names.
+The shipped `core/frontend/` rules win over any reference here: `typography.md` for sizes and weights, `style.md` for color tokens. On a native screen, a rule the project has for mobile components wins too. Tailwind utility rules, including the authoring conventions, live in the `tailwind` skill. Load it before writing class names.
 
 To judge whether a finished screen works for the people using it, use the `ux-critique` skill. It reports findings and this skill makes the fixes.
 

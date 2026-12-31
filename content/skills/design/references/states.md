@@ -1,6 +1,6 @@
 # States
 
-The states a component and a screen need beyond the one with ideal data: interaction states, loading, errors, empty states, and content that is longer, larger, or smaller than expected. The shipped `react/async-results.md` rule owns the logic of results that land late, and `react/form-validation.md` owns when a field error appears. [Copywriting](copywriting.md) covers the words.
+The states a component and a screen need beyond the one with ideal data: interaction states, loading, errors, empty states, and content that is longer, larger, or smaller than expected. A rule the project has for async results or for form validation wins over this file. [Copywriting](copywriting.md) covers the words.
 
 ## Component states
 
@@ -14,7 +14,7 @@ The states a component and a screen need beyond the one with ideal data: interac
 - Show a skeleton in the shape of the content that is coming. Keep spinners out of the middle of content; a spinner fits inside the control that started the work.
 - Give the skeleton the size of the loaded content, so nothing shifts when the data arrives. See [Performance](performance.md).
 - Cover each kind of load: the first load, loading more, and a refresh of content already on screen. A refresh keeps the current content visible.
-- A control that started a request shows that it is in flight. What a second press does is decided in `react/async-results.md`.
+- A control that started a request shows that it is in flight. Decide what a second press does, so it cannot create a duplicate.
 
 ## Errors
 
@@ -22,7 +22,7 @@ The states a component and a screen need beyond the one with ideal data: interac
 - Keep what the user entered. A failed submit shows the form again with every value still in place.
 - Contain a failure to the part that failed. One widget that can't load shows its own error while the others keep working.
 - Tell the failures apart, because each has a different next step: not found, no permission, signed out, too many requests, and a server fault.
-- Put a field error beside its field. Its timing belongs to `react/form-validation.md`.
+- Put a field error beside its field. It first appears when the user leaves the field, not while they are typing, and clears on the keystroke that fixes the mistake.
 
 ## Empty states
 

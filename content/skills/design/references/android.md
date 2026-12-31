@@ -7,7 +7,7 @@ Native Android screens built with Jetpack Compose, Views, React Native, Expo, or
 - Build the screen from Material parts: a top app bar for the screen's title and actions, a navigation bar for top-level destinations, a bottom sheet or dialog for a self-contained task. A screen should look like it belongs on Android, not like an iOS screen with different colors.
 - Draw edge to edge and apply the window insets for the status bar, the navigation bar, the display cutout, and the keyboard, so content stays clear of all four. See Safe areas in [Mobile navigation](mobile-navigation.md).
 - A screen with one main action can show it as a floating action button. Use one per screen, for that action only. See [Buttons](buttons.md).
-- Put settings-style content in grouped rows on list cards. The shipped `react/mobile/component-style.md` rule owns the card: card background and radius, with no outer border.
+- Put settings-style content in grouped rows on list cards. A list card is card background and radius, with no outer border.
 
 ## Theming
 
@@ -33,7 +33,7 @@ Native Android screens built with Jetpack Compose, Views, React Native, Expo, or
 
 - Use the project's components where they exist. For anything else, use the Material component: filled, tonal, outlined, and text buttons, switch, chip, bottom sheet, dialog, date and time pickers.
 - Show brief feedback, such as "Saved" or an undo, in a snackbar. Use a dialog only for a decision that has to interrupt.
-- The confirm button at the bottom of a sheet or dialog is a bare verb, such as `Add` or `Save`. The shipped `react/mobile/component-style.md` rule owns the labels.
+- The confirm button at the bottom of a sheet or dialog is a bare verb, such as `Add` or `Save`.
 - Icons come from the project's icon library; see [Icons](icons.md).
 - Set the keyboard type and autofill hints on every text field.
 - Loading, empty, error, and success states are in [States](states.md).
