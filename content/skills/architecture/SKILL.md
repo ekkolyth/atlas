@@ -43,7 +43,7 @@ For each candidate, render a card with files, problem, solution, wins (in locali
 
 Do NOT propose interfaces yet. After the file is written, ask the user: "Which of these would you like to explore?"
 
-**If the user asks to ticket candidates**, run the `/ticket` skill for them, whether or not they also pick one to explore. The architecture vocabulary stays in the report: a ticket says what the friction causes, in plain words. The candidate's proposed solution hasn't been investigated yet, so the ticket marks it undecided. State it as settled only where step 3 resolved it with the user.
+**If the user asks to ticket candidates**, run the `/ticket` skill for them, whether or not they also pick one to explore. The architecture vocabulary stays in the report: a ticket says what the friction causes, in plain words. The candidate's proposed solution hasn't been investigated yet, so the ticket marks it undecided. If step 3 later resolves a filed candidate, record what was settled as a comment on its ticket.
 
 **Done when** the report is written, the user has the full canvas URL, and they have picked one candidate or had their chosen candidates filed. Continue to step 3 only for a picked candidate.
 

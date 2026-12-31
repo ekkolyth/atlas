@@ -1,13 +1,18 @@
 ---
 name: ticket
-description: "[atlas] use when the user asks to ticket or file work — a design, review findings, a bug — or a ticket needs rewriting"
+description: "[atlas] use when the user asks to ticket or file work — a design, review findings, a bug — or to rewrite an existing ticket"
 ---
 
 A design or a spec forks two ways: continue here, into `blueprint` then `implement`, or leave it for the tracker. `ticket` is the **not now** side of that fork. It writes no plan and no code; its deliverable is tickets in the tracker, not prose in chat.
 
 Everything the tickets say comes from what was already settled before the fork — the conversation, the spec if one was produced, and the repo itself. Do not interview the user for more; the only questions this skill asks are the gates named below.
 
-**Rewriting a ticket that already exists?** Read it and its comments with the tracker's tools, then check its claims against the code as step 1 describes. Skip step 2 and write the title and body per steps 3 and 4, keeping every decision and open question the ticket records. In step 5, update that ticket in place and create nothing. Leave its status, labels, relations, and links as they are.
+**Rewriting a ticket that already exists** needs the user to have asked for that ticket to be rewritten; the request is the confirmation. If you only think a ticket is unclear, say so and leave its title and description alone. For a requested rewrite:
+
+- Resolve the tracker as step 5 describes, then read the ticket and its comments. If you can't read it, name the blocker and stop.
+- Check its claims against the code as step 1 describes, skip step 2 except its title rule, and write the title and body per steps 3 and 4.
+- Keep every decision and open question the ticket records, and all the evidence the code can't give back: reproduction steps, logs, reports, and attachments.
+- Update that ticket's title and description in step 5 and create nothing. Leave its status, labels, relations, and links as they are.
 
 **Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
@@ -40,9 +45,9 @@ Never inflate one requested ticket into a roadmap, and never cram a multi-vertic
 
 **Title:** the problem or the outcome, in words someone who has never opened the code understands. "Saved searches can hang when the database is slow", not "Send every search query through the shared client".
 
-Present the proposed split — titles, one-line scopes, dependency edges — and get the user's confirmation. This is the one gate before publishing: the user already asked for the work to be filed. When the user has named the items to file, such as "ticket 1-8" from a numbered list, and each becomes an independent ticket, that request is the confirmation. Naming items doesn't confirm a parent or a dependency edge, so present the split when there is either.
+Present the proposed split — titles, one-line scopes, dependency edges — and get the user's confirmation. This is the one gate before publishing: the user already asked for the work to be filed. When the user has named what to file, such as "ticket finding 3" or "ticket 1-8", and the result has no parent and no dependency edge, that request is the confirmation. Naming items doesn't confirm a parent or a dependency edge, so present the split when there is either.
 
-**Done when** the user has confirmed the set of tickets and any dependency edges, or named the items that each become an independent ticket.
+**Done when** the user has confirmed the set of tickets and any dependency edges, or named what to file and the result has neither a parent nor an edge.
 
 ## 3. Choose the altitude
 
@@ -78,7 +83,7 @@ Below the opening, the sections that apply:
 
 Resolve the tracker from the atlas: `tools/issue-tracker.md` at `.agents/atlas/`. Its frontmatter names the approved tracker and, under `project`, the project to file under; its body says how to call the tracker for each operation below. Confirm the project exists. If the entry is missing, has no calling notes, or the project isn't found, ask which tracker and project the work belongs to and offer to write the entry — don't guess, and don't fall back silently.
 
-Read the existing labels first and apply the ones that fit — creating a label is a user choice, not a default. Then:
+For new tickets, read the existing labels first and apply the ones that fit — creating a label is a user choice, not a default. Then:
 
 - **Parent shape:** create the parent ticket; its description is the opening from step 4, then the overview — what the work is, the dependency graph, out-of-scope consumers, and any open content decisions. Create one sub-ticket per vertical under the parent, with the confirmed titles and bodies. Add each confirmed dependency edge as a blocking relation from the blocking ticket.
 - **Single shape:** create the one ticket.
@@ -89,4 +94,6 @@ Leave `status` unset on new tickets so they land in the project's default status
 
 If the tracker's tools are unavailable — not connected or not authenticated in this environment — hand the finished bodies back in chat, say exactly what was missing, and stop. Half-published sets are worse than unpublished ones: never create a parent without all of its sub-tickets and relations.
 
-**Done when** every ticket key has been printed, or the bodies have been handed back with the blocker named — never both, and never neither.
+If the tracker fails partway through a set, check whether the failed call went through before retrying it once, so the retry never files a duplicate. If it still fails, stop, print the keys already created, and hand back the bodies and relations that are missing, with the blocker named.
+
+**Done when** every ticket in the set is accounted for once: its key has been printed, or its body has been handed back with the blocker named. Any missing relation is named too.
