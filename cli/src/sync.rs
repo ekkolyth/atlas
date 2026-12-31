@@ -720,7 +720,7 @@ mod tests {
             "{error}"
         );
         assert!(
-            error.contains("also failed to save .agents/atlas/.atlas.config.json"),
+            error.contains("also failed to save .atlas/.atlas.config.json"),
             "{error}"
         );
         std::fs::remove_dir_all(fixture).unwrap();
@@ -1126,7 +1126,7 @@ mod tests {
         let error = run_with_root(&claude_only(), &releases, &root, None, false).unwrap_err();
 
         assert!(
-            error.starts_with("failed to parse ./.agents/atlas/.atlas.config.json"),
+            error.starts_with("failed to parse ./.atlas/.atlas.config.json"),
             "{error}"
         );
         std::fs::remove_dir_all(fixture).unwrap();

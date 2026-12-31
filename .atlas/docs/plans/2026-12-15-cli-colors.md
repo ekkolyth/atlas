@@ -2,7 +2,7 @@
 
 > **Executing this:** run it task-by-task with `/implement`. Steps use `- [ ]` checkboxes for tracking.
 
-**Spec:** `.agents/atlas/docs/specs/2026-12-15-cli-colors.md`
+**Spec:** `.atlas/docs/specs/2026-12-15-cli-colors.md`
 **Goal:** One consistent color scheme (semantic colors plus a teal accent) across every line the `atlas` CLI prints, with wording unchanged and color still turning off cleanly.
 **Architecture:** New `cli/src/theme.rs` is the only file that names a color: role functions returning `console::Style`, `agent` (moved from `release.rs`), a `Picker` dialoguer theme, and a `HELP` clap `Styles` const, with teal named once as `ACCENT`. Call sites in `install.rs`, `init.rs`, `release.rs`, `upgrade.rs`, `lib.rs` switch to roles.
 **Tech stack:** Rust 2021; `console` 0.16.4, `dialoguer` 0.12.0, `clap` 4 / `clap_builder` 4.6.0 (versions as locked in `cli/Cargo.lock`; dependency sources under `~/.cargo/registry/src/*/`).

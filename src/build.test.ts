@@ -156,7 +156,7 @@ describe('dev-stack build', () => {
         )
         expect(rule).toContain('## Running the app and its services')
         expect(rule).toContain(
-            "only through the repo's dev-stack commands in `.agents/atlas/tools/dev-stack.md`"
+            "only through the repo's dev-stack commands in `.atlas/tools/dev-stack.md`"
         )
         expect(rule).not.toContain('## Processes, services, and external APIs')
     })

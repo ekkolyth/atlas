@@ -30,7 +30,7 @@ A fresh clone has no `dist/`, so build before running anything that reads it.
 A release (`v<version>` tag, cut by `release.yml` after a merged changeset bumps `package.json`) is what `atlas install` and `atlas sync` install. The committed source alone is not.
 
 - `atlas install` writes skills, sub-agents, and OpenCode commands under `~`, and records them in `~/.atlas.config.json`.
-- `atlas sync` writes rules, root `AGENTS.md`, the `.agents/rules/local/` mirrors, and `.opencode/opencode.json` into the current directory. It records the release and harnesses it installed in `.agents/atlas/.atlas.config.json`, which is meant to be committed.
+- `atlas sync` writes rules, root `AGENTS.md`, the `.agents/rules/local/` mirrors, and `.opencode/opencode.json` into the current directory. It records the release and harnesses it installed in `.atlas/.atlas.config.json`, which is meant to be committed.
 
 Installed files are real copies, never symlinks. Never hand-edit a file installed from `dist/`; edit `content/` and install again.
 
@@ -38,5 +38,5 @@ Installed files are real copies, never symlinks. Never hand-edit a file installe
 
 - Only `content/` is authored for cross-project rules. Local rules belong in `.agents/rules/local/` and are tracked here.
 - The tarball and `export-claude.ts` exclude the local layer. Do not ship one repo's local rules to another.
-- `.agents/atlas/` is the shared context home, always at that path. Credentials under `.agents/atlas/credentials/` are private and ignored.
+- `.atlas/` is the shared context home, always at that path. Credentials under `.atlas/credentials/` are private and ignored.
 - `.codex/rules/*.rules` are Codex execution policy files; the Markdown installer leaves them intact.

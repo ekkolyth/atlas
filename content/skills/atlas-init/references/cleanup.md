@@ -101,7 +101,7 @@ One answer in a run can invalidate another: an `edit` that repoints a `relatedTe
 
 ### 6. Report
 
-State per-check finding counts and how many of each got deleted / kept / edited. If the atlas is git-tracked (the `.gitignore` carve-out from [the entry format](entry-format.md) is in place), name `/commit` as the next step — deletions and edits are as real as any other write, and an untracked atlas has nothing to commit regardless.
+State per-check finding counts and how many of each got deleted / kept / edited. If the atlas is git-tracked (the default; see [the entry format](entry-format.md)), name `/commit` as the next step — deletions and edits are as real as any other write, and an untracked atlas has nothing to commit regardless.
 
 ## Per-check detail
 

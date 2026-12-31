@@ -18,7 +18,7 @@ Nothing else is a hard precondition. An atlas that hasn't been scaffolded yet �
 
 ### 1. Resolve the atlas path
 
-The atlas is at `$REPO_ROOT/.agents/atlas/`, called `$ATLAS`, where `REPO_ROOT = $(git rev-parse --show-toplevel)`. If `$ATLAS/README.md` is missing and the old Claude atlas exists, stop and say "run `/atlas-migrate`".
+The atlas is at `$REPO_ROOT/.atlas/`, called `$ATLAS`, where `REPO_ROOT = $(git rev-parse --show-toplevel)`. If `$ATLAS/README.md` is missing and the old Claude atlas or `.agents/atlas/README.md` exists, stop and say "run `/atlas-migrate`".
 
 - `$ATLAS/README.md` missing → return exactly `no atlas — run /atlas-init` and stop.
 - `$ATLAS/README.md` present but `context/`, `vocabulary/`, and `tools/` are all missing or empty → return `atlas is empty — nothing to search` and stop — prefixed with the vision preamble (below) when `vision.md` exists, since the anchor is worth surfacing even over zero entries. A fresh or unused atlas isn't an error — it's just empty.
@@ -121,16 +121,16 @@ The vision preamble first (step 1b), then one numbered block per match: path (re
 
 ```
 vision: precision-first internal code reviewer — advisory only, silence over
-noise; success gated on precision, not coverage. (.agents/atlas/vision.md)
+noise; success gated on precision, not coverage. (.atlas/vision.md)
 
-1. .agents/atlas/context/pitfall/convex-http-load-throws.md — context, pitfall
+1. .atlas/context/pitfall/convex-http-load-throws.md — context, pitfall
    trigger: when editing convex/http.ts
    Convex swallows module-load throws in http.ts; every httpAction 500s with no logs.
 
-2. .agents/atlas/vocabulary/budget-entry.md — vocabulary
+2. .atlas/vocabulary/budget-entry.md — vocabulary
    "budget entry" → subscription entry (avoid: bill, subscription, expense)
 
-3. .agents/atlas/tools/forms.md — tools
+3. .atlas/tools/forms.md — tools
    forms → @tanstack/react-form
 ```
 

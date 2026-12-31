@@ -37,7 +37,7 @@ Use the context schema in [the entry format](entry-format.md).
 
 ### 5. Report
 
-State what happened — created or edited, the path, the slug. If the atlas is git-tracked (the `.gitignore` carve-out from [the entry format](entry-format.md) is in place), name `/commit` as the next step; an overwrite nobody commits leaves no trail even on a tracked atlas. Untracked atlas (the default) → nothing to commit, the file itself is the only copy.
+State what happened — created or edited, the path, the slug. If the atlas is git-tracked (the default; see [the entry format](entry-format.md)), name `/commit` as the next step; an overwrite nobody commits leaves no trail even on a tracked atlas. Untracked atlas (`.atlas/` in `.gitignore`) → nothing to commit, the file itself is the only copy.
 
 ## Kind guidance
 

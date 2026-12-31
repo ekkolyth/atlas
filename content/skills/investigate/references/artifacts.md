@@ -20,6 +20,6 @@ Each stage of work hands the next one a written artifact. The contract below is 
 
 Resolve the location in this order and stop at the first that applies.
 
-1. **The repository has an atlas** — write to `.agents/atlas/docs/specs/` and `.agents/atlas/docs/plans/`, one file per artifact, named so the set sorts usefully. Check whether the atlas is version-controlled before assuming the artifact travels with the branch.
+1. **The repository has an atlas** — write to `.atlas/docs/specs/` and `.atlas/docs/plans/`, one file per artifact, named so the set sorts usefully. Check whether the atlas is version-controlled before assuming the artifact travels with the branch.
 2. **The repository has no atlas** — follow whatever documentation convention the repository already uses, or ask the user once where it should go. Never create an atlas to hold an artifact; a directory invented for one file becomes a convention nobody agreed to.
 3. **No usable filesystem** — the artifact is the deliverable. Produce it in the conversation, clearly delimited, complete enough that the user can save it verbatim without editing it into shape.

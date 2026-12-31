@@ -9,7 +9,7 @@ This file defines the **shape** of a manifest; the repo supplies the contents.
 Resolve in this order and stop at the first hit:
 
 1. **The atlas** — a `context/` entry with `kind: reference` describing deploy
-   topology. Resolve the atlas at `<repo-root>/.agents/atlas/`, then
+   topology. Resolve the atlas at `<repo-root>/.atlas/`, then
    look for an entry whose `trigger` or `appliesTo` covers deploys. This is the
    preferred home: it is where the project already keeps decisions and
    constraints, so `/atlas-recall` surfaces the same facts to `/diagnose`,

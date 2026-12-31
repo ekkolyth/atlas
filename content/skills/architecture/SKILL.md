@@ -11,13 +11,13 @@ Surface architectural friction and propose **deepening opportunities** — refac
 This command is _informed_ by the project's domain model and built on a shared design vocabulary:
 
 - Run the `/codebase-design` skill for the architecture vocabulary (**module**, **interface**, **depth**, **seam**, **adapter**, **leverage**, **locality**) and its principles (the deletion test, "the interface is the test surface", "one adapter = hypothetical seam, two = real"). Use these terms exactly in every suggestion — don't drift into "component," "service," "API," or "boundary."
-- The project's vocabulary in `.agents/atlas/vocabulary/` gives names to good seams; decisions recorded under those terms record choices this command should not re-litigate.
+- The project's vocabulary in `.atlas/vocabulary/` gives names to good seams; decisions recorded under those terms record choices this command should not re-litigate.
 
 ## Process
 
 ### 1. Explore
 
-Read the project's vocabulary (`.agents/atlas/vocabulary/`) and any decisions recorded under terms in the area you're touching first.
+Read the project's vocabulary (`.atlas/vocabulary/`) and any decisions recorded under terms in the area you're touching first.
 
 Then use the Agent tool with `subagent_type=Explore` to walk the codebase. Don't follow rigid heuristics — explore organically and note where you experience friction:
 
@@ -37,7 +37,7 @@ Write the report as a full-document HTML file into the canvas `screen_dir`, so n
 
 For each candidate, render a card with files, problem, solution, wins (in locality/leverage terms), a before/after diagram, and a recommendation-strength badge, closing with a top-recommendation section. The full scaffold, diagram patterns, and styling rules are in [HTML-REPORT.md](HTML-REPORT.md) — follow it rather than improvising a layout.
 
-**Use `.agents/atlas/vocabulary/` for domain vocabulary, and the `/codebase-design` vocabulary for the architecture.** If the vocabulary defines "Order," talk about "the Order intake module" — not "the FooBarHandler," and not "the Order service."
+**Use `.atlas/vocabulary/` for domain vocabulary, and the `/codebase-design` vocabulary for the architecture.** If the vocabulary defines "Order," talk about "the Order intake module" — not "the FooBarHandler," and not "the Order service."
 
 **Decision conflicts**: if a candidate contradicts a decision recorded under a term, only surface it when the friction is real enough to warrant revisiting that decision. Mark it clearly in the card (e.g. a warning callout: _"contradicts decision on [[Order]] from 2026-04-12 — but worth reopening because…"_). Don't list every theoretical refactor a decision forbids.
 
@@ -53,7 +53,7 @@ The picked candidate's problem, solution, and wins are not yet decisions — the
 
 Side effects happen inline as threads resolve — run `/atlas-init vocabulary` to keep the vocabulary current as you go:
 
-- **Naming a deepened module after a concept not in `.agents/atlas/vocabulary/`?** Add the term via `/atlas-init vocabulary`.
+- **Naming a deepened module after a concept not in `.atlas/vocabulary/`?** Add the term via `/atlas-init vocabulary`.
 - **Sharpening a fuzzy term while resolving a thread?** Update the term via `/atlas-init vocabulary` right there.
 - **User rejects the candidate with a load-bearing reason?** Offer to record a decision under the relevant term, framed as: _"Want me to record this as a decision under [[Term]] so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing — skip ephemeral reasons ("not worth it right now") and self-evident ones.
 - **Want to explore alternative interfaces for the deepened module?** Run the `/codebase-design` skill and use its design-it-twice parallel sub-agent pattern.

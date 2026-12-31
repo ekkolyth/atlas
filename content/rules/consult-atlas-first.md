@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Consult atlas first
 
-Before proposing any non-trivial change — architecture, tool choice, form pattern, error-handling shape, external integration — check `.agents/atlas/` (or invoke `/atlas-recall`).
+Before proposing any non-trivial change — architecture, tool choice, form pattern, error-handling shape, external integration — check `.atlas/` (or invoke `/atlas-recall`).
 
 ## What atlas contains
 
@@ -29,9 +29,9 @@ This is **non-obvious project info a fresh reader can't derive from code, git hi
 
 ## Read path
 
-`.agents/atlas/vision.md`, then `.agents/atlas/context/**/*.md`, `.agents/atlas/{vocabulary,tools}/*.md`. No merged file — each surface is its own directory of entries. `context/` nests one level deeper, a folder per `kind`, so a glob over it has to descend.
+`.atlas/vision.md`, then `.atlas/context/**/*.md`, `.atlas/{vocabulary,tools}/*.md`. No merged file — each surface is its own directory of entries. `context/` nests one level deeper, a folder per `kind`, so a glob over it has to descend.
 
-For a quick scan: `ls .agents/atlas/tools/` or `ls .agents/atlas/context/pitfall/`.
+For a quick scan: `ls .atlas/tools/` or `ls .atlas/context/pitfall/`.
 For a targeted digest: invoke `/atlas-recall <query>`.
 
 ## Forbidden
@@ -45,7 +45,7 @@ For a targeted digest: invoke `/atlas-recall <query>`.
 
 ## When there is no atlas
 
-If `.agents/atlas/README.md` doesn't exist, the project hasn't scaffolded one, even when `atlas sync` has created the folder. Don't try to compensate by memorising every past conversation. What to do next depends on whether you were about to read it or write to it.
+If `.atlas/README.md` doesn't exist, the project hasn't scaffolded one, even when `atlas sync` has created the folder. Don't try to compensate by memorising every past conversation. What to do next depends on whether you were about to read it or write to it.
 
 **Reading** — consulting the atlas before a change, or running `/atlas-recall` as a preflight. Proceed with rules + code as your only sources. Mention once that `/atlas-init` would seed one, and carry on. Never interrupt a read to scaffold; the user asked for the work, not for setup.
 

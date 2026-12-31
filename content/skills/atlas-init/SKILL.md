@@ -10,9 +10,9 @@ Creates a project's atlas and makes every later change to it. `/atlas-recall` re
 
 ## Locate the atlas
 
-Run `git rev-parse --show-toplevel`; outside a git repository, stop. The atlas is `$REPO_ROOT/.agents/atlas/`, called `$ATLAS` in every file here. Resolve every path from `$REPO_ROOT`, never from the current folder.
+Run `git rev-parse --show-toplevel`; outside a git repository, stop. The atlas is `$REPO_ROOT/.atlas/`, called `$ATLAS` in every file here. Resolve every path from `$REPO_ROOT`, never from the current folder.
 
-An atlas exists when `$ATLAS/README.md` exists. The directory alone proves nothing, since `atlas sync` writes config and credentials files there. If the README is missing and the old Claude atlas exists, stop and say "run `/atlas-migrate`".
+An atlas exists when `$ATLAS/README.md` exists. The directory alone proves nothing, since `atlas sync` writes config and credentials files there. If the README is missing and the old Claude atlas, `.agents/atlas/README.md`, or a `.agents/atlas/credentials/creds.json` that isn't the empty scaffold exists, stop and say "run `/atlas-migrate`". Test the credentials in-shell, never by reading them: `f="$REPO_ROOT/.agents/atlas/credentials/creds.json"; [ -f "$f" ] && [ "$(tr -d '[:space:]' < "$f")" != '{}' ]` exits 0 only when the file exists and holds more than the empty scaffold.
 
 ## Pick the path
 
@@ -54,16 +54,16 @@ Create a kind folder under `context/` only when an entry needs it.
 Then check that git ignores the credentials file:
 
 ```bash
-git -C "$REPO_ROOT" check-ignore -q .agents/atlas/credentials/creds.json
+git -C "$REPO_ROOT" check-ignore -q .atlas/credentials/creds.json
 ```
 
-Exit 0 means ignored. On exit 1, tell the user to add `.agents/atlas/credentials/` to `.gitignore` before staging anything under `.agents/atlas/`.
+Exit 0 means ignored. On exit 1, tell the user to add `.atlas/credentials/` to `.gitignore` before staging anything under `.atlas/`.
 
 **Done when** the four folders, `credentials/creds.json`, and `README.md` exist, and the credentials file is ignored or the user has been given the line to add.
 
 ## On every path
 
 - `credentials/` is the user's to fill in. Never read it, write a value into it, or overwrite `creds.json`.
-- Never edit `.gitignore`. When the user wants the atlas tracked, print the carve-out from [ask about tracking](references/ask-about-tracking.md).
+- Never edit `.gitignore`. Print the lines from [ask about tracking](references/ask-about-tracking.md) for the user to add.
 - Skip what a rule file already says, and what a five-minute look at the code shows.
 - Only the scan writes entries the user hasn't confirmed, and only under its own limits.

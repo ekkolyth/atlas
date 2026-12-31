@@ -2,6 +2,8 @@
 "@ekkolyth/atlas": minor
 ---
 
+If your repo has an `.agents/atlas/` folder, run `/atlas-migrate` after `atlas sync`, and add `.atlas/credentials/` to `.gitignore`. The repo atlas now lives in a top-level `.atlas/`, which git tracks by default with only `.atlas/credentials/` ignored. `atlas sync` reads and writes `.atlas/.atlas.config.json` and no longer reads `.agents/atlas/.atlas.config.json`. It also no longer moves `.claude/atlas/credentials/`; `/atlas-migrate` does that.
+
 `/atlas-init` now does all the atlas writing. The `/atlas-vision`, `/atlas-update`, `/atlas-modeling`, `/atlas-tools`, and `/atlas-cleanup` commands are removed; use `/atlas-init vision`, `context`, `vocabulary`, `tools`, and `cleanup` instead. If your atlas README still names the old commands, run `/atlas-migrate` to rewrite them.
 
 In a repo with no atlas, plain `/atlas-init` now writes entries from the existing docs and code without asking, then reports what it wrote. For the guided setup, run `/atlas-init interview`.
