@@ -184,7 +184,7 @@ Before dispatching Task 1 into a worktree:
 
 1. **Copy the config directory across** from the main checkout, dereferencing symlinks (`cp -RL`) — some setups link the tree at build output that isn't valid from another path.
 2. **Unless the repo generates it.** If the config is emitted by a build step, run that build inside the worktree instead of copying — a copy of generated output goes stale, and generated trees are the ones most likely to be symlinked.
-3. **Copy an untracked atlas too.** When `git ls-files --error-unmatch .atlas/README.md` fails, the worktree won't get the atlas from git: copy it without its credentials, `mkdir -p <worktree>/.atlas && tar -C .atlas -chf - --exclude=./credentials . | tar -C <worktree>/.atlas -xf -`.
+3. **Copy an uncommitted atlas too.** The worktree gets only what `HEAD` holds. When `.atlas/README.md` exists and either `git cat-file -e HEAD:.atlas/README.md` fails or `git status --porcelain -- .atlas` lists anything, copy the atlas without its credentials: `mkdir -p <worktree>/.atlas && tar -C .atlas -chf - --exclude=./credentials . | tar -C <worktree>/.atlas -xf -`.
 4. **Leave credentials behind.** Don't copy any credentials or secrets directory the config tree carries.
 
 The logs workspace resolves against the repo root at its own fixed path, not against the config directory you just copied, so inside a worktree the ledger lives in *that* worktree. Removing the worktree destroys it — finish the run, or move the ledger out, before tearing the worktree down.
