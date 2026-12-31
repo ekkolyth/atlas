@@ -167,7 +167,11 @@ Write one bullet per qualifying action. State what to do and what will fail if s
 Write the summary from the diff and the child PR bodies. A listed `#<n>` links the child PR. A bare ticket key lets the tracker link itself; `general-behavior.md` → Tickets governs, and the child PRs already own their tickets' status, so change none here. No tool or assistant attribution (`output-discipline.md`).
 
 ```sh
-gh pr create --base <base> --head <staging> --title "[Release] <title>" --body-file - <<'EOF'
+title=$(cat <<'EOF'
+[Release] <title>
+EOF
+)
+gh pr create --base <base> --head <staging> --title "$title" --body-file - <<'EOF'
 …
 EOF
 ```

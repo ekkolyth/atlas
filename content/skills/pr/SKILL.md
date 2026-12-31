@@ -73,7 +73,11 @@ The ticket reference from step 6, where there is one, goes on its own line after
 ## 5. Open it
 
 ```sh
-gh pr create --base <base> --head <branch> --title "<title>" --body-file - <<'EOF'
+title=$(cat <<'EOF'
+<title>
+EOF
+)
+gh pr create --base <base> --head <branch> --title "$title" --body-file - <<'EOF'
 - bullet
 - bullet
 - bullet
@@ -82,7 +86,7 @@ ABC-123
 EOF
 ```
 
-The quoted heredoc is not optional — a bullet holding a backtick, a quote, or a `$` breaks the inline `--body` form. `--head` names the branch you pushed, since it has no upstream for `gh` to find. Use the repo's own host CLI where it isn't GitHub. Print the URL.
+The quoted heredocs are not optional — a title or bullet holding a backtick, a quote, or a `$` breaks the inline form, and the shell would run what a `$(...)` holds. `--head` names the branch you pushed, since it has no upstream for `gh` to find. Use the repo's own host CLI where it isn't GitHub. Print the URL.
 
 ## 6. Link the ticket
 
