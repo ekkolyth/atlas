@@ -16,8 +16,8 @@ Never model-invoke this. It runs because the user typed it.
 
 Resolve two branches first. The **PR base** is the branch the child PRs target. The **base** is the branch the release PR merges into. They are often the same branch.
 
-- **The user named a base** → it is both.
-- **The atlas has `tools/branch-policy.md`** → the PR base is `prBase`, and the base is `release.into`. With no `release` section, `prBase` is both.
+- **The atlas has `tools/branch-policy.md`**, and the user named no base or named `release.into` → the PR base is `prBase`, and the base is `release.into`. With no `release` section, `prBase` is both.
+- **The user named any other base** → it is both.
 - **Neither** → the default branch is both.
 
 The policy's `release` section applies only when the base is `release.into`. For any other base, use that branch's own `method` and `accepts`. In branch patterns, `*` matches any characters, `/` included.
@@ -39,12 +39,12 @@ Record each child PR's head SHA and which of its own checks are failing. Step 4 
 
 ## 2. Settle the staging branch
 
-- **On the base** → stop and ask which branch to use. Offer the name the repo's history already uses for this (`git log --merges --oneline -30` shows earlier staging merges), per the repo's atlas entry `tools/branch-naming.md`. Naming and creating a branch is the user's call (`general-behavior.md` → Naming Decisions Are Not Yours).
+- **On the base** → stop and ask which branch to use. Where the `release` section applies, offer `release.from` itself, or a name that matches it when it is a glob. Otherwise offer the name the repo's history already uses for this (`git log --merges --oneline -30` shows earlier staging merges), per the repo's atlas entry `tools/branch-naming.md`. Naming and creating a branch is the user's call (`general-behavior.md` → Naming Decisions Are Not Yours).
 - **On any other branch** → that branch is the staging branch, once it passes the checks below. Uncommitted work of yours → `/commit` first.
 
 Check the staging branch, against the policy where there is one:
 
-- **The `release` section applies and the branch doesn't match `release.from`** → stop and ask which branch to use, naming what `release.from` allows.
+- **The `release` section applies and the branch doesn't match `release.from`** → stop and ask which branch to use, naming what `release.from` allows. If the user keeps this branch, the release PR falls outside the `release` section, so run step 1's method check again with the base's own `method`.
 - **The section doesn't apply and the branch doesn't match the base's `accepts`** → stop and ask which branch to use, naming what the base accepts.
 - **The branch is the repo's default branch** → stop, because this skill never pushes to it. Where it matches `release.from`, say that `/pr` opens its release PR.
 - **The branch is the PR base** (a permanent staging branch) → pushing it merges every child PR at once, before the release PR lands. List the child PRs, say they will land on it with merge commits, name its recorded `method` when that differs, and ask. On no, stop: the user merges the PRs they want and runs this again. With no child PRs open there is nothing to ask; skip step 3 and carry on.
@@ -150,7 +150,7 @@ Where the PR base differs from the base, the release also carries PRs merged int
 gh pr list --state merged --base <pr-base> --limit 100 --json number,title,mergeCommit
 ```
 
-A PR belongs in the list when its `mergeCommit.oid` is an ancestor of `HEAD` and not of `origin/<base>`. When all 100 belong, raise the limit and look again.
+A PR belongs in the list when its `mergeCommit.oid` is an ancestor of `HEAD` and not of `origin/<base>`. The list is ordered by when each PR was opened, so when it comes back with as many PRs as the limit, raise the limit and run it again.
 
 Omit `## Before merging` by default. Append it only when at least one action meets all three conditions:
 
