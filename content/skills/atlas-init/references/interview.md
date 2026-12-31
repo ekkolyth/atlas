@@ -38,7 +38,7 @@ Always ask about these three, using their schemas in [the entry format](entry-fo
 
 - `issue-tracker`: infer it from the configured MCP servers and the tracker CLIs present. Propose `approved`, `project`, `keyFormat`, and `access`. With no tracker, propose `approved: none` and `access: []`.
 - `branch-naming`: infer it from `git branch -r` and `git log --merges --oneline -50`. When no pattern shows, propose the schema's defaults. The body gives good and bad examples from the repo's own branches.
-- `branch-policy`: infer it from `git branch -r`, `git log --merges --oneline -50`, the bases of recent PRs (`gh pr list --state merged --limit 50 --json baseRefName,headRefName`), and the merge methods the host allows (`gh api repos/{owner}/{repo} --jq '{default_branch,allow_merge_commit,allow_squash_merge,allow_rebase_merge}'`). Propose `prBase`, `branches`, and, where past PRs show releases, `release`. If the host allows several methods and the history doesn't settle it, ask which one to record.
+- `branch-policy`: infer it from the evidence listed under its schema. Propose `prBase`, `branches`, and, where past PRs show releases, `release`. If the host allows several methods and the history doesn't settle it, ask which one to record.
 
 **Done when** every candidate domain, and all three of these, has been confirmed, edited, or dropped.
 

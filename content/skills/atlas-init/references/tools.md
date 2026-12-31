@@ -53,7 +53,7 @@ The resulting entry either names the approved tool and says what the rejected al
 
 ### 4. Collect approved, alternatives, reason, and usage notes
 
-`branch-policy` has its own fields: collect `prBase`, `branches`, and `release` in the schema from [the entry format](entry-format.md), proposing values the way [the interview](interview.md)'s Pass 2 infers them. Skip `approved`, `alternatives`, and `reason`. In step 3, its source is the repo's branches and merged PRs, not manifests and imports.
+`issue-tracker`, `branch-naming`, and `branch-policy` have their own schemas in [the entry format](entry-format.md); collect every field the schema shows. `branch-policy` has no `approved`, `alternatives`, or `reason`, so skip those three. In step 3, its source is the evidence listed under its schema, not manifests and imports.
 
 - **Approved** — always ask: "what should the project use for `<domain>`?" When the domain is a well-known category, offer 2-3 sensible defaults inline based on the project's existing stack rather than asking the user to name one blind.
 - **Alternatives** — ask what else was considered, or what's already used elsewhere in the repo for the same need. Optional list of strings — omit the key if there's nothing to list.
@@ -67,7 +67,7 @@ Full frontmatter every time — this is an overwrite, not a patch. Keep every ot
 
 Use the tools schema in [the entry format](entry-format.md).
 
-`domain` and `approved` are the only required fields, except on `branch-policy`, which is written in its own schema. Include `alternatives` or `reason` only when actually supplied — omit the key rather than writing an empty list or an empty string. No history field, ever.
+`domain` and `approved` are the only required fields, except on `issue-tracker`, `branch-naming`, and `branch-policy`, which are written in their own schemas. Include `alternatives` or `reason` only when actually supplied — omit the key rather than writing an empty list or an empty string. No history field, ever.
 
 ### 6. Report
 

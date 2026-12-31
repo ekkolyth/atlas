@@ -130,8 +130,24 @@ release:                     # omitted when the repo has no release PRs
 `branch-policy` records a policy, not a tool, so it is the one entry with no
 `approved`, `alternatives`, or `reason`. For a PR from `release.from` into
 `release.into`, the `release` section replaces that branch's `accepts` and
-`method`. A repo with a permanent staging branch has `prBase: staging`, a
-`branches` item for each of `main` and `staging`, and `from: staging`.
+`method`. A repo with a permanent staging branch, where only releases and hotfixes
+reach `main`, looks like this:
+
+```yaml
+domain: branch-policy
+prBase: staging
+branches:
+  - name: main
+    accepts: ["hotfix/*"]    # [] when only release PRs may open into it
+    method: squash
+  - name: staging
+    accepts: ["*"]
+    method: squash
+release:
+  from: staging
+  into: main
+  method: merge
+```
 
 In `accepts` and `from`, `*` matches any characters, `/` included, so `"*"` accepts
 every branch. A more specific pattern also routes: with `hotfix/*` under `main`,
@@ -139,8 +155,10 @@ every branch. A more specific pattern also routes: with `hotfix/*` under `main`,
 
 The entry tells agents what to do; it changes no setting on the Git host.
 
-Every atlas should have all three files. [The interview](interview.md) always writes
-them; [the scan](scan.md) writes each one only when the repo shows the answer.
+Evidence for its values: `git branch -r`, `git log --merges --oneline -50`, the bases of recent PRs (`gh pr list --state merged --limit 50 --json baseRefName,headRefName`), and the merge methods the host allows (`gh api repos/{owner}/{repo} --jq '{default_branch,allow_merge_commit,allow_squash_merge,allow_rebase_merge}'`).
+
+Every atlas should have all three files. [The interview](interview.md) always asks
+about them; [the scan](scan.md) writes each one only when the repo shows the answer.
 
 ## Kind taxonomy
 

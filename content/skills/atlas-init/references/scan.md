@@ -14,7 +14,7 @@ List files with `git -C "$REPO_ROOT" ls-files -co --exclude-standard`, and list 
 
 - **Docs** — every `README`, `docs/` and `doc/` folders, architecture docs, ADRs and decision logs, specs, RFCs, plans, runbooks, postmortems, glossaries, `CONTRIBUTING`. Match on content as well as folder name: a plan can sit at the repo root.
 - **Tool evidence** — manifests, lockfiles, compose files, CI workflows, task runner and environment config.
-- **Tracker and branch evidence** — configured MCP servers, ticket keys in commits, `git branch -r`, `git log --merges --oneline -50`, and the merged-PR and merge-method commands under `branch-policy` in [the interview](interview.md).
+- **Tracker and branch evidence** — configured MCP servers, ticket keys in commits, `git branch -r`, `git log --merges --oneline -50`, and the merged-PR and merge-method commands under the `branch-policy` schema in [the entry format](entry-format.md).
 
 Leave out dependencies, build output, generated docs, changelogs, rule files, agent instruction files, `.env` files, `.agents/logs/`, and everything in `$ATLAS` except its `docs/`.
 
