@@ -47,11 +47,11 @@ Check the staging branch, against the policy where there is one:
 - **The `release` section applies and the branch doesn't match `release.from`** → stop and ask which branch to use, naming what `release.from` allows. If the user keeps this branch, the release PR falls outside the `release` section, so run step 1's method check again with the base's own `method`.
 - **The section doesn't apply and the branch doesn't match the base's `accepts`** → stop and ask which branch to use, naming what the base accepts.
 - **The branch is the repo's default branch** → stop, because this skill never pushes to it. Where it matches `release.from`, say that `/pr` opens its release PR.
-- **The branch is the PR base** (a permanent staging branch) → pushing it merges every child PR at once, before the release PR lands. List the child PRs, say they will land on it with merge commits, name its recorded `method` when that differs, and ask. On no, stop: the user merges the PRs they want and runs this again. With no child PRs open there is nothing to ask; skip step 3 and carry on.
+- **The branch is the PR base** (a permanent staging branch) → pushing it merges every child PR at once, before the release PR lands, and puts step 6's repair commits straight on it. List the child PRs, say that they will land on it with merge commits and that the repairs will land with no PR of their own, name its recorded `method` when that differs, and ask. On no, stop: the user merges the PRs they want and runs this again. With no child PRs open, ask about the repair commits alone, then skip step 3.
 
 The staging branch must contain the fetched base: `git merge-base --is-ancestor origin/<base> HEAD`. Behind it → `git merge origin/<base>` before step 3. Where the PR base is a different branch, the same holds for `origin/<pr-base>`.
 
-**Done when** you are on the staging branch, it contains `origin/<base>` and `origin/<pr-base>`, the tree is clean, and the user has agreed to the child PRs landing where the branch is the PR base.
+**Done when** you are on the staging branch, it contains `origin/<base>` and `origin/<pr-base>`, the tree is clean, and, where the branch is the PR base, the user has agreed to the child PRs and the repair commits landing on it.
 
 ## 3. Merge each child PR
 
@@ -150,7 +150,7 @@ Where the PR base differs from the base, the release also carries PRs merged int
 gh pr list --state merged --base <pr-base> --limit 100 --json number,title,mergeCommit
 ```
 
-A PR belongs in the list when its `mergeCommit.oid` is an ancestor of `HEAD` and not of `origin/<base>`. The list is ordered by when each PR was opened, so when it comes back with as many PRs as the limit, raise the limit and run it again.
+A PR belongs in the list when its `mergeCommit.oid` is an ancestor of `HEAD` and not of `origin/<base>`, and it isn't already listed as a child PR. The list is ordered by when each PR was opened, so when it comes back with as many PRs as the limit, raise the limit and run it again.
 
 Omit `## Before merging` by default. Append it only when at least one action meets all three conditions:
 
