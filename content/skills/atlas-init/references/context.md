@@ -4,17 +4,23 @@ Creates or edits one `context/<kind>/<slug>.md` entry — the atlas surface for 
 
 ## Steps
 
-### 1. Collect title, kind, body
+### 1. Draft the entry
 
-- **Title** — `/atlas-init context <title>` supplies it directly; don't re-ask. Bare `/atlas-init context` asks for it.
-- **Kind** — always ask, never infer it. One of `decision | pitfall | constraint | reference` — see Kind guidance below. The answer also decides the folder the file lands in, so it has to be settled before anything gets written.
-- **Body** — the prose. When the current conversation already contains the substance (a decision just got made, an incident just got explained), draft the body from that and show it back for confirmation instead of asking the user to retype what they just said. Otherwise, ask.
-- Ask about `trigger` for every new entry — skip only if the user explicitly declines. Ask about `appliesTo` / `relatedTerms` / `url` only when the entry's nature makes one obviously relevant — see When to add optional fields below.
-- **Check the candidate against the vision.** `$ATLAS/vision.md` present → judge whether this entry diverges from what it says. Divergence → propose a `tension:` one-liner naming it, for the user to confirm, edit, or drop. **The entry lands either way** — divergence is never grounds to reject, water down, or reshape it; an entry at odds with the vision is exactly what a future reader most needs surfaced. No vision doc → no check, no field.
+Draft every field below from the conversation, then show the whole entry once, with its slug and path, for the user to approve or correct. Ask a question only for a field the conversation doesn't settle, and write nothing before the user approves the draft.
+
+Before showing the draft, run steps 2 and 3: build the slug and look for an existing entry or a near-duplicate. For an existing entry, start the draft from its current fields.
+
+- **Title** — `/atlas-init context <title>` supplies it directly. Otherwise draft it.
+- **Kind** — one of `decision | pitfall | constraint | reference` — see Kind guidance below. Draft the one that fits; when two fit, ask. The kind also decides the folder the file lands in.
+- **Body** — the prose. When the current conversation already contains the substance (a decision just got made, an incident just got explained), draft the body from that instead of asking the user to retype what they just said. Otherwise, ask.
+- **Trigger** — draft one for every new entry. Draft `appliesTo` / `relatedTerms` / `url` only when the entry's nature makes one obviously relevant — see When to add optional fields below.
+- **Check the candidate against the vision.** `$ATLAS/vision.md` present → judge whether this entry diverges from what it says. Divergence → put a `tension:` one-liner naming it in the draft, for the user to confirm, edit, or drop. **The entry lands either way** — divergence is never grounds to reject, water down, or reshape it; an entry at odds with the vision is exactly what a future reader most needs surfaced. No vision doc → no check, no field.
+
+**Done when** the user has approved the draft, or the last draft re-shown after a correction.
 
 ### 2. Generate the slug
 
-Kebab-case the title — lowercase, collapse every run of non-alphanumeric characters to a single `-`, trim leading/trailing `-`. The slug is derived from `title` and nothing else, so a slug that says something the title doesn't means one of the two is wrong. Show the generated slug and let the user override it before anything gets written.
+Kebab-case the title — lowercase, collapse every run of non-alphanumeric characters to a single `-`, trim leading/trailing `-`. The slug is derived from `title` and nothing else, so a slug that says something the title doesn't means one of the two is wrong. The slug is part of the draft, so the user can change it there.
 
 The slug has to be unique across the whole `context/` surface, not just inside the kind folder this entry is headed for — links resolve by slug alone. Check every kind folder (`context/**/<slug>.md`) before settling on one; a collision in a different folder is still a collision.
 
@@ -22,7 +28,7 @@ The slug has to be unique across the whole `context/` surface, not just inside t
 
 Search every kind folder for the slug — `$ATLAS/context/**/<slug>.md` — not just the folder this entry's kind points at. An existing entry may sit under a different kind than the one just chosen, and that's still the same entry.
 
-- **Exists** → this is an edit. Read its current frontmatter and body, show them, and ask what changes — any subset of title, kind, trigger, appliesTo, relatedTerms, url, body. Two ways the path can move, and both mean write-then-delete rather than leaving a second file behind: the title changes enough to change the slug, or the **kind** changes, which relocates the file into a different kind folder under the same slug.
+- **Exists** → this is an edit. Read its current frontmatter and body, and draft the edit from them: show what changes — any subset of title, kind, trigger, appliesTo, relatedTerms, url, body — and keep every field the user didn't change. Two ways the path can move, and both mean write-then-delete rather than leaving a second file behind: the title changes enough to change the slug, or the **kind** changes, which relocates the file into a different kind folder under the same slug.
 - **Missing** → this is a new entry. Before writing, scan the titles under `$ATLAS/context/**/*.md` — every kind folder, since a near-duplicate written under a different kind is exactly the sort this catches — for a close match to the same concept under different wording. A real match → say so, and offer to edit that file instead of forking a near-duplicate (see [the entry format](entry-format.md)'s forbidden patterns).
 
 ### 4. Write the file
@@ -52,11 +58,11 @@ None of the four fitting is a real answer too — a convention belongs in `.clau
 
 ## When to add optional fields
 
-- **`trigger`** — a one-line phrase naming when it's relevant (`"when designing a form"`, `"when editing convex/http.ts"`). This is what `atlas-recall` and the working skills that call it (`/implement`, `/diagnose`, `/review`) match against to auto-surface the entry. Add one to every entry unless the user explicitly declines — an entry with no `trigger`, no `appliesTo`, and no `relatedTerms` is invisible to auto-consultation, findable only by browsing its kind folder directly.
+- **`trigger`** — a one-line phrase naming when it's relevant (`"when designing a form"`, `"when editing convex/http.ts"`). This is what `atlas-recall` and the working skills that call it (`/implement`, `/diagnose`, `/review`) match against to auto-surface the entry. Draft one for every entry unless the user explicitly declines — an entry with no `trigger`, no `appliesTo`, and no `relatedTerms` is invisible to auto-consultation, findable only by browsing its kind folder directly.
 - **`appliesTo`** — file globs (`"apps/web/**/*.tsx"`). Add when the entry is scoped to a real part of the tree — a pitfall in one file, a constraint on one service — so `atlas-recall` can match it against the files a task actually touches.
 - **`relatedTerms`** — vocabulary slugs. Add when the entry's body leans on a term that already has, or is about to get, a `vocabulary/<slug>.md` entry. Every slug listed must resolve to a real file, so write the vocabulary entry first ([vocabulary](vocabulary.md)) rather than guessing a slug that doesn't exist yet.
 - **`url`** — where an agent goes to read more: an internal docs site, a package registry page, a Swagger UI, a dashboard, an upstream repo. Most natural on `kind: reference`, but any entry may carry one — a `pitfall` pointing at the upstream bug report is a good use. Anything that needs a token to reach pairs with an entry in `credentials/` instead of inlining the secret here — put the link in `url`, the credential in `credentials/creds.json`, never both in one place.
-- **`tension`** — a one-liner naming how the entry diverges from `$ATLAS/vision.md` (`"violates advisory-only: blocks merge on secrets because compliance requires it"`). Proposed by the vision check in step 1, confirmed by the user — never invented without a vision doc to diverge from. `atlas-recall` prints it on every match, and `/atlas-init cleanup` flags it when a vision rewrite strands it.
+- **`tension`** — a one-liner naming how the entry diverges from `$ATLAS/vision.md` (`"violates advisory-only: blocks merge on secrets because compliance requires it"`). Drafted by the vision check in step 1, confirmed by the user — never invented without a vision doc to diverge from. `atlas-recall` prints it on every match, and `/atlas-init cleanup` flags it when a vision rewrite strands it.
 
 ## Forbidden patterns
 

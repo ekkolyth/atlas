@@ -4,24 +4,30 @@ Creates or edits one `vocabulary/<term-slug>.md` entry — the atlas surface tha
 
 ## Steps
 
-### 1. Collect term, canonical, avoid, appliesTo
+### 1. Draft the entry
 
-- **Term** — `/atlas-init vocabulary <term>` supplies it directly; don't re-ask. Bare `/atlas-init vocabulary` asks for it.
-- **Canonical** — always ask. This is the fix: what to call the concept instead of `term` or anything in `avoid`. **Challenge a term that's ambiguous, misleading, or non-idiomatic** before writing it down — name the concern and propose a clearer canonical alternative rather than transcribing the first label offered. A user calling the agent that manages review agents a *review coordinator* is worth pushing back on: name the ambiguity, propose *review orchestrator*, write only what the user confirms after that.
-- **Avoid** — ask which other names should never be reintroduced. Optional — skip if the user has nothing to add.
-- **AppliesTo** — ask only when the term is scoped to part of the tree, not project-wide — see When to set `appliesTo` below.
-- **Definition** — the prose body: when to use `canonical`, when not to, what distinguishes it from the names in `avoid`. When the current conversation already surfaced the distinction (a term just got disambiguated, a codebase read just turned up the collision), draft it from that and show it back for confirmation instead of asking the user to retype what they just said. Otherwise, ask.
-- **Vision check** — `$ATLAS/vision.md` present → judge whether the term diverges from the vision's own language (a canonical name the vision contradicts, or vice versa). Divergence → propose one line naming it for the definition body (this surface has no `tension:` frontmatter key — that's context-only), for the user to confirm, edit, or drop. **The entry lands either way.**
+Draft every field below from the conversation and the code, then show the whole entry once, with its slug and path, for the user to approve or correct. Ask a question only for a field neither one settles, and write nothing before the user approves the draft.
+
+Before showing the draft, run steps 2 and 3: build the slug and look for an existing entry or a near-duplicate. For an existing entry, start the draft from its current fields.
+
+- **Term** — `/atlas-init vocabulary <term>` supplies it directly. Bare `/atlas-init vocabulary` asks for it.
+- **Canonical** — this is the fix: what to call the concept instead of `term` or anything in `avoid`. **Challenge a term that's ambiguous, misleading, or non-idiomatic** — draft the clearer name as `canonical` and state the concern under the draft rather than transcribing the first label offered. A user calling the agent that manages review agents a *review coordinator* is worth pushing back on: name the ambiguity, draft *review orchestrator*, write only what the user confirms after that.
+- **Avoid** — the other names for this concept that the conversation or the code used. Optional; when neither gives one, name `avoid` under the draft as missing, so the user can supply it when approving.
+- **AppliesTo** — only when the term is scoped to part of the tree, not project-wide — see When to set `appliesTo` below.
+- **Definition** — the prose body: when to use `canonical`, when not to, what distinguishes it from the names in `avoid`. When the current conversation already surfaced the distinction (a term just got disambiguated, a codebase read just turned up the collision), draft it from that instead of asking the user to retype what they just said. Otherwise, ask.
+- **Vision check** — `$ATLAS/vision.md` present → judge whether the term diverges from the vision's own language (a canonical name the vision contradicts, or vice versa). Divergence → put one line naming it in the drafted definition body (this surface has no `tension:` frontmatter key — that's context-only), for the user to confirm, edit, or drop. **The entry lands either way.**
+
+**Done when** the user has approved the draft, or the last draft re-shown after a correction.
 
 ### 2. Generate the slug
 
-Kebab-case `term` — lowercase, collapse every run of non-alphanumeric characters to a single `-`, trim leading/trailing `-`. The slug is derived from `term` specifically, not `canonical` — generating it from the wrong field leaves the filename naming something other than the term the entry defines. Show the generated slug and let the user override it before anything gets written.
+Kebab-case `term` — lowercase, collapse every run of non-alphanumeric characters to a single `-`, trim leading/trailing `-`. The slug is derived from `term` specifically, not `canonical` — generating it from the wrong field leaves the filename naming something other than the term the entry defines. The slug is part of the draft, so the user can change it there.
 
 ### 3. Edit-vs-create branch
 
 Check whether `$ATLAS/vocabulary/<slug>.md` already exists:
 
-- **Exists** → this is an edit. Read its current frontmatter and body, show them, and ask what changes — any subset of `term`, `canonical`, `avoid`, `appliesTo`, definition. If the edit changes `term` enough that the slug changes too, write the new slug's file and delete the old one — never leave two files for one entry.
+- **Exists** → this is an edit. Read its current frontmatter and body, and draft the edit from them: show what changes — any subset of `term`, `canonical`, `avoid`, `appliesTo`, definition — and keep every field the user didn't change. If the edit changes `term` enough that the slug changes too, write the new slug's file and delete the old one — never leave two files for one entry.
 - **Missing** → this is a new entry. Before writing, scan `$ATLAS/vocabulary/*.md` for a `term` or `canonical` close to the same concept under different wording. A real match → say so, and offer to edit that file instead of forking a near-duplicate (see [the entry format](entry-format.md)'s forbidden patterns).
 
 ### 4. Write the file

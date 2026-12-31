@@ -40,7 +40,7 @@ Fill exactly these sections, in this order. Nothing else. No footer, no "project
 <numbered list of concrete changes the next agent must make>
 
 ## Suggested skills
-<zero or more skill names from the allowlist below, each with a one-line reason>
+<zero or more skill names the allowlist below permits, each with a one-line reason>
 ```
 
 The title is an `#` heading, not a bare line — its own sections are `##`, so a
@@ -56,13 +56,7 @@ Do not duplicate content already in PRDs, plans, ADRs, issues, commits, or diffs
 
 ## Suggested-skills allowlist
 
-Only names from the list below may appear in the "Suggested skills" section. Nothing else. In particular: NO skill from an externally-installed plugin — anything in `<namespace>:<name>` form — NO unscoped external skill name, NO invented name.
-
-**Skills shipped by this rule/skill package**:
-
-architecture, atlas-init, atlas-integrate, atlas-log, atlas-migrate, atlas-recall, authoring-rules, blueprint, brand-kit, canvas, changeset, clarify, codebase-design, commit, convex, design, dev-stack, diagnose, dream, git-guardrails, github-ci, handoff, ideas, implement, investigate, learn, markup-from-image, merge-config, migration-guide, minutes, nextjs, postgres, pr, pr-feedback, pr-merge, pr-review, reflect, relay, repair, resolve-conflicts, review, rust, secure, spec, tailwind, tanstack-form, tanstack-pacer, tanstack-query, tanstack-start, tanstack-table, teach, testing, testing-audit, ticket, todo, triage, ui-audit, unify, watch, wiki, writing-for-agents, zod
-
-Suggest only names from the list that are installed.
+Only skills this package installed may appear in the "Suggested skills" section: the ones in your own skill list whose description starts with `[atlas]`. Nothing else. In particular: NO skill from an externally-installed plugin — anything in `<namespace>:<name>` form — NO unscoped external skill name, NO invented name.
 
 Reference each as a bare name (`repair`, `commit`, `review`) or with a leading slash (`/repair`, `/commit`). Do NOT prefix with a namespace of any kind.
 

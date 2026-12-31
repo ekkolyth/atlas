@@ -45,7 +45,7 @@ Never inflate one requested ticket into a roadmap, and never cram a multi-vertic
 
 **Title:** the problem or the outcome, in words someone who has never opened the code understands. "Saved searches can hang when the database is slow", not "Send every search query through the shared client".
 
-Present the proposed split — titles, one-line scopes, dependency edges — and get the user's confirmation. This is the one gate before publishing: the user already asked for the work to be filed. When the user has named what to file, such as "ticket finding 3" or "ticket 1-8", and the result has no parent and no dependency edge, that request is the confirmation. Naming items doesn't confirm a parent or a dependency edge, so present the split when there is either.
+Present the proposed split — titles, one-line scopes, dependency edges — and get the user's confirmation. This is the one gate before publishing, so say in the same message that confirming the split also files the tickets in the tracker. When the user has named what to file, such as "ticket finding 3" or "ticket 1-8", and the result has no parent and no dependency edge, that request is the confirmation. Naming items doesn't confirm a parent or a dependency edge, so present the split when there is either.
 
 **Done when** the user has confirmed the set of tickets and any dependency edges, or named what to file and the result has neither a parent nor an edge.
 

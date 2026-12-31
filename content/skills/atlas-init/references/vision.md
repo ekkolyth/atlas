@@ -10,8 +10,8 @@ project's intent — or guesses.
 
 The interview is the product. Vision is not derivable from code — code shows
 what's built, never what it's *for* — so nothing here is inferred and written
-unconfirmed. The interview asks, locks each answer, and synthesizes only what the
-user approved.
+unconfirmed. The interview drafts the dimensions the evidence states, asks about
+the rest, and writes only what the user approved.
 
 The steps and forbidden patterns below are for the interview. [The scan](scan.md) uses only the list of dimensions and the file format, and writes what a doc already states.
 
@@ -33,7 +33,7 @@ The steps and forbidden patterns below are for the interview. [The scan](scan.md
 
 ### 1. Read the evidence
 
-Bounded, not a repo crawl. The interview reads this same set once for all its passes:
+Bounded, not a repo crawl. [The interview](interview.md) reads the scan's wider set instead, once for all its passes:
 
 - The root manifest for whatever ecosystem this is (`package.json`, `go.mod`,
   `Cargo.toml`, `pyproject.toml` — whichever exists).
@@ -45,28 +45,49 @@ Bounded, not a repo crawl. The interview reads this same set once for all its pa
 
 The original prompt is evidence too — a greenfield repo with a detailed prompt
 is a normal case, and the prompt alone is enough to interview from. Evidence
-shapes *which questions to ask and how to phrase them*; it never becomes
-answers. A README that states a goal is a candidate to confirm, not a fact to
-transcribe.
+supplies the drafts in step 2 and shapes *which questions to ask and how to
+phrase them* in step 3; it never becomes an answer the user didn't confirm. A
+README that states a goal is a candidate to confirm, not a fact to transcribe.
 
-### 2. Interview
+The dimensions are fixed. The checklist below is the coverage guarantee:
 
-Fixed dimensions, adaptive questions. The checklist below is the coverage
-guarantee; the phrasing of each question comes from the evidence, so a personal
-site never gets asked about "authority models" verbatim — it gets the dimension
-translated into its own terms, or the dimension skipped outright when it
-genuinely doesn't apply.
+| Dimension | What it settles | In the interview |
+|---|---|---|
+| Purpose + roles | the outcomes this project exists to produce, and the distinct roles it plays in producing them | drafted |
+| Users | who encounters this, and in what capacity | drafted |
+| Scope + direction | what's deliberately in, what's explicitly out, which ideas are parked on purpose, and where this grows once the core earns trust | drafted |
+| Why this exists | why this and not an alternative — the differentiator or forcing constraint | asked |
+| Operating philosophy + authority | how the project behaves when its goals conflict — what gets sacrificed for what — and what the system may decide on its own vs. what stays with a human or another system | asked |
+| Success criteria | what observably true means "this is working", and which criterion gates the rest | asked |
 
-| Dimension | What it settles |
-|---|---|
-| Purpose + roles | the outcomes this project exists to produce, and the distinct roles it plays in producing them |
-| Operating philosophy | how the project behaves when its goals conflict — what gets sacrificed for what |
-| Role + authority | what the system may decide on its own vs. what stays with a human or another system |
-| Users | who encounters this, and in what capacity |
-| Scope + non-goals | what's deliberately in, and what's explicitly out — including future-state ideas parked on purpose |
-| Success criteria | what observably true means "this is working", and which criterion gates the rest |
-| Why this exists | why this and not an alternative — the differentiator or forcing constraint |
-| Long-term direction | where this grows once the core earns trust |
+A `vision.md` written before these six may have sections named "Scope +
+non-goals", "Long-term direction", "Operating philosophy", or "Role +
+authority". Each counts as covering the dimension that now includes it, and
+keeps its heading until the user revisits it.
+
+### 2. Draft the stated dimensions
+
+Write the three drafted dimensions as sections from what the evidence states,
+and show all three in one message. The user approves or corrects each. Show a
+corrected section again; an approved one is settled, and is shown again only
+when step 3 adds to it. Write each section to `vision.md` when it is approved,
+per step 5.
+
+A drafted dimension the evidence says nothing about moves to step 3 as a
+question. So does the part of one the evidence leaves out. Scope + direction is
+the usual case: docs state what is in, and rarely what was left out on purpose
+or where the project grows next.
+
+**Done when** each of the three is approved or has moved to step 3, and every part the evidence left out has moved to step 3.
+
+### 3. Ask the rest
+
+The asked dimensions are the ones docs and code rarely state, so each gets a
+question even when the evidence hints at an answer; the hint becomes the
+recommended option. The phrasing of each question comes from the evidence, so a
+personal site never gets asked about "authority models" verbatim — it gets the
+dimension translated into its own terms, or the dimension skipped outright when
+it genuinely doesn't apply.
 
 Mechanics, all mandatory:
 
@@ -83,25 +104,33 @@ Mechanics, all mandatory:
   surfaced immediately, as one targeted confirm ("earlier we locked X — does
   this change it?"), never silently reconciled in either direction.
 - **Skip what doesn't apply**, and say so in one line rather than asking a
-  question the repo makes meaningless.
+  question the repo makes meaningless. Save the skip per step 5.
 
-### 3. Synthesize
+### 4. Synthesize
 
-Present the vision as sections — one per dimension that produced content —
-scaled to their complexity, and get approval after each section before moving
-to the next. A section the user corrects gets re-presented, not silently
+Write one section for each dimension that took a question in step 3, scaled to
+its complexity, and show them together in one message. For a drafted dimension
+that step 2 already wrote, show its section again with the answers merged in;
+the approved text replaces the written section. The user approves or
+corrects each. A section the user corrects gets re-presented, not silently
 amended. Composite positions are normal: when the interview surfaced several
 complementary roles, the synthesis unifies them rather than forcing a pick
-between parts of the same vision.
+between parts of the same vision. Write each section to `vision.md` when it is
+approved, per step 5.
 
-### 4. Write `vision.md`
+### 5. Write `vision.md`
 
-Only after every section is approved. Plain markdown at `$ATLAS/vision.md`: a
-`# Vision` title, then one `##` section per approved dimension, prose bodies,
-no frontmatter. The approved section text is the file — synthesis happened in
-step 3, so writing is transcription, not another edit pass.
+Write a section as soon as the user approves it, and never before, so an
+interview that stops early keeps what was approved. Plain markdown at
+`$ATLAS/vision.md`: a `# Vision` title, then one `##` section per approved
+dimension in the table's order, prose bodies, no frontmatter. The approved
+section text is the file — synthesis happened in steps 2 and 4, so writing is
+transcription, not another edit pass.
 
-### 5. Report
+A skipped dimension gets its heading and one line, `Skipped: <reason>`, written
+once the user has seen the skip. A later run reads that line as settled.
+
+### 6. Report
 
 State the path and which dimensions were captured vs. skipped. If the atlas is
 git-tracked (the default; see
@@ -115,10 +144,13 @@ diverging from it should carry a `tension:` line.
 `$ATLAS/vision.md` present → never re-interview from scratch and never
 overwrite wholesale.
 
-1. Read the current doc. Show its section list.
+1. Read the current doc. Show its section list, and name the dimensions that
+   have no section: an interview that stopped early leaves those. A `Skipped:`
+   section is settled, not missing; revisit it only when the user names it.
 2. `[dimension]` argument given → revisit that dimension. Otherwise ask which
-   dimensions the user wants revisited — direction shifts rarely touch all of
-   them.
+   dimensions the user wants revisited or finished — direction shifts rarely
+   touch all of them. A dimension with no section runs through steps 2 to 5
+   above, not the diff below.
 3. Interview only those dimensions, with the current section text as the
    starting position to challenge rather than a blank slate.
 4. Present every changed section **as a diff against the current text** — what
@@ -130,9 +162,8 @@ overwrite wholesale.
 
 ## Forbidden patterns
 
-- Writing any section the user hasn't approved, or auto-generating the vision
-  from code alone — the interview is the only source, and code can't answer
-  "why".
+- Writing any section the user hasn't approved, or drafting an asked
+  dimension from code instead of asking — code can't answer "why".
 - Re-asking a locked answer, or re-presenting settled positions as a fresh menu
   of options.
 - Silently reconciling a contradiction instead of surfacing it as one targeted

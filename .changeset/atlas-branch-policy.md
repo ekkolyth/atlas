@@ -11,3 +11,7 @@ In a repo with no atlas, plain `/atlas-init` now writes entries from the existin
 A new atlas entry, `tools/branch-policy.md`, records which branch PRs target, what each long-lived branch accepts, how it merges, and how release PRs move. `pr` and `pr-merge` follow it. To add it to an existing atlas, run `/atlas-init tools branch-policy`; without it, both skills choose the base as before.
 
 `pr-feedback` and `pr-merge` now fix Minor and Nit findings like any other, and leave one unfixed only when you decided so. `pr` and `pr-merge` no longer mistake a merged release PR for an open one.
+
+`/atlas-init interview` asks far fewer questions. It drafts entries from your docs and code and shows one list per pass to keep, edit, or drop, and a single `/atlas-init context`, `vocabulary`, or `tools` entry is drafted the same way. A new `vision.md` has six sections instead of eight; an existing one keeps its headings.
+
+`blueprint`, `changeset`, and `ticket` can now start without the command being typed. The `wiki` skill is removed.

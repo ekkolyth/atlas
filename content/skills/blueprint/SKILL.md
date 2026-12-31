@@ -1,7 +1,6 @@
 ---
 name: blueprint
 description: "[atlas] use when an approved spec needs a bite-sized test-first build plan — after /spec, before /implement"
-disable-model-invocation: true
 ---
 
 # Blueprint
