@@ -12,7 +12,7 @@ Creates a project's atlas and makes every later change to it. `/atlas-recall` re
 
 Run `git rev-parse --show-toplevel`; outside a git repository, stop. The atlas is `$REPO_ROOT/.atlas/`, called `$ATLAS` in every file here. Resolve every path from `$REPO_ROOT`, never from the current folder.
 
-An atlas exists when `$ATLAS/README.md` exists. The directory alone proves nothing, since `atlas sync` writes config and credentials files there. If the README is missing and the old Claude atlas, `.agents/atlas/README.md`, or a `.agents/atlas/credentials/creds.json` holding more than `{}` exists, stop and say "run `/atlas-migrate`".
+An atlas exists when `$ATLAS/README.md` exists. The directory alone proves nothing, since `atlas sync` writes config and credentials files there. If the README is missing and the old Claude atlas, `.agents/atlas/README.md`, or a `.agents/atlas/credentials/creds.json` that isn't the empty scaffold exists, stop and say "run `/atlas-migrate`". Test the credentials in-shell, never by reading them: `[ "$(tr -d '[:space:]' < .agents/atlas/credentials/creds.json)" = '{}' ]` exits 0 for the empty scaffold.
 
 ## Pick the path
 
