@@ -1,6 +1,6 @@
 ---
 name: changeset
-description: "[atlas] use when a branch needs its changelog entries drafted as changeset files against the base branch and approved before any file is written"
+description: "[atlas] use when a branch needs changelog entries drafted as changeset files against the base branch, approved before any are written"
 ---
 
 # Changeset
