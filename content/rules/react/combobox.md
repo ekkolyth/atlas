@@ -1,6 +1,7 @@
 ---
 description: "Pick-or-create comboboxes render the Create option first so Enter creates what was typed."
 applyTo: "**/*.tsx"
+ecosystem: react
 ---
 
 # Comboboxes

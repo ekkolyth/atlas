@@ -10,7 +10,7 @@ reimplement per-domain (no `resolveBudgetColor`, no `getQuestTint`).
 
 **Scope: user-chosen and data-bound color** — a category that picks its own tint,
 a chart series, an avatar fill. Static UI color stays on the design system's
-semantic tokens (`frontend/style.md`); resolving those to hex at a call site
+semantic tokens (`core/frontend/style.md`); resolving those to hex at a call site
 bypasses the theme's CSS variables and breaks dark mode.
 
 ## Source of truth
@@ -48,7 +48,7 @@ document. `resolveColorHex` handles both.
 
 ## Borders
 
-Border color discipline lives in `tailwind.md` → Borders. Prefer bare
+Border color discipline lives in the `tailwind` skill → Borders. Prefer bare
 `border` and reach for a promoted semantic token only when the semantic
 distinction is real.
 

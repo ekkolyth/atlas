@@ -323,7 +323,7 @@ fn sync_deselecting_an_ecosystem_removes_its_rules_and_router_lines() {
     fs::write(bundle.join("rules/rules/golang/style.md"), "go style").unwrap();
     fs::write(
         bundle.join("ecosystems.json"),
-        r#"{"ecosystems":{"typescript":[],"react":[],"go":["rules/rules/golang/style.md"],"rust":[],"db":[]}}"#,
+        r#"{"ecosystems":{"typescript":[],"react":[],"go":["rules/rules/golang/style.md"],"rust":[],"db":[],"lua":[]}}"#,
     )
     .unwrap();
     let archive = assets.join("zed.tar.gz");

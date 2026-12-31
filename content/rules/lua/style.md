@@ -1,6 +1,7 @@
 ---
 description: "Lua — follow the host runtime's naming, locals over globals, tables + metatables, pcall for errors, 1-based indexing."
 applyTo: "**/*.lua"
+ecosystem: lua
 ---
 
 # Lua

@@ -98,7 +98,7 @@ fn deselecting_an_ecosystem_retires_its_skills() {
     }
     fs::write(
         bundle.join("ecosystems.json"),
-        r#"{"ecosystems":{"typescript":[],"react":[],"go":[],"rust":["skills/rust"],"db":["skills/postgres"]}}"#,
+        r#"{"ecosystems":{"typescript":[],"react":[],"go":[],"rust":["skills/rust"],"db":["skills/postgres"],"lua":[]}}"#,
     )
     .unwrap();
     let archive = assets.join("claude.tar.gz");

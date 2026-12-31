@@ -1050,7 +1050,7 @@ mod tests {
             &fixture,
             &assets,
             "cursor",
-            r#"{"ecosystems":{"typescript":[],"react":[],"go":["rules/missing.md"],"rust":[],"db":[]}}"#,
+            r#"{"ecosystems":{"typescript":[],"react":[],"go":["rules/missing.md"],"rust":[],"db":[],"lua":[]}}"#,
         );
         write_checksums(&assets, &["claude", "cursor"]);
         let releases =

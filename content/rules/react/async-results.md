@@ -1,6 +1,7 @@
 ---
 description: "Async results in UI — check the result still belongs to the current request, item, or dialog before applying it."
 applyTo: "**/*.tsx,**/use-*.ts"
+ecosystem: react
 ---
 
 # Async Results

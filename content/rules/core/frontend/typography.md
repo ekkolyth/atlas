@@ -45,11 +45,7 @@ once, not per call site.
 
 ## Color tokens for text
 
-- `text-foreground` — default
-- `text-muted-foreground` — secondary, eyebrows, timestamps, descriptions
-- `text-primary` — links / CTAs
-
-No hardcoded hex / RGB. These are the theme's token names — read the theme before assuming one exists. Color rules in `frontend/colors.md`.
+Text color tokens live in `core/frontend/style.md`.
 
 ## Card / Widget spacing
 
@@ -72,8 +68,8 @@ List rows inside a card (quests, activity, notes, etc.) use:
 - `py-3` to `py-4` per row depending on content density
 - `gap-3` between row internal elements (icon → text → meta)
 - Divider via bare `border-t`, where global CSS sets a default border-color. No
-  opacity modifiers, no restatement of the default token (see `tailwind.md` →
-  Borders)
+  opacity modifiers, no restatement of the default token (see the
+  `tailwind` skill → Borders)
 - First row no top border via `first:border-t-0`
 
 ## Headers within sections

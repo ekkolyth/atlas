@@ -34,8 +34,8 @@ quest.remove(id)
 const budget = useBudget()
 budget.create(name, amount)
 budget.spend(id, amount, note)
-budget.budgets         // data
-budget.isLoading       // state
+budget.data            // the budgets
+budget.isPending       // state
 ```
 
 ## Naming
@@ -43,7 +43,7 @@ budget.isLoading       // state
 - **Verbs are short and generic** — `create`, `update`, `remove`, `complete`, `spend`, `request`
 - **Never suffix with the noun or implementation** — `create` not `createQuest`, `remove` not `removeMutation`, `list` not `bookmarksList`
 - **`remove` not `delete`** — consistent across all hooks
-- **Data keys match the domain noun** — `budget.budgets`, `notes.notes`, not `budget.budgetData`. **Hooks backed by TanStack Query return `{ data }`** — see `typescript/react-query.md`.
+- **Data keys match the domain noun** — `budget.budgets`, `notes.notes`, not `budget.budgetData`. Hooks backed by TanStack Query return `{ data }` instead — see Return shape below.
 
 ```typescript
 // ✅
@@ -62,7 +62,7 @@ notes.notesData
 ## Structure
 
 - **Data and actions live together** — one hook returns both
-- **Loading state always exposed** — `isLoading` on any hook that fetches
+- **Loading state always exposed** — on any hook that fetches, `isPending` from TanStack Query, `isLoading` without it
 - **Options bag for callbacks** — accept an optional `options` param for `onCreateSuccess`, `onUpdateSuccess`, etc.
 - **Errors handled internally** — toast inside the hook, public methods never throw to callers
 
@@ -140,8 +140,8 @@ Return a **plain object** — no classes, no arrays. Keep internal mutation obje
 ```typescript
 // ✅ clean surface
 return {
-    budgets,
-    isLoading,
+    data,
+    isPending,
     create,
     update,
     remove,
@@ -151,12 +151,21 @@ return {
 
 // ❌ leaking internals
 return {
-    budgets,
+    data,
     createBudgetMutation,
     updateBudgetMutation,
     handleCreate,
 }
 ```
+
+A hook that wraps `useQuery` / `useMutation` returns the query result's
+`{ data }` — not a domain-noun key like `budget.budgets`. This keys off TanStack
+Query, not the framework: hooks under Start, Next.js, and Expo/mobile all return
+`{ data }` alike, so `data`, `isPending`, `error`, and `refetch` read the same on
+every query hook in the repo.
+
+Domain-noun keys (`note.notes`, `bill.bills`) are for hooks that own their data
+without TanStack Query underneath.
 
 ## Composition
 
@@ -202,6 +211,8 @@ import { surfaceError } from '<the project's error reporter>'
 
 // hook
 export function useNotes(options?: { onSaveSuccess?: () => void }) {
+    const { data, isPending } = useQuery(notesQuery)
+
     const save = async (editingNote: Note | null, data: NoteSaveData) => {
         try {
             if (editingNote) {
@@ -214,12 +225,12 @@ export function useNotes(options?: { onSaveSuccess?: () => void }) {
             surfaceError(error, { source: 'use-notes/save' })
         }
     }
-    return { notes, save, remove, update, ... }
+    return { data, isPending, save, remove, update, ... }
 }
 
 // page
 const [editingNote, setEditingNote] = useState<Note | null>(null)
-const { notes, save, remove } = useNotes({ onSaveSuccess: closeDialog })
+const { data: notes, save, remove } = useNotes({ onSaveSuccess: closeDialog })
 
 <Dialog onSave={(data) => save(editingNote, data)} />
 ```

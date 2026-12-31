@@ -1,6 +1,7 @@
 ---
 description: "Forms — first validation on blur, live revalidation on change once the field has been blurred, errors gated on that first blur."
 applyTo: "**/use-*-form.ts,**/*-form.tsx"
+ecosystem: react
 ---
 
 # Field Validation

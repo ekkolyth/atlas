@@ -133,7 +133,7 @@ For a project-wide field kit, `createFormHookContexts()` + `createFormHook()`
 return a bound `useAppForm`, pre-wired `AppField` / `AppForm` components, and
 `withForm` / `withFieldGroup` for splitting one form across components without
 losing the value type. That is the supported way to build the field block the
-`frontend/form-validation` rule asks for.
+`react/form-validation` rule asks for.
 
 ## Seeding an edit form
 
