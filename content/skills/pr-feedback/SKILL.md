@@ -1,16 +1,16 @@
 ---
 name: pr-feedback
-description: "[atlas] use when review comments on the current branch's PR need fixing, replying to, and resolving, then pushing"
+description: "[atlas] use when review comments or failing CI checks on the current branch's PR need fixing, then pushing, replying, and resolving"
 disable-model-invocation: true
 ---
 
-Work through the open review comments on the current branch's pull request: fix each finding that fits the plan, push the fixes, then reply to and resolve the threads they close.
+Work through the open review comments and failing checks on the current branch's pull request: fix each finding that fits the plan, push the fixes, then reply to and resolve the threads they close.
 
 **This skill is the permission.** Pushing is otherwise forbidden (`git-workflow.md`). Invoking `pr-feedback` authorizes exactly one plain `git push` of the branch you are already on, in step 5. It does not authorize a force-push, a second push, a branch, or a merge. When the push is done, the ban is back in force.
 
 Never model-invoke this. It runs because the user typed it.
 
-One pass per invocation. A push often triggers a fresh review; the comments it leaves are the next invocation's work, not this one's.
+One pass per invocation. A push often triggers a fresh review and always leaves the checks to run again; the comments and failures that follow are the next invocation's work, not this one's.
 
 **Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
@@ -27,7 +27,7 @@ No PR for this branch → say so and stop. Uncommitted work of yours on the bran
 
 ## 2. Read the findings
 
-Findings come from three places: review threads, review bodies, and the PR's conversation comments. Each unresolved review thread is one **finding**. Read them all:
+Findings come from four places: review threads, review bodies, the PR's conversation comments, and its failing checks. Each unresolved review thread is one **finding**. Read them all:
 
 ```sh
 gh api graphql -F owner=<owner> -F repo=<repo> -F number=<pr> -f query='
@@ -55,11 +55,22 @@ gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate --jq '.[] | {id, htm
 
 A comment that raises a point is a finding, judged like a review body: it gets a fix or a reply, and there is no thread to resolve. One comment can list several findings; each gets its own verdict. These comments never show as resolved, so skip a finding that a later comment already answers once you have checked that the code or the plan bears the answer out, and skip the replies an earlier run of this skill left.
 
-In all three places, skip bot output that carries no finding — deploy previews, status tables, summaries that only restate the diff.
+In those three places, skip bot output that carries no finding — deploy previews, status tables, summaries that only restate the diff.
+
+Then read the checks on the PR's head commit:
+
+```sh
+gh pr checks <pr> --json name,workflow,bucket,link
+gh run view --job <job-id> --log-failed    # job id: the number after /job/ in a GitHub Actions link
+```
+
+`no checks reported` means there are none to read. Each check in the `fail` bucket is a finding, whether or not it is required. Its claim is the error in its log, not the check's name: one log can hold several unrelated failures, and each is its own finding; one error that fails several checks is a single finding. For a check that runs outside GitHub Actions, read what its link gives you. If the log can't be read, run the same check locally; if that isn't possible either, report the check as unread with its link. A check that fails only because review comments are open is not a separate finding.
+
+A check in the `pending` or `cancel` bucket has no result. Record its name for the report and carry on without waiting for it.
 
 Read past the reviewer's suggested patch to its claim. The claim is what you judge in step 3; the patch is one way of fixing it, and often not the one the plan calls for.
 
-**Done when** every unresolved thread, and every finding in a review body or conversation comment, is listed with its claim, and with its path and line where it names them.
+**Done when** every unresolved thread, every finding in a review body or conversation comment, and every failing check is listed with its claim, and with its path and line where it names them — or, for a check, is recorded as unread.
 
 ## 3. Judge each finding against the plan
 
@@ -70,6 +81,9 @@ Give each finding one verdict:
 - **Fix** — the claim holds and fixing it stays inside the plan.
 - **Against the plan** — the claim holds, but the fix would change what the user agreed: a different shape, scope, name, or behaviour. Do not fix it.
 - **Incorrect** — the claim does not hold for the code as it is. Do not fix it.
+- **Not from this branch** — for a failing check only: the same failure happens on the base branch without this branch's changes, or the runner, a secret, or an outside service caused it. Name the evidence. Do not fix it.
+
+A failing test is fixed in the code it tests. Change the test itself only when the plan changed the behaviour it asserts, or when the log and the code show the test is wrong. Never skip, delete, or loosen a check to make it pass. A test that passes when you rerun it is flaky, not fixed: find its cause and judge that.
 
 A fix that needs a design or naming decision the plan doesn't make is not a **fix** verdict. Stop and ask, with options, per `general-behavior.md`.
 
@@ -78,19 +92,19 @@ For each **fix** verdict, write down two things before editing:
 1. **The mechanism** — which value, at which boundary, goes wrong in which way, as [`repair` requires of a root cause](../repair/references/standalone.md#what-repair-needs). The finding names one trigger; the mechanism is what every trigger shares.
 2. **The other paths that reach it** — search the callers, sibling handlers, and entry points, including code this branch did not change, and list each one that reaches the same mechanism.
 
-**Done when** every finding has a verdict, every **fix** verdict has its mechanism and its list of other paths (or a statement that the search found none), and every **against the plan** or **incorrect** verdict names the plan decision or the code that settles it.
+**Done when** every finding has a verdict, every **fix** verdict has its mechanism and its list of other paths (or a statement that the search found none), and every other verdict names the plan decision, the code, or the evidence that settles it.
 
 ## 4. Fix and commit
 
 Fix every **fix** finding with the smallest change that corrects its mechanism on every path listed in step 3. A path you leave unfixed is named, with the reason, in the thread's reply.
 
-A behavioural fix follows [`repair`'s red step](../repair/references/standalone.md#2-go-red): the `testing` skill in building mode, and a regression test observed red before the change.
+A behavioural fix follows [`repair`'s red step](../repair/references/standalone.md#2-go-red): the `testing` skill in building mode, and a regression test observed red before the change. When the finding is a failing test, that test is the regression test: run it locally and see it fail for the reason in the log before changing anything.
 
 A fix that crosses a trust boundary, as listed under [`pr-review` → Choose the scale](../pr-review/SKILL.md#choose-the-scale), or that touches a guard, runs the `secure` skill in building mode before it is done. When a fix removes or loosens a guard, note what the guard protected and what protects it now, for the report in step 7.
 
-Verify each one with the check that reaches it (`verification.md`): the package's tests, typecheck, or lint for code, and the repo's own checks for content. Then commit through `/commit`.
+Verify each one with the check that reaches it (`verification.md`): the package's tests, typecheck, or lint for code, and the repo's own checks for content. For a failing check, that is the command the CI job runs, read from its workflow file. A command that needs the app or a service runs only through the dev-stack commands (`general-behavior.md`); one that can't run here is named in the report as not verified locally. Then commit through `/commit`.
 
-**Done when** every **fix** finding is changed, each path from step 3 is fixed or has a reason for leaving it, every behavioural fix has a regression test observed red then green or an alternative the user approved with its coverage limits, its check has passed, and the work is committed — or a failing check has been reported and nothing was pushed.
+**Done when** every **fix** finding is changed, each path from step 3 is fixed or has a reason for leaving it, every behavioural fix has a regression test observed red then green or an alternative the user approved with its coverage limits, its check has passed or is recorded as not runnable here, and the work is committed — or a failing check has been reported and nothing was pushed.
 
 ## 5. Push
 
@@ -125,10 +139,12 @@ gh api graphql -f query='mutation { resolveReviewThread(input: { threadId: "<thr
 
 A conversation comment gets one reply. Its first line links to that comment. Below it, each finding gets its own line in the form above, with the verdict first and the finding named in the sentence.
 
+A failing check has nothing to reply to or resolve; its outcome goes in the report.
+
 Replies follow `writing.md` and carry no tool or assistant attribution (`output-discipline.md`).
 
 **Done when** every thread has a reply, every finding from a conversation comment has an answer, and every **fix** thread reports `isResolved: true`.
 
 ## 7. Report
 
-The commit SHA and the push, then each finding that is still open, with its verdict and reason — those are what the user has to decide. Then any path from step 3 left unfixed, with the reason, and any guard a fix removed or loosened, with what it protected and what protects it now. Nothing else about the findings that were fixed beyond a count.
+The commit SHA and the push, then each finding that is still open, with its verdict and reason — those are what the user has to decide. Then each check that was pending, cancelled, or unread in step 2, and each check fix not verified locally. When the push fixed a failing check, say that CI has not confirmed it yet and that `/watch` can follow the new run. Then any path from step 3 left unfixed, with the reason, and any guard a fix removed or loosened, with what it protected and what protects it now. Nothing else about the findings that were fixed beyond a count.
