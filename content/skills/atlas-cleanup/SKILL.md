@@ -145,7 +145,7 @@ False-positive risk here is structural, not incidental: `vocabulary/` exists as 
 
 ### 4. Orphan tools
 
-Scope: every `tools/<domain-slug>.md` entry.
+Scope: every `tools/<domain-slug>.md` entry except `branch-policy`, which has no `approved` value.
 
 Mechanic: `git grep -F -- "<approved>"` from `$REPO_ROOT` for each entry's `approved` value — fixed-string, since a package name like `@tanstack/react-form` carries characters (`@`, `/`) that a plain-text grep should match literally, not interpret as regex. Discard any hit whose path falls under `$ATLAS` before counting — the entry's own frontmatter (and any other domain's usage notes that happen to mention the same package in passing) always contains the string, which would otherwise make every domain trivially "in use" against itself. Zero hits outside the atlas anywhere in the tracked tree → flag. Searching the whole tree, not just source files, is deliberate: a dep can be legitimately in use through a manifest entry or a CI/lint config with no source-level import at all — restricting the search to source files would misflag exactly those.
 

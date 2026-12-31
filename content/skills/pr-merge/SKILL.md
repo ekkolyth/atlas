@@ -14,27 +14,44 @@ Never model-invoke this. It runs because the user typed it.
 
 ## 1. Collect the child PRs
 
+Resolve two branches first. The **PR base** is the branch the child PRs target. The **base** is the branch the release PR merges into. They are often the same branch.
+
+- **The user named a base** → it is both.
+- **The atlas has `tools/branch-policy.md`** → the PR base is `prBase`, and the base is `release.into`. With no `release` section, `prBase` is both.
+- **Neither** → the default branch is both.
+
+The policy's `release` section applies only when the base is `release.into`. For any other base, use that branch's own `method` and `accepts`. In branch patterns, `*` matches any characters, `/` included.
+
+The release PR has to land with a merge commit, or the child PRs' own commits never reach the base and the host can't mark them merged. When the policy's method for it (`release.method` where the section applies, otherwise the base's `method`) is `squash` or `rebase`, stop before merging anything, say so, and ask how to proceed.
+
 ```sh
 gh repo view --json defaultBranchRef --jq .defaultBranchRef.name
 gh pr list --state open --limit 100 \
     --json number,title,headRefName,baseRefName,isDraft,mergeable,statusCheckRollup,body
-git fetch origin <base> '+refs/pull/*/head:refs/remotes/pr/*'
+git fetch origin <base> <pr-base> '+refs/pull/*/head:refs/remotes/pr/*'
 ```
 
-The **base** is the default branch unless the user named another. A **child PR** is an open, non-draft PR whose base is that branch, minus any the user excluded. Drafts and PRs against another base are skipped. Record them internally.
+A **child PR** is an open, non-draft PR against the PR base, minus any the user excluded. Drafts and PRs against another branch are skipped. Record them internally.
 
 Record each child PR's head SHA and which of its own checks are failing. Step 4 uses the failing checks to tell a failure a child PR brought with it from one the combination caused.
 
-**Done when** the base is named with how it was chosen, every child PR is listed with its head SHA, and every skipped PR is listed with the reason.
+**Done when** the base and the PR base are named with how they were chosen, the policy's method allows a merge commit or the user has decided, every child PR is listed with its head SHA, and every skipped PR is listed with the reason.
 
 ## 2. Settle the staging branch
 
-- **On a branch other than the base** → that branch is the staging branch. Uncommitted work of yours → `/commit` first.
 - **On the base** → stop and ask which branch to use. Offer the name the repo's history already uses for this (`git log --merges --oneline -30` shows earlier staging merges), per the repo's atlas entry `tools/branch-naming.md`. Naming and creating a branch is the user's call (`general-behavior.md` → Naming Decisions Are Not Yours).
+- **On any other branch** → that branch is the staging branch, once it passes the checks below. Uncommitted work of yours → `/commit` first.
 
-The staging branch must contain the fetched base: `git merge-base --is-ancestor origin/<base> HEAD`. Behind it → `git merge origin/<base>` before step 3.
+Check the staging branch, against the policy where there is one:
 
-**Done when** you are on the staging branch, it contains `origin/<base>`, and the tree is clean.
+- **The `release` section applies and the branch doesn't match `release.from`** → stop and ask which branch to use, naming what `release.from` allows.
+- **The section doesn't apply and the branch doesn't match the base's `accepts`** → stop and ask which branch to use, naming what the base accepts.
+- **The branch is the repo's default branch** → stop, because this skill never pushes to it. Where it matches `release.from`, say that `/pr` opens its release PR.
+- **The branch is the PR base** (a permanent staging branch) → pushing it merges every child PR at once, before the release PR lands. List the child PRs, say they will land on it with merge commits, name its recorded `method` when that differs, and ask. On no, stop: the user merges the PRs they want and runs this again. With no child PRs open there is nothing to ask; skip step 3 and carry on.
+
+The staging branch must contain the fetched base: `git merge-base --is-ancestor origin/<base> HEAD`. Behind it → `git merge origin/<base>` before step 3. Where the PR base is a different branch, the same holds for `origin/<pr-base>`.
+
+**Done when** you are on the staging branch, it contains `origin/<base>` and `origin/<pr-base>`, the tree is clean, and the user has agreed to the child PRs landing where the branch is the PR base.
 
 ## 3. Merge each child PR
 
@@ -56,7 +73,7 @@ Read how this repo tests and builds from the atlas `tools/testing.md` entry and 
 
 Sort each failure before touching it:
 
-- **From the base** — the same check fails on `origin/<base>` with no child PR involved.
+- **From the base** — the same check fails on `origin/<base>` or `origin/<pr-base>` with no child PR involved.
 - **From one child PR** — that PR's own checks fail the same way (step 1), or the failing code is only in its diff.
 - **From the combination** — it passes on every child PR alone and fails here.
 - **From the environment** — a missing tool, secret, or service on this machine. Record it internally as an environment limitation, not a defect.
@@ -89,8 +106,8 @@ Each repair is its own commit on the staging branch through `/commit`. Rerun the
 Child PRs move while this runs. Repeat step 1's fetch and compare:
 
 - **A child PR has new commits** → merge its head again (`merge PR #<n> update into <staging>`) and rerun the surfaces its diff touches.
-- **A new PR opened** → merge it under step 3.
-- **The base moved** → `git merge origin/<base>`.
+- **A new PR opened** → merge it under step 3. Where the staging branch is the PR base, ask first, as in step 2.
+- **The base or the PR base moved** → `git merge origin/<base>` or `git merge origin/<pr-base>`.
 
 Record internally which commits merged here missed step 5's review.
 
@@ -124,6 +141,14 @@ Never `--force`, `--force-with-lease`, or `--no-verify`, and never a refspec tha
 - #<n> <child PR title> (<ticket key, where the child PR or its branch names one>)
 ```
 
+Where the PR base differs from the base, the release also carries PRs merged into the PR base earlier. List those under `## Included pull requests` too:
+
+```sh
+gh pr list --state merged --base <pr-base> --limit 100 --json number,title,mergeCommit
+```
+
+A PR belongs in the list when its `mergeCommit.oid` is an ancestor of `HEAD` and not of `origin/<base>`. When all 100 belong, raise the limit and look again.
+
 Omit `## Before merging` by default. Append it only when at least one action meets all three conditions:
 
 - A human must perform it.
@@ -144,11 +169,11 @@ gh pr create --base <base> --head <staging> --title "[Release] <title>" --body-f
 EOF
 ```
 
-**Done when** one release PR is open against the base and its body lists every child PR merged into the staging branch. Check that `## Before merging` lists all and only qualifying actions with their consequences. If none qualify, omit the entire section or remove it when updating an existing PR.
+**Done when** one release PR is open against the base and its body lists every child PR merged into the staging branch and every earlier PR the release carries. Check that `## Before merging` lists all and only qualifying actions with their consequences. If none qualify, omit the entire section or remove it when updating an existing PR.
 
 ## 9. Report
 
-Give the release PR's URL and title. If step 8 included `## Before merging`, repeat only its action and consequence bullets. Then name, one line each, every check that did not run, with the reason, and every commit merged after step 5's review. With none of these, stop after the title.
+Give the release PR's URL and title. If step 8 included `## Before merging`, repeat only its action and consequence bullets. Then name, one line each, every check that did not run, with the reason, and every commit merged after step 5's review. Where the PR base differs from the base and the staging branch is not the PR base, add one line: once the release PR lands, the base has to be merged into the PR base with a merge commit, because until then the child PRs stay open and the PR base lacks this release's repairs. With none of these, stop after the title.
 
 ## Red flags
 
