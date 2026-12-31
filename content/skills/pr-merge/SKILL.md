@@ -126,7 +126,7 @@ Never `--force`, `--force-with-lease`, or `--no-verify`, and never a refspec tha
 
 ## 8. Open the release PR
 
-`gh pr view --json number,url` first: a release PR already open for this branch gets its title and body updated with `gh pr edit`, never a second PR.
+`gh pr list --head <staging> --base <base> --state open --json number,url` first: a release PR already open for this branch gets its title and body updated with `gh pr edit`, never a second PR. Don't use `gh pr view` for this, because it also returns a merged PR from the same branch.
 
 **Title:** `[Release] <title>`. The title names the one to three changes a user of the product would notice, in sentence case.
 
