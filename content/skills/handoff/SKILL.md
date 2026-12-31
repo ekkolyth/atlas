@@ -60,7 +60,7 @@ Only names from the list below may appear in the "Suggested skills" section. Not
 
 **Skills shipped by this rule/skill package**:
 
-architecture, atlas-init, atlas-integrate, atlas-log, atlas-migrate, atlas-recall, authoring-rules, blueprint, brand-kit, canvas, changeset, clarify, codebase-design, commit, convex, design, dev-stack, diagnose, dream, git-guardrails, github-ci, handoff, ideas, implement, investigate, learn, markup-from-image, merge-config, migration-guide, minutes, nextjs, postgres, pr, pr-feedback, pr-merge, pr-review, reflect, relay, repair, resolve-conflicts, review, rust, secure, spec, tailwind, tanstack-form, tanstack-pacer, tanstack-query, tanstack-start, tanstack-table, teach, testing, testing-audit, ticket, todo, triage, ui-audit, unify, watch, wiki, writing-for-agents, zod
+architecture, atlas-init, atlas-integrate, atlas-log, atlas-migrate, atlas-recall, authoring-rules, blueprint, brand-kit, canvas, changeset, clarify, codebase-design, commit, convex, design, dev-stack, diagnose, dream, git-guardrails, github-ci, handoff, ideas, implement, investigate, learn, markup-from-image, merge-config, migration-guide, minutes, nextjs, postgres, pr, pr-feedback, pr-merge, pr-review, reflect, relay, repair, resolve-conflicts, review, rust, secure, spec, tailwind, tanstack-form, tanstack-pacer, tanstack-query, tanstack-start, tanstack-table, teach, testing, testing-audit, ticket, todo, triage, ui-audit, unify, watch, writing-for-agents, zod
 
 Suggest only names from the list that are installed.
 
