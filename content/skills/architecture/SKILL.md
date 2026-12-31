@@ -43,7 +43,9 @@ For each candidate, render a card with files, problem, solution, wins (in locali
 
 Do NOT propose interfaces yet. After the file is written, ask the user: "Which of these would you like to explore?"
 
-**Done when** the report is written, the user has the full canvas URL, and they have picked one candidate.
+**If the user asks to ticket candidates**, run the `/ticket` skill for them, whether or not they also pick one to explore. The architecture vocabulary stays in the report: a ticket says what the friction causes, in plain words.
+
+**Done when** the report is written, the user has the full canvas URL, and they have picked one candidate or had their chosen candidates filed. Continue to step 3 only for a picked candidate.
 
 ### 3. Drive the picked opportunity through investigate
 

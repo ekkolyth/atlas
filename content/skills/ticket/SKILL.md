@@ -1,7 +1,6 @@
 ---
 name: ticket
-description: "[atlas] use when filing an agreed design in the issue tracker — one ticket or a parent ticket with dependency-linked sub-tickets"
-disable-model-invocation: true
+description: "[atlas] use when the user asks to ticket or file work — a design, review findings, a bug — or a ticket needs rewriting"
 ---
 
 A design or a spec forks two ways: continue here, into `blueprint` then `implement`, or leave it for the tracker. `ticket` is the **not now** side of that fork. It writes no plan and no code; its deliverable is tickets in the tracker, not prose in chat.
@@ -34,7 +33,7 @@ Sizing comes from the design's own structure, not from ambition in either direct
 
 Never inflate one requested ticket into a roadmap, and never cram a multi-vertical design into one ticket. Downstream work that merely *consumes* a vertical but isn't part of the design is named in the parent's description as out of scope — it does not get a ticket.
 
-Present the proposed split — titles, one-line scopes, dependency edges — and get the user's confirmation. This is the one gate before publishing: invoking the skill was already the request to file.
+Present the proposed split — titles, one-line scopes, dependency edges — and get the user's confirmation. This is the one gate before publishing: the user already asked for the work to be filed. When the user has already named the tickets, such as "ticket 1-8" from a numbered list, that is the confirmation.
 
 **Done when** the user has confirmed the set of tickets and their dependency edges, or confirmed the single ticket.
 
@@ -53,13 +52,19 @@ Write each ticket at the **altitude** of a mid-sized implementation slice:
 
 Each body follows the **Ticket** contract in [the artifact contract](../investigate/references/artifacts.md). An agent picks it up cold — no access to this conversation — so it has to stand on its own. Write it per `writing.md`, in a peer's voice, not a formal report: short, direct, only what changes what the assignee does.
 
-- Current state, cited from the code read in step 1 — real paths, counts, field types. Show the offending lines where that's faster than describing them.
+**Title:** the problem or the outcome, in words someone who has never opened the code understands. "Saved searches can hang when the database is slow", not "Send every search query through the shared client".
+
+**Opening:** two to four plain sentences under a `## Problem` heading, before anything else. Say what goes wrong today, who it affects, and what should be true instead. File paths, symbol names, line numbers, and counts go below the opening. For a cleanup with no visible symptom, say that nothing is broken for users and name what it costs the people changing the code. State an effect you inferred from the code as inferred.
+
+Below the opening, the sections that apply:
+
+- Evidence for the current state, cited from the code read in step 1. Include the paths, counts, and types the assignee needs to find the work, and leave out the rest. Show the offending lines where that's faster than describing them.
 - What a build or fix has to make true, as observable outcomes.
 - Verification, and any repo rule that binds the work, stated inline so the reader needn't already know which rules exist.
 - Dependencies on and from the other tickets in the set.
 - A slot the design left undecided is marked undecided, never filled with invented content.
 
-**Done when** each body stands on its own in a peer's voice, carries the sections that apply with nothing padded to fill space, and holds no placeholder except slots the design left open.
+**Done when** the user could read only the title and opening of each ticket and say what is wrong and why it matters, and each body stands on its own in a peer's voice, carries the sections that apply with nothing padded to fill space, and holds no placeholder except slots the design left open.
 
 ## 5. Publish
 
