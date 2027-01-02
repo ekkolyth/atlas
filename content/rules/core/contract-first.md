@@ -75,7 +75,12 @@ first that answers:
    step.
 2. **The project's atlas `tools/` entry** for the boundary, where the framework
    leaves it open.
-3. **The human.** When neither answers, stop and ask before designing anything
+3. **The mechanism the repo already uses** for that kind of boundary, where a
+   shape change on one side fails the build or a test on the other, such as an
+   OpenAPI file both sides generate from or a schema both sides import. For a
+   committed sample, `references/committed-sample.md` in the installed
+   `testing` skill has the procedure.
+4. **The human.** When none of these answers, stop and ask before designing anything
    for the boundary. Offer the options the project's stack supports, with no
    default:
    - Types the compiler carries from producer to consumer, such as server
@@ -84,10 +89,8 @@ first that answers:
      calls the handler and parses the body it really returns with that schema.
    - An IDL both sides generate from, such as OpenAPI, protobuf/gRPC, or
      GraphQL SDL.
-   - A committed sample both sides test against. Where the project already
-     keeps one for the boundary, or after the human picks it, read
-     `references/committed-sample.md` in the installed `testing` skill for the
-     procedure.
+   - A committed sample both sides test against, set up by the procedure step 3
+     names.
 
 However the boundary carries the definition, each side takes its types from
 it: shared, generated, or inferred from a schema. A consumer, a data-fetching hook included,
