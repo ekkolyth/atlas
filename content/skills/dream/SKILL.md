@@ -39,7 +39,9 @@ conversation for the next artifact.
 
 **Done when** applicable type and compatibility questions are resolved and the
 human has explicitly agreed the model, or non-applicability is recorded with
-evidence; dependent approaches have not started before this gate.
+evidence; where the project has a framework, its documentation for each thing
+the design needs has been read and cited; dependent approaches have not started
+before this gate.
 
 ## 3. Clarify
 
