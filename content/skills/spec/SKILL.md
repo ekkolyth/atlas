@@ -13,6 +13,13 @@ Before writing dependent work, apply the router-resolved `contract-first.md`
 rule: this spec is where Part 1 step 4 records the agreed shape, or the
 no-change evidence, from the design.
 
+Name the framework the project is built on, if it has one, and apply the
+framework rung of `reuse-before-building.md`. The spec records each approval
+that rule requires; ask for one the user has not given before writing that
+part. For a new project built on a framework, the spec records running the
+framework's official initializer, or the replacement the user approved for it,
+as a requirement.
+
 ## When there's no /dream session
 
 Ask the user to describe the design before writing anything: the problem, the approach, the architecture, error handling, testing. Don't invent details they haven't given — ask one question at a time through the harness question prompt where there is one (`list-nesting.md`), the way `/dream` does, until the design is clear enough to write down.

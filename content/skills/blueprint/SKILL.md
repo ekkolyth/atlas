@@ -20,6 +20,16 @@ The plan below is **feature-shaped**: every task derives from the spec's require
 
 **Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
+## Framework first
+
+Name the framework the project is built on, or the one the spec names for a new project, per `reuse-before-building.md`. Read its documentation for each thing the plan touches, and any instructions or skills the framework installs in the project.
+
+- In a new project built on a framework, Task 1 runs the framework's official initializer, or the replacement the user approved for it, and checks the result. A second framework gets its own initializer task next. No feature task comes before them.
+- Every task follows the framework rung of `reuse-before-building.md`.
+- The approval that rule requires is recorded in the atlas or the spec, or in the plan when the user gives it during `blueprint`. With no approval, stop and ask before planning the task.
+
+**Done when** the plan header names the framework, and every task that touches something the framework provides cites the documentation it follows or the user's approval to do otherwise.
+
 ## File structure first
 
 Before tasks, map the files: what gets created or modified, and the one responsibility each holds. This locks the decomposition.
@@ -32,7 +42,7 @@ Before tasks, map the files: what gets created or modified, and the one responsi
 
 ## Task right-sizing
 
-A task is the smallest unit that carries its own test cycle and is worth a fresh reviewer's gate. Fold setup, config, scaffolding, and docs into the task whose deliverable needs them. Split only where a reviewer could reject one task while approving its neighbour. Every task ends on an independently testable deliverable.
+A task is the smallest unit that carries its own test cycle and is worth a fresh reviewer's gate. Fold setup, config, scaffolding, and docs into the task whose deliverable needs them. Split only where a reviewer could reject one task while approving its neighbour. Every task ends on an independently testable deliverable. Each initializer task from Framework first stands alone; its deliverable is the initialized project passing the framework's own checks.
 
 **Done when** no task can be split further without one half depending on the other, and no two tasks share one testable deliverable.
 
@@ -61,6 +71,7 @@ Every plan starts with the fields the artifact contract's Plan entry requires �
 **Spec:** [path or name of the approved spec this plan derives from]
 **Goal:** [one sentence]
 **Architecture:** [2–3 sentences]
+**Framework:** [the framework the project is built on and its version, or "none"]
 **Tech stack:** [key libraries]
 
 ## Global constraints
@@ -87,6 +98,10 @@ task commits through `/commit`, and `/implement`'s review gates depend on it.]
 - Consumes: [exact signatures this task uses from earlier tasks]
 - Produces: [exact names + types later tasks rely on — the implementer sees only
   their own task, so this block is how they learn neighbouring names and types]
+
+**Framework:** [the framework documentation this task follows, or the approval to
+do otherwise and where it is recorded; omit when the task touches nothing the
+framework provides]
 
 **Green at end of task:** yes | no — [if no: what is still broken, and the task
 number that supplies it; a named later owner may provide planned red work]
@@ -162,6 +177,7 @@ Every task inherits this plan. A wrong step is copied into the work forty times 
 > - A step that says what to do but not how, or that assumes context only the plan's author has.
 > - A spec requirement no task covers, and any task covering something the spec never asked for.
 > - A task that cannot end where it claims — its test cannot pass with only the code in it, or it is marked green while depending on a later task.
+> - A task that hand-builds something the project's framework provides — routing, persistence, migrations, sessions, validation, a wire format — without the approval `reuse-before-building.md` requires, recorded in the spec, the plan, or the atlas. **Open the framework's documentation and check.** In a new project built on a framework, a Task 1 that is neither the framework's official initializer nor a replacement with that approval.
 > - A task whose design hits a red flag in `codebase-design`'s "Red flags for agent contributors": split ownership, two ways to do one task, importable internals, or a hand-synced list.
 >
 > Report findings only, each naming the task number and what breaks. No praise, no summary. If the plan is sound, say so in one line.

@@ -31,13 +31,17 @@ Scope is the user's. Design everything the seed describes as one unit; never pro
 
 ## 2. Settle the model gate
 
+When the project is built on a framework, or the user names one for a new project, its documentation is evidence. Read how the framework does each thing the design needs before proposing a model, asking a question, or proposing an approach, per `reuse-before-building.md`.
+
 Before approaches or dependent design, run Part 1 steps 1–3 of the
 router-resolved `contract-first.md` rule, and keep the result in the design
 conversation for the next artifact.
 
 **Done when** applicable type and compatibility questions are resolved and the
 human has explicitly agreed the model, or non-applicability is recorded with
-evidence; dependent approaches have not started before this gate.
+evidence; where the project has a framework, its documentation for each thing
+the design needs has been read and cited; dependent approaches have not started
+before this gate.
 
 ## 3. Clarify
 
@@ -61,8 +65,9 @@ Two or three genuinely different approaches, with their trade-offs. Lead with yo
 
 Work the design out in full before presenting any of it: architecture, components, data flow, testing, and error handling for failures the feature can actually hit in the way it's used. Where the design adds or changes an interface, start from the caller's usage — two or three realistic call sites — and derive the components and types from it.
 
-Two things the design must get right:
+Three things the design must get right:
 
+- **Framework.** Apply the framework rung of `reuse-before-building.md`. A part of the design that needs the approval that rule requires is a decision: ask it.
 - **Isolation.** Break the system into units with one clear purpose each, talking through defined interfaces. For every unit: what it does, how it's used, what it depends on. If a consumer has to read a unit's internals to use it, or its internals can't change without breaking consumers, the boundary is wrong.
 - **Existing code.** Where the design touches code that exists, read that area first and follow its patterns. Problems there that genuinely obstruct the work — a file grown too large, tangled responsibilities — belong in the design as targeted improvements. Unrelated refactoring does not.
 

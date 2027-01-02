@@ -16,15 +16,26 @@ slop, and it survives review because the new code reads fine on its own.
 
 Stop at the first rung that holds:
 
-1. **The project's recorded tool choices.** Where a project records an approved
-   dependency per domain — validation, forms, http client, orm, testing — read
-   that record before searching anywhere else. It is a decision already made.
-2. **What is already installed, or already written in this codebase.**
-3. **The standard library.**
-4. **A native platform feature** — a built-in element or API over a library, a
+1. **The framework the project is built on.** Use what it provides, the way its
+   documentation says: its initializer, project layout, router, ORM,
+   migrations, sessions, validation, and testing. Read that documentation, and
+   any instructions or skills the framework installs in the project, before
+   designing. A new project starts from the framework's official initializer.
+   Replacing, wrapping, or working around something the framework provides
+   needs the user's approval first, with the reason. Read the recorded tool
+   choices (rung 2) before deciding that this rung holds: a recorded choice is
+   that approval, so follow it. Where the project already uses a
+   replacement with no record, don't add the framework's version beside it: ask
+   which one to use.
+2. **The project's recorded tool choices.** Where a project records an approved
+   dependency per domain — validation, forms, http client, orm, testing — follow
+   that record. It is a decision already made.
+3. **What is already installed, or already written in this codebase.**
+4. **The standard library.**
+5. **A native platform feature** — a built-in element or API over a library, a
    database constraint over application code.
-5. **An already-installed dependency.**
-6. **A new dependency**, and never without explicit approval (see
+6. **An already-installed dependency.**
+7. **A new dependency**, and never without explicit approval (see
    `general-behavior`).
 
 When the choice is genuinely live, ask rather than deciding — and default toward
