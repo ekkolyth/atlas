@@ -1,6 +1,6 @@
 # Resources format
 
-The resources entry is the curated set of trusted sources for this topic. Knowledge for explainers should be drawn from here, not from parametric guesses. Wisdom comes from the communities listed here.
+The resources file is the curated set of trusted sources for this topic. Knowledge for explainers should be drawn from here, not from parametric guesses. Wisdom comes from the communities listed here.
 
 ```md
 # {Topic} Resources

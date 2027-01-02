@@ -25,5 +25,5 @@ Rules:
 - **One mission per topic.** If the user wants to learn two unrelated things, that is two topics.
 - **Concrete over abstract.** "Run a half marathon by October" beats "get fitter." "Ship a Rust CLI to my team" beats "learn Rust."
 - **Push back on vagueness.** If the user cannot articulate why, interview them before writing anything. A bad mission is worse than no mission.
-- **Revise when reality shifts.** Missions change. When the user's goal moves, write the entry again — don't leave a stale mission steering future sessions.
+- **Revise when reality shifts.** Missions change. When the user's goal moves, rewrite the mission — don't leave a stale mission steering future sessions.
 - **Keep it short.** If the mission runs past a screen, it has stopped being a compass and started being a plan.

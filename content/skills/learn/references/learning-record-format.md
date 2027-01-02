@@ -2,7 +2,7 @@
 
 Learning records are the teaching equivalent of ADRs: they capture non-obvious lessons, key insights, and stated prior knowledge that will steer future sessions. They are used to calculate the zone of proximal development.
 
-Each record is its own entry with `kind: 'record'`, slugged with a sequential number: `0001-slug`, `0002-slug`, and so on.
+Each record is its own file in the topic's `records/` folder, named with a sequential number: `0001-short-slug.md`, `0002-short-slug.md`, and so on.
 
 ```md
 # {Short title of what was learned or established}
@@ -18,14 +18,14 @@ That is the whole format. A learning record can be a single paragraph. The value
 - **Evidence** — how the user demonstrated the understanding (a question answered, an exercise completed, prior experience cited). Useful when the claim might be revisited.
 - **Implications** — what this unlocks or rules out for future sessions. Worth recording when non-obvious.
 
-**Numbering.** List the topic's entries, take the highest existing record number, and increment by one.
+**Numbering.** List the topic's records, take the highest existing record number, and increment by one.
 
 **When to write a learning record.** Write one when any of these is true:
 
 1. **The user demonstrated genuine understanding of something non-trivial** — not just exposure, but evidence they can use the concept correctly. This sets a new floor for what to teach next.
 2. **The user disclosed prior knowledge** — "I already know X." Record it so future sessions don't re-teach it. Also record the _depth_ claimed.
 3. **A misconception was corrected** — the user previously believed something wrong and now sees why. These are high-value: they predict future stumbling blocks for related topics.
-4. **The mission shifted in response to learning** — the user discovered they cared about something different than they thought. Update the mission entry too.
+4. **The mission shifted in response to learning** — the user discovered they cared about something different than they thought. Update the mission too.
 
 **What does _not_ qualify:**
 

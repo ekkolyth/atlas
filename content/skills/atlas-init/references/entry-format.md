@@ -86,19 +86,19 @@ what the usage notes are for.
 ```yaml
 # .atlas/tools/issue-tracker.md  (extends the existing schema)
 domain: issue-tracker
-approved: ekkoos             # ekkoos | linear | jira | github-issues | none
-alternatives: [linear, github-issues]
+approved: <tracker>          # the tracker this project uses, or none
+alternatives: [<other-tracker>]
 reason: why the alternatives lost
-project: EKK                 # project key new tickets are filed under; omitted when approved: none
-keyFormat: "EKK-<n>"         # how a ticket key looks in branches and commits; omitted when approved: none
+project: ABC                 # project key new tickets are filed under; omitted when approved: none
+keyFormat: "ABC-<n>"         # how a ticket key looks in branches and commits; omitted when approved: none
 access:                      # how an agent connects, tried in order; [] when approved: none
   - kind: mcp                # mcp | cli | api
-    server: ekkoos           # kind mcp: the MCP server name
+    server: <server>         # kind mcp: the MCP server name
   # - kind: cli
-  #   command: jira          # kind cli: the command to run
+  #   command: <command>     # kind cli: the command to run
   # - kind: api
   #   url: https://…         # kind api: base URL; the token lives in the
-  #   credential: jira       #   atlas credentials/ directory under this name
+  #   credential: <name>     #   atlas credentials/ directory under this name
 ```
 
 ```yaml
@@ -109,7 +109,7 @@ withoutTicket: "<slug>"      # pattern when it doesn't; never contains <key>
 slug:
   case: kebab                # kebab | snake
   words: 2-5                 # word count range for <slug>
-alternatives: ["ekko/ekk-<n>-<slug>"]
+alternatives: ["<user>/<key>-<slug>"]
 reason: why the alternatives lost
 ```
 
