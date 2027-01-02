@@ -20,6 +20,16 @@ The plan below is **feature-shaped**: every task derives from the spec's require
 
 **Seed the checklist with this skill's steps before step 1**, per `general-behavior.md` → Show the checklist.
 
+## Framework first
+
+Name the framework the project is built on, or the one the spec names for a new project, per `reuse-before-building.md`. Read its documentation for each thing the plan touches, and any instructions or skills the framework installs in the project.
+
+- In a new project, Task 1 runs the framework's official initializer and checks the result. No feature task comes before it.
+- Every task uses what the framework provides, the way its documentation says.
+- A task that replaces, wraps, or works around the framework needs the user's approval recorded in the spec. Without one, stop and ask; don't plan it.
+
+**Done when** the plan header names the framework, and every task that touches something the framework provides cites the documentation it follows or the user's approval to do otherwise.
+
 ## File structure first
 
 Before tasks, map the files: what gets created or modified, and the one responsibility each holds. This locks the decomposition.
@@ -61,6 +71,7 @@ Every plan starts with the fields the artifact contract's Plan entry requires �
 **Spec:** [path or name of the approved spec this plan derives from]
 **Goal:** [one sentence]
 **Architecture:** [2–3 sentences]
+**Framework:** [the framework the project is built on and its version, or "none"]
 **Tech stack:** [key libraries]
 
 ## Global constraints
@@ -162,6 +173,7 @@ Every task inherits this plan. A wrong step is copied into the work forty times 
 > - A step that says what to do but not how, or that assumes context only the plan's author has.
 > - A spec requirement no task covers, and any task covering something the spec never asked for.
 > - A task that cannot end where it claims — its test cannot pass with only the code in it, or it is marked green while depending on a later task.
+> - A task that hand-builds something the project's framework provides — routing, persistence, migrations, sessions, validation, a wire format — without the user's approval recorded in the spec. **Open the framework's documentation and check.** In a new project, a Task 1 that is not the framework's official initializer.
 > - A task whose design hits a red flag in `codebase-design`'s "Red flags for agent contributors": split ownership, two ways to do one task, importable internals, or a hand-synced list.
 >
 > Report findings only, each naming the task number and what breaks. No praise, no summary. If the plan is sound, say so in one line.

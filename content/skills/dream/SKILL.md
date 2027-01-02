@@ -43,6 +43,8 @@ evidence; dependent approaches have not started before this gate.
 
 This is where the real interview happens — but every question is pre-filtered before it reaches the user. Run the router in [`research`](../research/SKILL.md): **evidence** first — what the code, schema, tests, configuration, and history already say, cited — and **authority** only for what evidence cannot settle. A question the repo can already answer is legwork you owe, not a question the user owes you.
 
+When the project is built on a framework, or the user names one for a new project, its documentation is evidence. Read how the framework does each thing the design needs before asking a question or proposing an approach, per `reuse-before-building.md`.
+
 Read for evidence inline, against the specific question in hand. Don't open with a project survey; the chat is the context. Show the user only the evidence that changes a decision, one line each with its citation. Evidence that settles a question with no effect on what the user picks stays out of the message.
 
 Ask each escalated question through the harness question prompt where there is one, per `list-nesting.md`.
@@ -61,8 +63,9 @@ Two or three genuinely different approaches, with their trade-offs. Lead with yo
 
 Work the design out in full before presenting any of it: architecture, components, data flow, testing, and error handling for failures the feature can actually hit in the way it's used. Where the design adds or changes an interface, start from the caller's usage — two or three realistic call sites — and derive the components and types from it.
 
-Two things the design must get right:
+Three things the design must get right:
 
+- **Framework.** Each part of the design the project's framework provides uses the framework as documented. A part that replaces, wraps, or works around the framework is a decision: ask it, and never state it.
 - **Isolation.** Break the system into units with one clear purpose each, talking through defined interfaces. For every unit: what it does, how it's used, what it depends on. If a consumer has to read a unit's internals to use it, or its internals can't change without breaking consumers, the boundary is wrong.
 - **Existing code.** Where the design touches code that exists, read that area first and follow its patterns. Problems there that genuinely obstruct the work — a file grown too large, tangled responsibilities — belong in the design as targeted improvements. Unrelated refactoring does not.
 
