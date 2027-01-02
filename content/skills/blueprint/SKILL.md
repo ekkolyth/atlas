@@ -99,6 +99,10 @@ task commits through `/commit`, and `/implement`'s review gates depend on it.]
 - Produces: [exact names + types later tasks rely on — the implementer sees only
   their own task, so this block is how they learn neighbouring names and types]
 
+**Framework:** [the framework documentation this task follows, or the approval to
+do otherwise and where it is recorded; omit when the task touches nothing the
+framework provides]
+
 **Green at end of task:** yes | no — [if no: what is still broken, and the task
 number that supplies it; a named later owner may provide planned red work]
 
