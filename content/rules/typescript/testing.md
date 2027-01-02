@@ -54,8 +54,8 @@ schema both sides import, or generated types, and need no sample. A
 shared-schema route has a test that calls the handler and parses its real
 response body with the schema. With that test in place, a consumer's stub body
 for the route is hand-written and parsed by the same schema. The rest of this
-section applies only where the project keeps a committed sample for the
-boundary, or the human picked one.
+section applies only where the project keeps committed samples for that kind
+of boundary, or the human picked one.
 
 The test loads the sample file and feeds it through the schema or parser,
 and a stubbed transport returns it:

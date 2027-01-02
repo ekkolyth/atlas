@@ -10,7 +10,7 @@ Checks for a test while it is written, so the defects `testing-audit` hunts for 
 - **Building** — you are writing or changing a test. Run the steps before the test is done, and fix every failure.
 - **Reviewing** — you are judging a diff's tests, such as `implement`'s reviewer or `pr-review`. Run the steps against the diff, report what fails, and edit nothing.
 
-The eight failure mechanisms, T1–T8, are defined once in [references/mechanisms.md](references/mechanisms.md). The router-resolved `verification.md` rule owns the testing philosophy, `contract-first.md` owns boundary proof, the language testing rule owns conventions, and the atlas `tools/` entry for testing owns the commands. Read the ones that apply. This skill applies them and adds no policy of its own.
+The eight failure mechanisms, T1–T8, are defined once in [references/mechanisms.md](references/mechanisms.md). The router-resolved `verification.md` rule owns the testing philosophy, `contract-first.md` owns boundary proof, the language testing rule owns conventions, and the atlas `tools/` entry for testing owns the commands. Read the ones that apply. This skill applies them. The one procedure it owns is the committed sample, in [references/committed-sample.md](references/committed-sample.md).
 
 ## 1. Name the contract and the run path
 
@@ -25,7 +25,7 @@ No recorded command or runner → in a delegated run, return that gap to the par
 ## 2. Pick the seam
 
 - Prefer a real dependency to a mock, per `verification.md` and the language rule.
-- When code elsewhere in the repo produces the payload the subject consumes, take the payload from that boundary's shared definition, per `contract-first.md` Part 2 (T2). Where the project keeps a committed sample for that boundary, or the human picked one, follow [references/committed-sample.md](references/committed-sample.md).
+- When code elsewhere in the repo produces the payload the subject consumes, take the payload from that boundary's shared definition, per `contract-first.md` Part 2 (T2). Where the project keeps committed samples for that kind of boundary, or the human picked one, follow [references/committed-sample.md](references/committed-sample.md).
 - For a regression, choose the seam that keeps the trigger: the caller, ordering, state, serialization, or boundary that makes the defect happen (T4).
 - Control clocks, randomness, globals, and shared fixtures, and reset them between tests (T7).
 - Use the shared test helpers the project's local rules name instead of redeclaring them.

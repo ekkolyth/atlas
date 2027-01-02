@@ -1,6 +1,6 @@
 # The committed sample
 
-A committed sample is one option the human picks for a boundary in `contract-first.md` Part 2. Read this when the project already keeps a committed sample for the boundary, or after the human picks one. A boundary the project's framework covers uses the framework's mechanism.
+A committed sample is one option the human picks for a boundary in `contract-first.md` Part 2. Read this when the project already keeps committed samples for that kind of boundary, or after the human picks one. A boundary the project's framework covers uses the framework's mechanism.
 
 The human approves where a new sample lives.
 
