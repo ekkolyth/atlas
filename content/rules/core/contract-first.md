@@ -7,8 +7,8 @@ alwaysApply: true
 
 A contract-first change does two things. Before dependent design starts, the
 human approves the shape of any new or changed data model. Then each wire
-boundary keeps producer and consumer on one shared definition, the way the
-project's framework already does it.
+boundary keeps producer and consumer on one shared definition, settled in the
+order Part 2 gives, which starts with the project's framework.
 
 ## When this applies
 
@@ -53,12 +53,12 @@ review work apply it at their own stage and do not restate it.
    run the checks on the model or types that define the shape, same-runtime data
    objects included, and watch them pass. For a wire boundary, also run the
    check its shared definition gives on the shape alone before building
-   producer or consumer behavior. A boundary the framework covers uses the framework's own
-   check and needs nothing more. The tests of what a producer really emits are
-   written and passed while building the producer. Reuse evidence that is still
-   valid. A failed or unresolved check blocks the work that depends on it.
-   Passing checks prove the shape, not runtime behavior, which stays unproven
-   until it exists.
+   producer or consumer behavior. A boundary the framework covers uses the
+   framework's own check and needs nothing more. The tests of what a producer
+   really emits are written and passed while building the producer. Reuse
+   evidence that is still valid. A failed or unresolved check blocks the work
+   that depends on it. Passing checks prove the shape, not runtime behavior,
+   which stays unproven until it exists.
 
 ## Part 2: Keep both sides on one definition
 
@@ -93,8 +93,8 @@ first that answers:
      names.
 
 However the boundary carries the definition, each side takes its types from
-it: shared, generated, or inferred from a schema. A consumer, a data-fetching hook included,
-imports the shape and never declares its own copy of it.
+it: shared, generated, or inferred from a schema. A consumer, a data-fetching
+hook included, imports the shape and never declares its own copy of it.
 
 A third-party API has no producer in the repo. Parse its responses at the
 boundary; a recorded response is enough for the consumer's test.
