@@ -80,9 +80,9 @@ first that answers:
    OpenAPI file both sides generate from or a schema both sides import. For a
    committed sample, `references/committed-sample.md` in the installed
    `testing` skill has the procedure.
-4. **The human.** When none of these answers, stop and ask before designing anything
-   for the boundary. Offer the options the project's stack supports, with no
-   default:
+4. **The human.** When none of these answers, stop and ask before designing
+   anything for the boundary. Offer the options the project's stack supports,
+   with no default:
    - Types the compiler carries from producer to consumer, such as server
      functions or an RPC layer.
    - One schema both sides import, which describes the JSON as sent. A test
