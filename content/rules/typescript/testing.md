@@ -34,10 +34,10 @@ Common concerns worth centralising:
   `StripIds<T>` (strip framework brand wrappers), for schema-vs-source
   parity tests. Prefer a single import over repeated `type A extends B`
   inline patterns.
-- **Contract loading** — a `loadContract(dir, filename)` helper that
-  reads a checked-in wire-format sample and returns `unknown` for the
-  schema to parse. Avoid `readFileSync` + `path.resolve(__dirname, ...)`
-  blocks scattered per test file.
+- **Contract loading** — where the project keeps a committed sample for a
+  boundary, a `loadContract(dir, filename)` helper that reads the sample
+  and returns `unknown` for the schema to parse. Avoid `readFileSync` +
+  `path.resolve(__dirname, ...)` blocks scattered per test file.
 - **Fetch stubbing** — a `mockFetch()` / `mockFetchSequence()` API that
   replaces `global.fetch`. Reset between tests. Avoid one-off
   `global.fetch = <spy returning a Response>` blocks scattered per file.
@@ -48,13 +48,14 @@ helpers live in the project's own local rules.
 ## Contract samples in tests
 
 `contract-first.md` owns how a wire boundary keeps both sides on one
-definition. Most TypeScript boundaries are covered by a transport the compiler
-checks, one schema both sides import, or generated types, and need no sample.
-A shared-schema route has a test that calls the handler and parses its real
+definition, and the project's framework answers that first. Most TypeScript
+boundaries are covered by the framework, a transport the compiler checks, one
+schema both sides import, or generated types, and need no sample. A
+shared-schema route has a test that calls the handler and parses its real
 response body with the schema. With that test in place, a consumer's stub body
 for the route is hand-written and parsed by the same schema. The rest of this
-section applies only where the project keeps a committed sample for a boundary
-(Part 2, choice 3).
+section applies only where the project keeps a committed sample for the
+boundary, or the human picked one.
 
 The test loads the sample file and feeds it through the schema or parser,
 and a stubbed transport returns it:
