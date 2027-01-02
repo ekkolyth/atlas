@@ -72,7 +72,10 @@ first that answers:
    that mechanism. The framework answers when its mechanism makes a shape
    change on one side fail the build or a test on the other. Where it leaves
    the two sides unconnected, as a plain `fetch` route does, go to the next
-   step.
+   step. Where the atlas records a replacement for the framework's mechanism, or
+   the repo already uses one, the framework rung of `reuse-before-building.md`
+   decides before this step does: follow the recorded one, and ask about an
+   unrecorded one.
 2. **The project's atlas `tools/` entry** for the boundary, where the framework
    leaves it open.
 3. **The mechanism the repo already uses** for that kind of boundary, where a

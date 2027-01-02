@@ -22,13 +22,14 @@ Stop at the first rung that holds:
    any instructions or skills the framework installs in the project, before
    designing. A new project starts from the framework's official initializer.
    Replacing, wrapping, or working around something the framework provides
-   needs the user's approval first, with the reason. A recorded tool choice
-   (rung 2) is that approval, so follow it. Where the project already uses a
+   needs the user's approval first, with the reason. Read the recorded tool
+   choices (rung 2) before deciding that this rung holds: a recorded choice is
+   that approval, so follow it. Where the project already uses a
    replacement with no record, don't add the framework's version beside it: ask
    which one to use.
 2. **The project's recorded tool choices.** Where a project records an approved
-   dependency per domain — validation, forms, http client, orm, testing — read
-   that record before searching anywhere else. It is a decision already made.
+   dependency per domain — validation, forms, http client, orm, testing — follow
+   that record. It is a decision already made.
 3. **What is already installed, or already written in this codebase.**
 4. **The standard library.**
 5. **A native platform feature** — a built-in element or API over a library, a
