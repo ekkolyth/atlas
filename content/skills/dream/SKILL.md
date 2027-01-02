@@ -31,6 +31,8 @@ Scope is the user's. Design everything the seed describes as one unit; never pro
 
 ## 2. Settle the model gate
 
+When the project is built on a framework, or the user names one for a new project, its documentation is evidence. Read how the framework does each thing the design needs before proposing a model, asking a question, or proposing an approach, per `reuse-before-building.md`.
+
 Before approaches or dependent design, run Part 1 steps 1–3 of the
 router-resolved `contract-first.md` rule, and keep the result in the design
 conversation for the next artifact.
@@ -42,8 +44,6 @@ evidence; dependent approaches have not started before this gate.
 ## 3. Clarify
 
 This is where the real interview happens — but every question is pre-filtered before it reaches the user. Run the router in [`research`](../research/SKILL.md): **evidence** first — what the code, schema, tests, configuration, and history already say, cited — and **authority** only for what evidence cannot settle. A question the repo can already answer is legwork you owe, not a question the user owes you.
-
-When the project is built on a framework, or the user names one for a new project, its documentation is evidence. Read how the framework does each thing the design needs before asking a question or proposing an approach, per `reuse-before-building.md`.
 
 Read for evidence inline, against the specific question in hand. Don't open with a project survey; the chat is the context. Show the user only the evidence that changes a decision, one line each with its citation. Evidence that settles a question with no effect on what the user picks stays out of the message.
 
