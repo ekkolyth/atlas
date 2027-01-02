@@ -84,8 +84,8 @@ first that answers:
    committed sample, `references/committed-sample.md` in the installed
    `testing` skill has the procedure.
 4. **The human.** When none of these answers, stop and ask before designing
-   anything for the boundary. Offer the options the project's stack supports,
-   with no default:
+   anything for the boundary. Offer the options the project's stack supports.
+   You may recommend one, but never pick one without the human's answer:
    - Types the compiler carries from producer to consumer, such as server
      functions or an RPC layer.
    - One schema both sides import, which describes the JSON as sent. A test
