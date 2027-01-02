@@ -25,7 +25,7 @@ No recorded command or runner → in a delegated run, return that gap to the par
 ## 2. Pick the seam
 
 - Prefer a real dependency to a mock, per `verification.md` and the language rule.
-- When code elsewhere in the repo produces the payload the subject consumes, take the payload from that boundary's shared definition, per `contract-first.md` Part 2 (T2). Where the project keeps a committed sample for that boundary, follow [references/committed-sample.md](references/committed-sample.md). Never add one that the human did not pick.
+- When code elsewhere in the repo produces the payload the subject consumes, take the payload from that boundary's shared definition, per `contract-first.md` Part 2 (T2). Where the project keeps a committed sample for that boundary, or the human picked one, follow [references/committed-sample.md](references/committed-sample.md).
 - For a regression, choose the seam that keeps the trigger: the caller, ordering, state, serialization, or boundary that makes the defect happen (T4).
 - Control clocks, randomness, globals, and shared fixtures, and reset them between tests (T7).
 - Use the shared test helpers the project's local rules name instead of redeclaring them.

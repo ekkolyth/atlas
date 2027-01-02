@@ -13,10 +13,11 @@ Before writing dependent work, apply the router-resolved `contract-first.md`
 rule: this spec is where Part 1 step 4 records the agreed shape, or the
 no-change evidence, from the design.
 
-Name the framework the project is built on, per `reuse-before-building.md`.
-Each part of the design the framework provides is specified as the framework
-documents it. A part that replaces, wraps, or works around the framework cites
-the user's approval; without one, ask before writing it.
+Name the framework the project is built on and apply the framework step of
+`reuse-before-building.md`. The spec records each approval that rule requires;
+ask for one the user has not given before writing that part. For a new
+project, the spec records running the framework's official initializer as a
+requirement.
 
 ## When there's no /dream session
 

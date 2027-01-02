@@ -52,8 +52,8 @@ review work apply it at their own stage and do not restate it.
    read-only checks can show compatibility. Once the whole design is approved,
    run the checks on the model or types that define the shape, same-runtime data
    objects included, and watch them pass. For a wire boundary, also run the
-   check its Part 2 answer gives on the shape alone before building producer or
-   consumer behavior. A boundary the framework covers uses the framework's own
+   check its shared definition gives on the shape alone before building
+   producer or consumer behavior. A boundary the framework covers uses the framework's own
    check and needs nothing more. The tests of what a producer really emits are
    written and passed while building the producer. Reuse evidence that is still
    valid. A failed or unresolved check blocks the work that depends on it.
@@ -68,9 +68,11 @@ requirement. Settle how a boundary meets it in this order, and stop at the
 first that answers:
 
 1. **The framework the project is built on.** Read its documentation for how it
-   passes data between server and client and how it tests that, and do it that
-   way. Build nothing beside it: no second set of schemas, no registry of
-   operations, no folder of samples.
+   passes data between server and client and how it tests that, and use only
+   that mechanism. The framework answers when its mechanism makes a shape
+   change on one side fail the build or a test on the other. Where it leaves
+   the two sides unconnected, as a plain `fetch` route does, go to the next
+   step.
 2. **The project's atlas `tools/` entry** for the boundary, where the framework
    leaves it open.
 3. **The human.** When neither answers, stop and ask before designing anything
@@ -82,15 +84,13 @@ first that answers:
      calls the handler and parses the body it really returns with that schema.
    - An IDL both sides generate from, such as OpenAPI, protobuf/gRPC, or
      GraphQL SDL.
-   - A committed sample both sides test against. After the human picks it for
-     a boundary, read `references/committed-sample.md` in the installed
-     `testing` skill for the procedure.
+   - A committed sample both sides test against. Where the project already
+     keeps one for the boundary, or after the human picks it, read
+     `references/committed-sample.md` in the installed `testing` skill for the
+     procedure.
 
-Never build one of these options because no answer was found. A missing answer
-is a question for the human.
-
-Under every choice, each side takes its types from the definition: shared,
-generated, or inferred from a schema. A consumer, a data-fetching hook included,
+However the boundary carries the definition, each side takes its types from
+it: shared, generated, or inferred from a schema. A consumer, a data-fetching hook included,
 imports the shape and never declares its own copy of it.
 
 A third-party API has no producer in the repo. Parse its responses at the
@@ -98,5 +98,4 @@ boundary; a recorded response is enough for the consumer's test.
 
 ## Vocabulary
 
-Use **contract** for the shared definition, whichever way the boundary carries
-it.
+Use **contract** for the shared definition.

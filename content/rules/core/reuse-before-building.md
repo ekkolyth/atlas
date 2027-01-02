@@ -20,10 +20,9 @@ Stop at the first rung that holds:
    documentation says: its initializer, project layout, router, ORM,
    migrations, sessions, validation, and testing. Read that documentation, and
    any instructions or skills the framework installs in the project, before
-   designing. A new project starts from the framework's official initializer,
-   never from a hand-made skeleton. Replacing, wrapping, or working around
-   something the framework provides needs the user's approval first, with the
-   reason.
+   designing. A new project starts from the framework's official initializer.
+   Replacing, wrapping, or working around something the framework provides
+   needs the user's approval first, with the reason.
 2. **The project's recorded tool choices.** Where a project records an approved
    dependency per domain — validation, forms, http client, orm, testing — read
    that record before searching anywhere else. It is a decision already made.
