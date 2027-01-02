@@ -25,7 +25,7 @@ The plan below is **feature-shaped**: every task derives from the spec's require
 Name the framework the project is built on, or the one the spec names for a new project, per `reuse-before-building.md`. Read its documentation for each thing the plan touches, and any instructions or skills the framework installs in the project.
 
 - In a new project built on a framework, Task 1 runs the framework's official initializer and checks the result. A second framework gets its own initializer task next. No feature task comes before them.
-- Every task follows the framework step of `reuse-before-building.md`.
+- Every task follows the framework rung of `reuse-before-building.md`.
 - The approval that rule requires is recorded in the atlas or the spec, or in the plan when the user gives it during `blueprint`. With no approval, stop and ask before planning the task.
 
 **Done when** the plan header names the framework, and every task that touches something the framework provides cites the documentation it follows or the user's approval to do otherwise.

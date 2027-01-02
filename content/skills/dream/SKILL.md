@@ -65,7 +65,7 @@ Work the design out in full before presenting any of it: architecture, component
 
 Three things the design must get right:
 
-- **Framework.** Apply the framework step of `reuse-before-building.md`. A part of the design that needs the approval that rule requires is a decision: ask it.
+- **Framework.** Apply the framework rung of `reuse-before-building.md`. A part of the design that needs the approval that rule requires is a decision: ask it.
 - **Isolation.** Break the system into units with one clear purpose each, talking through defined interfaces. For every unit: what it does, how it's used, what it depends on. If a consumer has to read a unit's internals to use it, or its internals can't change without breaking consumers, the boundary is wrong.
 - **Existing code.** Where the design touches code that exists, read that area first and follow its patterns. Problems there that genuinely obstruct the work — a file grown too large, tangled responsibilities — belong in the design as targeted improvements. Unrelated refactoring does not.
 
