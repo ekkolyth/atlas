@@ -17,7 +17,8 @@ Name the framework the project is built on, if it has one, and apply the
 framework rung of `reuse-before-building.md`. The spec records each approval
 that rule requires; ask for one the user has not given before writing that
 part. For a new project built on a framework, the spec records running the
-framework's official initializer as a requirement.
+framework's official initializer, or the replacement the user approved for it,
+as a requirement.
 
 ## When there's no /dream session
 
